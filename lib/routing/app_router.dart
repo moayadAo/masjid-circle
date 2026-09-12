@@ -12,7 +12,6 @@ import 'package:masjid/feature/examiner/presentation/pages/student_juz_exams_pag
 import 'package:masjid/feature/home/assistant_home_page.dart';
 import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
-import 'package:masjid/feature/recitation/data/models/student_lookup_model.dart';
 import 'package:masjid/feature/recitation/presentation/pages/recitation_page_main_nav.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/splash/presentation/pages/splash_page.dart';
@@ -162,31 +161,50 @@ class AppRouter {
     final isOnSplash = state.matchedLocation == Routes.splash;
     final isOnLogin = state.matchedLocation == Routes.login;
 
-    // Allow splash screen to always show
     if (isOnSplash) {
       return null;
     }
 
-    // Not logged in → force login
-    if (token == null || token.isEmpty) {
+    if (token == null || token.trim().isEmpty) {
+      await hive.deleteData(HiveBoxes.appBox, HiveKey.userRole);
+      await hive.deleteData(HiveBoxes.appBox, HiveKey.cycleId);
       return isOnLogin ? null : Routes.login;
     }
-    // ! REMOVE COMMENT
-    // Already logged in and on login page → redirect by role
+
     if (isOnLogin) {
-      return _homeByRole(role);
+      return homeByRole(role);
     }
 
-    return null; // allow navigation
+    return null;
   }
 
-  static String _homeByRole(String? role) {
-    if (role == 'assistant') {
-      return Routes
-          .generalRecitation; //change it to generalRecitation because this is the assitance home
+  static String homeByRole(String? role) {
+    final normalizedRole = (role ?? '').toLowerCase().trim();
+
+    if (normalizedRole.contains('assistant')) {
+      return Routes.generalRecitation;
     }
-    if (role == 'examiner') return Routes.examinerHome;
-    return Routes.myCircles; // default: main teacher
+
+    if (normalizedRole.contains('examiner')) {
+      return Routes.examinerHome;
+    }
+
+    return Routes.myCircles;
+  }
+
+  static String homeByRoleFromRoles(List<String>? roles) {
+    if (roles == null || roles.isEmpty) {
+      return homeByRole(null);
+    }
+
+    for (final role in roles) {
+      final route = homeByRole(role);
+      if (route != Routes.myCircles || roles.length == 1) {
+        return route;
+      }
+    }
+
+    return Routes.myCircles;
   }
 
   // ── Page transitions ─────────────────────────────────────────
@@ -194,8 +212,8 @@ class AppRouter {
     return CustomTransitionPage(
       key: state.pageKey,
       child: child,
-      transitionsBuilder: (_, anim, __, c) =>
-          FadeTransition(opacity: anim, child: c),
+      transitionsBuilder: (_, animation, secondaryAnimation, childWidget) =>
+          FadeTransition(opacity: animation, child: childWidget),
     );
   }
 
@@ -203,13 +221,14 @@ class AppRouter {
     return CustomTransitionPage(
       key: state.pageKey,
       child: child,
-      transitionsBuilder: (_, anim, __, c) => SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(-1.0, 0.0),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeInOut)),
-        child: c,
-      ),
+      transitionsBuilder: (_, animation, secondaryAnimation, childWidget) =>
+          SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(-1.0, 0.0),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
+            child: childWidget,
+          ),
     );
   }
 }

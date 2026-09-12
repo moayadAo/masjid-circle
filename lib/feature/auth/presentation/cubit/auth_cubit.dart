@@ -13,12 +13,27 @@ class AuthCubit extends Cubit<AuthState> {
   bool get isPasswordVisible => _isPasswordVisible;
   Future<String?> get role async =>
       await hiveHelper.getData(HiveBoxes.appBox, HiveKey.userRole) as String?;
+
   AuthCubit({required this.authService, required this.hiveHelper})
     : super(AuthInitialState());
 
   // ─── get Cycle Id ───────────────────────────────────────
   Future<int> get cycleId async =>
       await hiveHelper.getData(HiveBoxes.appBox, HiveKey.cycleId);
+
+  static String normalizeRole(List<String> roles) {
+    final normalized = roles.map((role) => role.toLowerCase()).toList();
+
+    if (normalized.any((role) => role.contains('assistant'))) {
+      return 'assistant';
+    }
+
+    if (normalized.any((role) => role.contains('examiner'))) {
+      return 'examiner';
+    }
+
+    return 'main';
+  }
 
   // ─── Login ───────────────────────────────────────────────
   Future<void> login({
@@ -37,17 +52,11 @@ class AuthCubit extends Cubit<AuthState> {
     result.fold(
       (errMessage) => emit(LoginFailureState(errMessage: errMessage)),
       (authData) async {
-        // Store token securely
-        await hiveHelper.saveData(
-          HiveBoxes.appBox,
-          HiveKey.token,
-          authData.token,
-        );
-        await hiveHelper.saveData(
-          HiveBoxes.appBox,
-          HiveKey.cycleId,
-          authData.activeCycle!.id,
-        );
+        final role = normalizeRole(authData.roles);
+
+        await hiveHelper.saveData(HiveBoxes.appBox, HiveKey.token, authData.token);
+        await hiveHelper.saveData(HiveBoxes.appBox, HiveKey.cycleId, authData.activeCycle!.id);
+        await hiveHelper.saveData(HiveBoxes.appBox, HiveKey.userRole, role);
         emit(LoginSuccessState(authData: authData));
       },
     );
@@ -60,8 +69,29 @@ class AuthCubit extends Cubit<AuthState> {
     final result = await authService.getMe();
 
     result.fold(
-      (errMessage) => emit(GetMeFailureState(errMessage: errMessage)),
-      (meData) => emit(GetMeSuccessState(meData: meData)),
+      (errMessage) async {
+        final shouldClearSession = errMessage.contains('تسجيل الدخول') ||
+            errMessage.contains('غير مصرح') ||
+            errMessage.contains('انتهت الجلسة') ||
+            errMessage.contains('جلسة') ||
+            errMessage.contains('token') ||
+            errMessage.toLowerCase().contains('unauthorized');
+
+        if (shouldClearSession) {
+          await hiveHelper.deleteData(HiveBoxes.appBox, HiveKey.token);
+          await hiveHelper.deleteData(HiveBoxes.appBox, HiveKey.userRole);
+          await hiveHelper.deleteData(HiveBoxes.appBox, HiveKey.cycleId);
+        }
+
+        emit(GetMeFailureState(errMessage: errMessage));
+      },
+      (meData) async {
+        final role = normalizeRole(meData.roles);
+
+        await hiveHelper.saveData(HiveBoxes.appBox, HiveKey.cycleId, meData.activeCycle!.id);
+        await hiveHelper.saveData(HiveBoxes.appBox, HiveKey.userRole, role);
+        emit(GetMeSuccessState(meData: meData));
+      },
     );
   }
 
@@ -74,8 +104,9 @@ class AuthCubit extends Cubit<AuthState> {
     result.fold(
       (errMessage) => emit(LogoutFailureState(errMessage: errMessage)),
       (_) async {
-        // Delete stored token
         await hiveHelper.deleteData(HiveBoxes.appBox, HiveKey.token);
+        await hiveHelper.deleteData(HiveBoxes.appBox, HiveKey.userRole);
+        await hiveHelper.deleteData(HiveBoxes.appBox, HiveKey.cycleId);
         emit(LogoutSuccessState());
       },
     );
