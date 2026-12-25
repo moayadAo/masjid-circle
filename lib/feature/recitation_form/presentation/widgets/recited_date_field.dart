@@ -46,7 +46,7 @@ class RecitedDateField extends StatelessWidget {
             AppSpacing.sm.sbW,
             Expanded(
               child: Text(
-                'تاريخ التسميع: ${isoDate(date)}',
+                'تاريخ التسميع: ${ltr(isoDate(date))}',
                 style: AppTextStyle.bodyLg(context),
               ),
             ),

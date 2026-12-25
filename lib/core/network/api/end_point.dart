@@ -57,4 +57,9 @@ class EndPoint {
   static const circleExams = '$_v1/juz-exams';
   static const mosqueExams = '$_examiner/juz-exams';
   static String mosqueExam(int id) => '$mosqueExams/$id';
+
+  // Reports of the teacher's own circles
+  static String circleSummary(int circleId) => '$_v1/circles/$circleId/summary';
+  static String circleStudentSummary(int circleId, int studentId) =>
+      '$_v1/circles/$circleId/students/$studentId/summary';
 }

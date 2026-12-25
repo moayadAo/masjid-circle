@@ -1,0 +1,108 @@
+{
+  "data": {
+    "student": {
+      "id": 1,
+      "name": "أنس الخطيب",
+      "public_code": "STU-ANAS0001",
+      "enrollment_status": "active"
+    },
+    "circle": {
+      "id": 1,
+      "name": "حلقة النور"
+    },
+    "cycle_id": 2,
+    "period": {
+      "from": "2026-12-01",
+      "to": "2026-12-24"
+    },
+    "attendance": {
+      "rate": 50,
+      "present": 1,
+      "late": 0,
+      "absent": 1,
+      "excused": 0,
+      "points": 5,
+      "recent": [
+        {
+          "date": "2026-12-23",
+          "status": "present",
+          "points": 5
+        },
+        {
+          "date": "2026-12-22",
+          "status": "absent",
+          "points": 0
+        }
+      ]
+    },
+    "recitations": {
+      "pages": 5,
+      "pages_by_rating": {
+        "excellent": 3,
+        "very_good": 2,
+        "good": 0,
+        "failed": 0
+      },
+      "count": 2,
+      "points": 90,
+      "recent": [
+        {
+          "id": 2,
+          "date": "2026-12-24",
+          "recitation_type": "pages",
+          "range_label": "4 – 5",
+          "pages_count": 2,
+          "rating": "very_good",
+          "points": 30
+        },
+        {
+          "id": 1,
+          "date": "2026-12-23",
+          "recitation_type": "pages",
+          "range_label": "1 – 3",
+          "pages_count": 3,
+          "rating": "excellent",
+          "points": 60
+        }
+      ]
+    },
+    "exams": {
+      "juz": {
+        "count": 1,
+        "passed": 1
+      },
+      "awqaf": {
+        "count": 0,
+        "passed": 0
+      },
+      "items": [
+        {
+          "id": 1,
+          "date": "2026-12-23",
+          "exam_type": "juz",
+          "range_label": "الجزء 30",
+          "rating": "very_good",
+          "score": null,
+          "max_score": null,
+          "points": 75
+        }
+      ]
+    },
+    "points": {
+      "total": 180,
+      "by_source": {
+        "recitation_points": 90,
+        "juz_exam_points": 75,
+        "attendance_points": 5,
+        "monthly_multiplier_points": 0,
+        "manual_points": 10,
+        "teacher_reward_points": 0,
+        "teacher_deduction_points": 0
+      }
+    }
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

@@ -75,6 +75,8 @@ A call goes one way: **page → cubit → service or repository → server or lo
 - A `Row` with text in it needs `Expanded` or `Flexible`, or is a `Wrap`: people enlarge the phone's text.
 - Finding a student by code goes through `StudentLookupCubit`; a refusal is shown with `showLookupFailure`.
 - Icons that point somewhere follow the reading direction by themselves: `arrow_back` leaves a screen, `arrow_forward` enters one.
+- A date, mark or percentage inside an Arabic sentence goes through `ltr()`. Without it, `92 / 100` is shown as «100 / 92».
+- Pictures to share are made by `shareAsImages`.
 - Text uses `AppTextStyle`. A font name is written only in `FontApp`.
 - `onRefresh` returns the real future. Never a fake delay.
 

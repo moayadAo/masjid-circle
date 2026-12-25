@@ -1,3 +1,4 @@
+import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/shared/models/record_labels.dart';
 
@@ -128,7 +129,7 @@ class Exam {
   bool get isAwqaf => type == ExamType.awqaf;
 }
 
-/// `92 / 100`, or null for an exam without a mark.
+/// `92 / 100`, for use inside Arabic text, or null for an exam without a mark.
 String? scoreLabel(num? score, num? maxScore) => score == null
     ? null
-    : '${plainNumber(score)} / ${plainNumber(maxScore ?? 100)}';
+    : ltr('${plainNumber(score)} / ${plainNumber(maxScore ?? 100)}');

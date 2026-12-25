@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/error/failure.dart';
+import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/user_session/user_session.dart';
@@ -148,7 +149,7 @@ void main() {
       expect(ExamRating.ofScore(89.9, 100), ExamRating.veryGood);
       expect(ExamRating.ofScore(35, 50), ExamRating.good);
       expect(ExamRating.ofScore(69, 100), ExamRating.failed);
-      expect(scoreLabel(92.5, 100.0), '92.5 / 100');
+      expect(scoreLabel(92.5, 100.0), ltr('92.5 / 100'));
     });
 
     test('each list asks the address that knows its students', () async {
@@ -585,7 +586,10 @@ void main() {
       });
       await show(tester, const SyncCenterPage());
       expect(find.text('اختبار أوقاف'), findsOneWidget);
-      expect(find.text('الأجزاء 28–30، 92 / 100، 2026-12-24'), findsOneWidget);
+      expect(
+        find.text('الأجزاء 28–30، ${ltr('92 / 100')}، ${ltr('2026-12-24')}'),
+        findsOneWidget,
+      );
       expect(find.text('تعديل'), findsOneWidget);
       await stop(tester);
     });

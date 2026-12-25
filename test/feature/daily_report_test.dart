@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
 import 'package:masjid/feature/daily_report/widgets/report_rating_chip.dart';
 
@@ -57,6 +58,9 @@ void main() {
     ]);
     expect(taken.didNotReciteToday, isFalse);
     await show(tester, taken.recitationsByRating.excellent.single);
-    expect(find.text('أوقاف، الأجزاء 28–30، 92 / 100'), findsOneWidget);
+    expect(
+      find.text('أوقاف، الأجزاء 28–30، ${ltr('92 / 100')}'),
+      findsOneWidget,
+    );
   });
 }

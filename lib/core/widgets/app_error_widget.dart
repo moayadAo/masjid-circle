@@ -9,7 +9,9 @@ class AppErrorWidget extends StatelessWidget {
   });
 
   final String message;
-  final VoidCallback onRetry;
+
+  /// Null when asking again would not help.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -35,12 +37,14 @@ class AppErrorWidget extends StatelessWidget {
             context,
           ).copyWith(color: AppColor.onErrorContainer),
         ),
-        const SizedBox(height: AppSpacing.md),
-        FilledButton.icon(
-          onPressed: onRetry,
-          icon: const Icon(Icons.refresh_rounded),
-          label: const Text('إعادة المحاولة'),
-        ),
+        if (onRetry != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('إعادة المحاولة'),
+          ),
+        ],
       ],
     ),
   );

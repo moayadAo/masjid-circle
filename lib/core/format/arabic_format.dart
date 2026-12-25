@@ -40,3 +40,7 @@ String isoDate(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-'
     '${date.month.toString().padLeft(2, '0')}-'
     '${date.day.toString().padLeft(2, '0')}';
+
+/// Keeps a date, a mark or a percentage in its own order inside Arabic text.
+/// Without it `92 / 100` after an Arabic word is shown as «100 / 92».
+String ltr(String text) => '\u2066$text\u2069';
