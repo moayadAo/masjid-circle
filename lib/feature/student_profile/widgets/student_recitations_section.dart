@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
+import 'package:masjid/core/widgets/filter_button.dart';
 import 'package:masjid/core/widgets/loading_indicator.dart';
 import 'package:masjid/core/widgets/offline_notice.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_recitations_tab.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitation_card.dart';
-import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_filter_button.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:masjid/feature/recitation/widgets/recitation_actions.dart';
 import 'package:shimmer/shimmer.dart';
@@ -38,12 +38,15 @@ class StudentRecitationsSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                'سجل التسميع',
-                style: AppTextStyle.headlineMd(context).copyWith(fontSize: 18),
+              Expanded(
+                child: Text(
+                  'سجل التسميع',
+                  style: AppTextStyle.headlineMd(
+                    context,
+                  ).copyWith(fontSize: 18),
+                ),
               ),
-              const Spacer(),
-              RecitationsFilterButton(
+              FilterButton(
                 isActive: cubit.isFiltered,
                 onTap: () => showRecitationsFilter(context, cubit),
               ),

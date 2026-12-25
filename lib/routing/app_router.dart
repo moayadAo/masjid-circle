@@ -11,6 +11,8 @@ import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart'
 import 'package:masjid/feature/examiner/presentation/pages/examiner_home_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/juz_exam_form_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/student_juz_exams_page.dart';
+import 'package:masjid/feature/points/presentation/pages/points_ledger_page.dart';
+import 'package:masjid/feature/points/presentation/pages/reward_grants_page.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/splash/presentation/pages/splash_page.dart';
@@ -61,6 +63,28 @@ class AppRouter {
           final studentId = int.parse(state.pathParameters['studentId']!);
           return _slide(state, StudentProfilePage(studentId: studentId));
         },
+      ),
+
+      GoRoute(
+        path: Routes.pointsLedger,
+        name: Routes.pointsLedger,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          PointsLedgerPage(
+            studentId: int.parse(state.pathParameters['studentId']!),
+            studentName: state.extra as String? ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.rewardGrants,
+        name: Routes.rewardGrants,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          RewardGrantsPage(
+            circleId: int.parse(state.pathParameters['circleId']!),
+          ),
+        ),
       ),
 
       GoRoute(

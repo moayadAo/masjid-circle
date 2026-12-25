@@ -13,6 +13,15 @@ String arabicCount(
   return tail >= 3 && tail <= 10 ? '$n $few' : '$n $many';
 }
 
+/// «5 نقاط»
+String pointsCount(int points) => arabicCount(
+  points,
+  one: 'نقطة واحدة',
+  two: 'نقطتان',
+  few: 'نقاط',
+  many: 'نقطة',
+);
+
 /// «قبل 5 دقائق»
 String agoLabel(DateTime time, DateTime now) {
   final passed = now.difference(time);

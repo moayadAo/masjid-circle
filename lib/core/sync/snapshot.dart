@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/outbox.dart';
 
@@ -73,7 +74,7 @@ Future<void> _replaceCircles(
               fullName: student['full_name'] as String,
               publicCode: student['public_code'] as String? ?? '',
               status: student['status'] as String? ?? 'active',
-              pointsTotal: (student['points_total'] as num?)?.toInt() ?? 0,
+              pointsTotal: Value(asIntOrNull(student['points_total'])),
             ),
         ]);
     }

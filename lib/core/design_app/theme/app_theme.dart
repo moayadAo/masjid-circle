@@ -20,6 +20,17 @@ ThemeData buildAppTheme() {
       onPrimary: AppColor.onPrimary,
       primaryContainer: AppColor.primaryContainer,
       onPrimaryContainer: AppColor.onPrimaryContainer,
+      secondary: AppColor.secondary,
+      onSecondary: AppColor.onSecondary,
+      secondaryContainer: AppColor.secondaryContainer,
+      onSecondaryContainer: AppColor.onSecondaryContainer,
+      error: AppColor.error,
+      onError: AppColor.onError,
+      surface: AppColor.surface,
+      onSurface: AppColor.onSurface,
+      onSurfaceVariant: AppColor.onSurfaceVariant,
+      outline: AppColor.outline,
+      outlineVariant: AppColor.outlineVariant,
     ),
 
     inputDecorationTheme: InputDecorationTheme(

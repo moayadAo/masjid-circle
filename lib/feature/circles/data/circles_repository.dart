@@ -100,6 +100,23 @@ class CirclesRepository {
         .asyncMap((students) => _onceCopied(db, students));
   }
 
+  /// The circle the user teaches this student in, or null.
+  Future<int?> circleOf(int studentId) async {
+    final db = _db;
+    if (db == null) return null;
+    final query =
+        db.select(db.students).join([
+            innerJoin(
+              db.circles,
+              db.circles.id.equalsExp(db.students.circleId),
+            ),
+          ])
+          ..where(db.students.id.equals(studentId))
+          ..where(db.circles.isHelper.equals(false))
+          ..limit(1);
+    return (await query.getSingleOrNull())?.readTable(db.circles).id;
+  }
+
   static CircleSummary _summary(LocalCircle circle, int? students) =>
       CircleSummary(
         id: circle.id,

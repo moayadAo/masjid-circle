@@ -1,16 +1,10 @@
-// recitations_filter_button.dart
-
 import 'package:masjid/core/constant/export_theme_files.dart';
 
-class RecitationsFilterButton extends StatelessWidget {
+class FilterButton extends StatelessWidget {
   final bool isActive;
   final VoidCallback onTap;
 
-  const RecitationsFilterButton({
-    super.key,
-    required this.isActive,
-    required this.onTap,
-  });
+  const FilterButton({super.key, required this.isActive, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

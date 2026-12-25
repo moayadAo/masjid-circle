@@ -33,7 +33,7 @@ A call goes one way: **page → cubit → service or repository → server or lo
 | 4 | Permissions come from `AccessContext` (`can`, `hasFeature`) and default to **no**. Never check a role name **[test]** | The management edits roles |
 | 5 | A new screen needs a line in `RouteAccess` | Otherwise any signed-in user can open it |
 | 6 | Every save carries an id made on the phone. Retrying sends the same one | Nothing is stored twice |
-| 7 | Points, balances and rankings are shown as the server sent them, never computed | One source of truth |
+| 7 | Points, balances and rankings are shown as the server sent them, never computed. The one exception is the preview «بعد الخصم», which the server's balance replaces after saving | One source of truth |
 | 8 | Dates are `yyyy-MM-dd` text in the mosque's time. No UTC conversion | An evening lesson must not move to another day |
 | 9 | Every list shows loading, empty, error with a retry, and data | An error must never look like "no students" |
 | 10 | Addresses only in `EndPoint` and `AppEnv` **[test]** | Test builds must never reach production |
@@ -67,6 +67,10 @@ A call goes one way: **page → cubit → service or repository → server or lo
 - One cubit per screen or form, with an immutable state.
 - New states are one class with a status, or a `sealed` class, so `switch` covers every case.
 - After an `await`, check `isClosed` before `emit`, and `context.mounted` before using `context`.
+- One thing read from the server (a profile, a budget) is a `RemoteCubit<T>`. It keeps the last data while loading again.
+- A form that gives or takes points extends `PointsFormCubit`. When the answer is lost it locks the inputs and allows only the same save again.
+- A form in a bottom sheet opens with `showFormSheet`, which a stray swipe cannot close.
+- A `Row` with text in it needs `Expanded` or `Flexible`, or is a `Wrap`: people enlarge the phone's text.
 - Finding a student by code goes through `StudentLookupCubit`; a refusal is shown with `showLookupFailure`.
 - Icons that point somewhere follow the reading direction by themselves: `arrow_back` leaves a screen, `arrow_forward` enters one.
 - Text uses `AppTextStyle`. A font name is written only in `FontApp`.

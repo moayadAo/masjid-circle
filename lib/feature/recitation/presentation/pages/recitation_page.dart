@@ -65,6 +65,7 @@ class _RecitationViewState extends State<_RecitationView> {
             studentName: student.studentName,
             circleId: student.circleId,
             cycleId: student.cycleId,
+            points: student.points,
           ),
         );
       case LookupFound(:final student):

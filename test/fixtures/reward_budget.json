@@ -1,0 +1,80 @@
+{
+  "data": {
+    "can_grant": true,
+    "enabled": true,
+    "budget_id": 1,
+    "period": {
+      "type": "monthly",
+      "label": "شهرية",
+      "start": "2026-12-01",
+      "end": "2026-12-31"
+    },
+    "circle": {
+      "id": 1,
+      "name": "حلقة النور"
+    },
+    "active_students_count": 3,
+    "points_per_active_student": 10,
+    "allocated": 30,
+    "carried_over": 0,
+    "top_up": 0,
+    "total": 30,
+    "spent": 0,
+    "remaining": 30,
+    "student_cap": 6,
+    "max_per_grant": 20,
+    "reasons": [
+      {
+        "code": "memorization_excellence",
+        "label": "تميّز في الحفظ"
+      },
+      {
+        "code": "good_behavior",
+        "label": "حسن السلوك"
+      },
+      {
+        "code": "helping_peers",
+        "label": "مساعدة زملائه"
+      },
+      {
+        "code": "punctuality",
+        "label": "الالتزام بالمواعيد"
+      },
+      {
+        "code": "competition",
+        "label": "مسابقة"
+      },
+      {
+        "code": "other",
+        "label": "أخرى"
+      }
+    ],
+    "students": [
+      {
+        "student_id": 1,
+        "full_name": "أنس الخطيب",
+        "public_code": "STU-ANAS0001",
+        "granted": 0,
+        "cap_left": 6
+      },
+      {
+        "student_id": 3,
+        "full_name": "زيد المصري",
+        "public_code": "STU-ZAID0003",
+        "granted": 0,
+        "cap_left": 6
+      },
+      {
+        "student_id": 2,
+        "full_name": "عمر الحلبي",
+        "public_code": "STU-OMAR0002",
+        "granted": 0,
+        "cap_left": 6
+      }
+    ]
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

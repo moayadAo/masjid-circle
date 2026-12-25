@@ -9,6 +9,7 @@ class RecitationFormArgs {
     required this.studentName,
     required this.circleId,
     required this.cycleId,
+    this.points,
   }) : initial = null,
        replaces = null,
        edits = null;
@@ -21,6 +22,7 @@ class RecitationFormArgs {
   }) : studentId = initial.studentId,
        circleId = initial.circleId,
        cycleId = initial.cycleId,
+       points = null,
        edits = null;
 
   /// A change to a recitation that was saved before.
@@ -31,12 +33,16 @@ class RecitationFormArgs {
   }) : studentId = initial.studentId,
        circleId = initial.circleId,
        cycleId = initial.cycleId,
+       points = null,
        replaces = null;
 
   final int studentId;
   final String studentName;
   final int circleId;
   final int cycleId;
+
+  /// The student's balance, when known.
+  final int? points;
 
   /// Values to start from.
   final RecitationInput? initial;

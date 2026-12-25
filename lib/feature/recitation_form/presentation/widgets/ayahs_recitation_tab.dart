@@ -1,8 +1,8 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/core/widgets/counter_field.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
 import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
-import 'package:masjid/feature/recitation_form/presentation/widgets/counter_field.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/range_summary.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/surah_recitation_tab.dart';
 

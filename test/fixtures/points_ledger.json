@@ -1,0 +1,150 @@
+{
+  "data": [
+    {
+      "id": 10,
+      "date": "2026-12-24",
+      "source_type": "manual_adjustment",
+      "source_type_label": "تعديل يدوي",
+      "points": 10,
+      "description": null,
+      "reason_code": null,
+      "reason_label": null,
+      "notes": "مشاركة في مسابقة المسجد",
+      "balance_before": null,
+      "balance_after": null,
+      "can_undo": false,
+      "actor": {
+        "id": 1,
+        "name": "مدير المسجد"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "created_at": "2026-12-24T14:00:00+00:00"
+    },
+    {
+      "id": 9,
+      "date": "2026-12-23",
+      "source_type": "juz_exam",
+      "source_type_label": "اختبار جزء",
+      "points": 75,
+      "description": "اختبار الجزء 30 · جيد جداً",
+      "reason_code": null,
+      "reason_label": null,
+      "notes": null,
+      "balance_before": null,
+      "balance_after": null,
+      "can_undo": false,
+      "actor": {
+        "id": 5,
+        "name": "المختبر ياسر"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "created_at": "2026-12-24T14:00:00+00:00"
+    },
+    {
+      "id": 6,
+      "date": "2026-12-24",
+      "source_type": "recitation",
+      "source_type_label": "تسميع",
+      "points": 30,
+      "description": "صفحات 4–5 · جيد جداً",
+      "reason_code": null,
+      "reason_label": null,
+      "notes": null,
+      "balance_before": null,
+      "balance_after": null,
+      "can_undo": false,
+      "actor": {
+        "id": 3,
+        "name": "الأستاذ سامر"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "created_at": "2026-12-24T14:00:00+00:00"
+    },
+    {
+      "id": 5,
+      "date": "2026-12-23",
+      "source_type": "recitation",
+      "source_type_label": "تسميع",
+      "points": 60,
+      "description": "صفحات 1–3 · ممتاز",
+      "reason_code": null,
+      "reason_label": null,
+      "notes": null,
+      "balance_before": null,
+      "balance_after": null,
+      "can_undo": false,
+      "actor": {
+        "id": 2,
+        "name": "الأستاذ أحمد"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "created_at": "2026-12-24T14:00:00+00:00"
+    },
+    {
+      "id": 3,
+      "date": "2026-12-23",
+      "source_type": "attendance",
+      "source_type_label": "حضور",
+      "points": 5,
+      "description": "حاضر — 2026-12-23",
+      "reason_code": null,
+      "reason_label": null,
+      "notes": null,
+      "balance_before": null,
+      "balance_after": null,
+      "can_undo": false,
+      "actor": {
+        "id": 2,
+        "name": "الأستاذ أحمد"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "created_at": "2026-12-24T14:00:00+00:00"
+    }
+  ],
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": {
+    "pagination": {
+      "pages_count": 1,
+      "current_page": 1,
+      "total": 5,
+      "per_page": 20,
+      "last_page": 1
+    },
+    "summary": {
+      "scope": "year",
+      "cycle_id": 2,
+      "points_year": {
+        "id": 1,
+        "name": "2026 – 2027"
+      },
+      "total": 180,
+      "carried_in": 0,
+      "by_type": {
+        "attendance": 5,
+        "recitation": 90,
+        "juz_exam": 75,
+        "manual_adjustment": 10,
+        "monthly_attendance_bonus": 0,
+        "teacher_reward": 0,
+        "teacher_deduction": 0
+      }
+    }
+  }
+}

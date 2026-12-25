@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
 import 'package:masjid/core/error/failure.dart';
+import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/core/sync/snapshot.dart';
@@ -16,6 +17,7 @@ class FoundStudent {
     required this.cycleId,
     required this.canRecite,
     this.circleName,
+    this.points,
   });
 
   final int studentId;
@@ -23,6 +25,7 @@ class FoundStudent {
   final int circleId;
   final int cycleId;
   final String? circleName;
+  final int? points;
 
   /// Whether this user may record for the student's circle.
   final bool canRecite;
@@ -53,6 +56,7 @@ class StudentLookupRepository {
           circleName: circle['name'] as String?,
           cycleId: (data['cycle'] as Map)['id'] as int,
           canRecite: await _mayReciteIn(circleId),
+          points: asIntOrNull(data['total_points']),
         ),
       );
     } catch (e, stackTrace) {
@@ -104,6 +108,7 @@ class StudentLookupRepository {
       circleId: student.circleId,
       cycleId: cycleId,
       canRecite: true,
+      points: student.pointsTotal,
     );
   }
 }

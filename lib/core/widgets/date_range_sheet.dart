@@ -1,12 +1,14 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/format/arabic_format.dart';
 
-class RecitationsFilterSheet extends StatefulWidget {
+/// Narrows a list to the days between two dates.
+class DateRangeSheet extends StatefulWidget {
   final String? initialFromDate;
   final String? initialToDate;
   final void Function(String? fromDate, String? toDate) onApply;
   final VoidCallback onClear;
 
-  const RecitationsFilterSheet({
+  const DateRangeSheet({
     super.key,
     required this.initialFromDate,
     required this.initialToDate,
@@ -15,10 +17,10 @@ class RecitationsFilterSheet extends StatefulWidget {
   });
 
   @override
-  State<RecitationsFilterSheet> createState() => _RecitationsFilterSheetState();
+  State<DateRangeSheet> createState() => _DateRangeSheetState();
 }
 
-class _RecitationsFilterSheetState extends State<RecitationsFilterSheet> {
+class _DateRangeSheetState extends State<DateRangeSheet> {
   DateTime? _fromDate;
   DateTime? _toDate;
 
@@ -37,13 +39,6 @@ class _RecitationsFilterSheetState extends State<RecitationsFilterSheet> {
   DateTime? _tryParse(String? value) {
     if (value == null || value.isEmpty) return null;
     return DateTime.tryParse(value);
-  }
-
-  String _format(DateTime date) {
-    final y = date.year.toString().padLeft(4, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    final d = date.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
   }
 
   Future<void> _pickFromDate() async {
@@ -109,8 +104,8 @@ class _RecitationsFilterSheetState extends State<RecitationsFilterSheet> {
       return;
     }
     widget.onApply(
-      _fromDate != null ? _format(_fromDate!) : null,
-      _toDate != null ? _format(_toDate!) : null,
+      _fromDate != null ? isoDate(_fromDate!) : null,
+      _toDate != null ? isoDate(_toDate!) : null,
     );
     Navigator.of(context).pop();
   }
@@ -133,13 +128,13 @@ class _RecitationsFilterSheetState extends State<RecitationsFilterSheet> {
             SizedBox(height: 16.h),
             _DateField(
               label: 'من تاريخ',
-              value: _fromDate != null ? _format(_fromDate!) : null,
+              value: _fromDate != null ? isoDate(_fromDate!) : null,
               onTap: _pickFromDate,
             ),
             SizedBox(height: 12.h),
             _DateField(
               label: 'إلى تاريخ',
-              value: _toDate != null ? _format(_toDate!) : null,
+              value: _toDate != null ? isoDate(_toDate!) : null,
               onTap: _pickToDate,
             ),
             SizedBox(height: 20.h),

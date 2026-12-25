@@ -20,6 +20,18 @@ class EndPoint {
   static const studentLookup = '$_v1/students/lookup';
   static String student(int id) => '$_v1/students/$id';
 
+  // Points
+  static String studentPoints(int studentId) =>
+      '${student(studentId)}/point-transactions';
+  static String rewardBudget(int circleId) =>
+      '$_v1/circles/$circleId/reward-budget';
+  static String rewards(int circleId) => '$_v1/circles/$circleId/rewards';
+  static String deductionPreview(int studentId) =>
+      '${student(studentId)}/deduction-preview';
+  static String studentDeductions(int studentId) =>
+      '${student(studentId)}/deductions';
+  static String deduction(int id) => '$_v1/deductions/$id';
+
   // Attendance
   static String circleSessions(int circleId) =>
       '$_v1/circles/$circleId/attendance-sessions';
