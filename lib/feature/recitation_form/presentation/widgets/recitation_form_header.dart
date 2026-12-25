@@ -1,4 +1,5 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/feature/points/widgets/points_chip.dart';
 
 class RecitationFormHeader extends StatelessWidget {
   const RecitationFormHeader({
@@ -6,14 +7,17 @@ class RecitationFormHeader extends StatelessWidget {
     required this.studentName,
     required this.title,
     required this.onClose,
+    this.points,
   });
 
   final String studentName;
   final String title;
   final VoidCallback onClose;
+  final int? points;
 
   @override
   Widget build(BuildContext context) {
+    final points = this.points;
     return SafeArea(
       bottom: false,
       child: Row(
@@ -54,6 +58,7 @@ class RecitationFormHeader extends StatelessWidget {
               ],
             ),
           ),
+          if (points != null) PointsChip(points: points),
         ],
       ),
     );

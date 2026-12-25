@@ -22,6 +22,17 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 # Release Notes
 
+## Version 1.9.0
+
+Needs the V1.2 server.
+
+* رصيد نقاط السنة في قائمة الطلاب وملف الطالب وشاشة التسميع، مع ترتيب القائمة حسب النقاط
+* سجل نقاط الطالب: كم، ولماذا، ومن منحها، مع التصفية حسب النوع والتاريخ
+* منح مكافأة لطالب أو لعدة طلاب معًا ضمن رصيد الأستاذ للفترة، وسجل ما منحه
+* خصم نقاط بسبب واضح وبعد التأكيد، مع إمكان التراجع خلال المدة المسموحة
+* If the answer to a reward or a deduction is lost, only the same save can be repeated, so nothing is given twice
+* The profile, the student list and the points screens fit small phones with large text
+
 ## Version 1.8.0
 
 Needs the V1.2 server with circle names for helpers in `/sync/bootstrap`.

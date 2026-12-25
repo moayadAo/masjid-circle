@@ -58,7 +58,7 @@ class CircleDetailsTabs extends StatelessWidget {
                 for (final tab in tabs)
                   switch (tab) {
                     CircleTab.sessions => const AttendanceSessionsTab(),
-                    CircleTab.students => const StudentsTab(),
+                    CircleTab.students => StudentsTab(circleId: circleId),
                     CircleTab.recitations => CircleRecitationsTab(
                       circleId: circleId,
                       circleName: circleName,

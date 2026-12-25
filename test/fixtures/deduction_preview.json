@@ -1,0 +1,45 @@
+{
+  "data": {
+    "enabled": true,
+    "balance_before": 180,
+    "balance_after": 175,
+    "period_deducted": 0,
+    "period_cap": 30,
+    "max_per_deduction": 10,
+    "max_allowed_now": 10,
+    "allow_negative_balance": false,
+    "period": {
+      "type": "monthly",
+      "label": "شهرية",
+      "start": "2026-12-01",
+      "end": "2026-12-31"
+    },
+    "reasons": [
+      {
+        "code": "misbehavior",
+        "label": "سوء السلوك"
+      },
+      {
+        "code": "repeated_lateness",
+        "label": "التأخر المتكرر"
+      },
+      {
+        "code": "no_mushaf",
+        "label": "عدم إحضار المصحف"
+      },
+      {
+        "code": "disruption",
+        "label": "الإخلال بالنظام"
+      },
+      {
+        "code": "other",
+        "label": "أخرى"
+      }
+    ],
+    "undo_minutes": 15
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

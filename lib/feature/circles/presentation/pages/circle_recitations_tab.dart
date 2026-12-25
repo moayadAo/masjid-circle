@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/widgets/date_range_sheet.dart';
+import 'package:masjid/core/widgets/filter_button.dart';
 import 'package:masjid/core/widgets/list_state_view.dart';
 import 'package:masjid/core/widgets/loading_indicator.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitation_card.dart';
-import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_filter_button.dart';
-import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_filter_sheet.dart';
 import 'package:masjid/feature/daily_report/widgets/export_report_button.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:masjid/feature/recitation/widgets/recitation_actions.dart';
@@ -38,7 +38,7 @@ class CircleRecitationsTab extends StatelessWidget {
             header: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                RecitationsFilterButton(
+                FilterButton(
                   isActive: cubit.isFiltered,
                   onTap: () => showRecitationsFilter(context, cubit),
                 ),
@@ -66,7 +66,7 @@ Future<void> showRecitationsFilter(
   context: context,
   isScrollControlled: true,
   backgroundColor: Colors.transparent,
-  builder: (_) => RecitationsFilterSheet(
+  builder: (_) => DateRangeSheet(
     initialFromDate: cubit.fromDate,
     initialToDate: cubit.toDate,
     onApply: (from, to) => cubit.filter(from: from, to: to),

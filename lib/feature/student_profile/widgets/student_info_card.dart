@@ -69,11 +69,13 @@ class StudentInfoCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          Text(
-                            title,
-                            style: AppTextStyle.headlineMd(
-                              context,
-                            ).copyWith(fontSize: 16),
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: AppTextStyle.headlineMd(
+                                context,
+                              ).copyWith(fontSize: 16),
+                            ),
                           ),
                         ],
                       ),

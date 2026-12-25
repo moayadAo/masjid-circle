@@ -480,9 +480,9 @@ class $StudentsTable extends Students
   late final GeneratedColumn<int> pointsTotal = GeneratedColumn<int>(
     'points_total',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -550,8 +550,6 @@ class $StudentsTable extends Students
           _pointsTotalMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_pointsTotalMeta);
     }
     return context;
   }
@@ -585,7 +583,7 @@ class $StudentsTable extends Students
       pointsTotal: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}points_total'],
-      )!,
+      ),
     );
   }
 
@@ -601,14 +599,16 @@ class LocalStudent extends DataClass implements Insertable<LocalStudent> {
   final String fullName;
   final String publicCode;
   final String status;
-  final int pointsTotal;
+
+  /// Null in a circle the user only helps in: the server does not say.
+  final int? pointsTotal;
   const LocalStudent({
     required this.circleId,
     required this.id,
     required this.fullName,
     required this.publicCode,
     required this.status,
-    required this.pointsTotal,
+    this.pointsTotal,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -618,7 +618,9 @@ class LocalStudent extends DataClass implements Insertable<LocalStudent> {
     map['full_name'] = Variable<String>(fullName);
     map['public_code'] = Variable<String>(publicCode);
     map['status'] = Variable<String>(status);
-    map['points_total'] = Variable<int>(pointsTotal);
+    if (!nullToAbsent || pointsTotal != null) {
+      map['points_total'] = Variable<int>(pointsTotal);
+    }
     return map;
   }
 
@@ -629,7 +631,9 @@ class LocalStudent extends DataClass implements Insertable<LocalStudent> {
       fullName: Value(fullName),
       publicCode: Value(publicCode),
       status: Value(status),
-      pointsTotal: Value(pointsTotal),
+      pointsTotal: pointsTotal == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pointsTotal),
     );
   }
 
@@ -644,7 +648,7 @@ class LocalStudent extends DataClass implements Insertable<LocalStudent> {
       fullName: serializer.fromJson<String>(json['fullName']),
       publicCode: serializer.fromJson<String>(json['publicCode']),
       status: serializer.fromJson<String>(json['status']),
-      pointsTotal: serializer.fromJson<int>(json['pointsTotal']),
+      pointsTotal: serializer.fromJson<int?>(json['pointsTotal']),
     );
   }
   @override
@@ -656,7 +660,7 @@ class LocalStudent extends DataClass implements Insertable<LocalStudent> {
       'fullName': serializer.toJson<String>(fullName),
       'publicCode': serializer.toJson<String>(publicCode),
       'status': serializer.toJson<String>(status),
-      'pointsTotal': serializer.toJson<int>(pointsTotal),
+      'pointsTotal': serializer.toJson<int?>(pointsTotal),
     };
   }
 
@@ -666,14 +670,14 @@ class LocalStudent extends DataClass implements Insertable<LocalStudent> {
     String? fullName,
     String? publicCode,
     String? status,
-    int? pointsTotal,
+    Value<int?> pointsTotal = const Value.absent(),
   }) => LocalStudent(
     circleId: circleId ?? this.circleId,
     id: id ?? this.id,
     fullName: fullName ?? this.fullName,
     publicCode: publicCode ?? this.publicCode,
     status: status ?? this.status,
-    pointsTotal: pointsTotal ?? this.pointsTotal,
+    pointsTotal: pointsTotal.present ? pointsTotal.value : this.pointsTotal,
   );
   LocalStudent copyWithCompanion(StudentsCompanion data) {
     return LocalStudent(
@@ -724,7 +728,7 @@ class StudentsCompanion extends UpdateCompanion<LocalStudent> {
   final Value<String> fullName;
   final Value<String> publicCode;
   final Value<String> status;
-  final Value<int> pointsTotal;
+  final Value<int?> pointsTotal;
   final Value<int> rowid;
   const StudentsCompanion({
     this.circleId = const Value.absent(),
@@ -741,14 +745,13 @@ class StudentsCompanion extends UpdateCompanion<LocalStudent> {
     required String fullName,
     required String publicCode,
     required String status,
-    required int pointsTotal,
+    this.pointsTotal = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : circleId = Value(circleId),
        id = Value(id),
        fullName = Value(fullName),
        publicCode = Value(publicCode),
-       status = Value(status),
-       pointsTotal = Value(pointsTotal);
+       status = Value(status);
   static Insertable<LocalStudent> custom({
     Expression<int>? circleId,
     Expression<int>? id,
@@ -775,7 +778,7 @@ class StudentsCompanion extends UpdateCompanion<LocalStudent> {
     Value<String>? fullName,
     Value<String>? publicCode,
     Value<String>? status,
-    Value<int>? pointsTotal,
+    Value<int?>? pointsTotal,
     Value<int>? rowid,
   }) {
     return StudentsCompanion(
@@ -3449,7 +3452,7 @@ typedef $$StudentsTableCreateCompanionBuilder =
       required String fullName,
       required String publicCode,
       required String status,
-      required int pointsTotal,
+      Value<int?> pointsTotal,
       Value<int> rowid,
     });
 typedef $$StudentsTableUpdateCompanionBuilder =
@@ -3459,7 +3462,7 @@ typedef $$StudentsTableUpdateCompanionBuilder =
       Value<String> fullName,
       Value<String> publicCode,
       Value<String> status,
-      Value<int> pointsTotal,
+      Value<int?> pointsTotal,
       Value<int> rowid,
     });
 
@@ -3611,7 +3614,7 @@ class $$StudentsTableTableManager
                 Value<String> fullName = const Value.absent(),
                 Value<String> publicCode = const Value.absent(),
                 Value<String> status = const Value.absent(),
-                Value<int> pointsTotal = const Value.absent(),
+                Value<int?> pointsTotal = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StudentsCompanion(
                 circleId: circleId,
@@ -3629,7 +3632,7 @@ class $$StudentsTableTableManager
                 required String fullName,
                 required String publicCode,
                 required String status,
-                required int pointsTotal,
+                Value<int?> pointsTotal = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StudentsCompanion.insert(
                 circleId: circleId,

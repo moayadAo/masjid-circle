@@ -123,6 +123,7 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
       children: [
         RecitationFormHeader(
           studentName: widget.args.studentName,
+          points: widget.args.points,
           title: _isEdit ? 'تعديل التسميع' : 'تسجيل تسميع جديد',
           onClose: () => Navigator.pop(context),
         ),

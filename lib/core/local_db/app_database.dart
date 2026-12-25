@@ -32,7 +32,9 @@ class Students extends Table {
   TextColumn get fullName => text()();
   TextColumn get publicCode => text()();
   TextColumn get status => text()();
-  IntColumn get pointsTotal => integer()();
+
+  /// Null in a circle the user only helps in: the server does not say.
+  IntColumn get pointsTotal => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {circleId, id};

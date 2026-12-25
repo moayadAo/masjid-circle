@@ -27,7 +27,7 @@ class HelperCirclePage extends StatelessWidget {
         child: Scaffold(
           backgroundColor: AppColor.background,
           appBar: CircleDetailsAppBar(circleName: circleName),
-          body: const StudentsTab(showProfiles: false),
+          body: StudentsTab(circleId: circleId, recitationsOnly: true),
         ),
       ),
     );

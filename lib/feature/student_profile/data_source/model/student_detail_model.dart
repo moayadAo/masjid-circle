@@ -1,4 +1,4 @@
-// student_detail_model.dart
+import 'package:masjid/feature/points/data/model/points_scope.dart';
 
 class StudentDetailModel {
   final int id;
@@ -22,6 +22,9 @@ class StudentDetailModel {
   final String status; // active | inactive | archived
   final String createdAt;
 
+  /// Null when the server is older than points in the app.
+  final StudentPoints? points;
+
   const StudentDetailModel({
     required this.id,
     required this.mosqueId,
@@ -42,6 +45,7 @@ class StudentDetailModel {
     this.notes,
     required this.status,
     required this.createdAt,
+    this.points,
   });
 
   // ── Display helpers ───────────────────────────────────────
@@ -103,6 +107,10 @@ class StudentDetailModel {
       notes: json['notes'] as String?,
       status: json['status'] as String? ?? 'active',
       createdAt: json['created_at'] as String? ?? '',
+      points: switch (json['points']) {
+        final Map<String, dynamic> points => StudentPoints.fromJson(points),
+        _ => null,
+      },
     );
   }
 }

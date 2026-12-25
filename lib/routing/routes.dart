@@ -24,6 +24,12 @@ class Routes {
   static const studentProfile = '/student/:studentId';
   static String studentProfilePath(int studentId) => '/student/$studentId';
 
+  // Points
+  static const pointsLedger = '/student/:studentId/points';
+  static String pointsLedgerPath(int studentId) => '/student/$studentId/points';
+  static const rewardGrants = '/circles/:circleId/rewards';
+  static String rewardGrantsPath(int circleId) => '/circles/$circleId/rewards';
+
   // Saves on their way to the server
   static const syncCenter = '/sync-center';
 

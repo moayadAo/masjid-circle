@@ -1,0 +1,127 @@
+{
+  "data": {
+    "transactions": [
+      {
+        "id": 11,
+        "client_uuid": "911146ee-7225-5d75-8278-d205c26b567b",
+        "budget_id": 1,
+        "student": {
+          "id": 1,
+          "full_name": "أنس الخطيب"
+        },
+        "circle_id": 1,
+        "points": 5,
+        "reason_code": "good_behavior",
+        "reason_label": "حسن السلوك",
+        "note": null,
+        "teacher": {
+          "id": 2,
+          "name": "الأستاذ أحمد"
+        },
+        "created_at": "2026-12-24T14:00:00+00:00",
+        "reversed": false,
+        "reversed_at": null,
+        "reversal_reason": null
+      },
+      {
+        "id": 12,
+        "client_uuid": "fe44700b-c447-5dc1-9eb2-44e15dfb42f4",
+        "budget_id": 1,
+        "student": {
+          "id": 2,
+          "full_name": "عمر الحلبي"
+        },
+        "circle_id": 1,
+        "points": 3,
+        "reason_code": "other",
+        "reason_label": "أخرى",
+        "note": "ساعد في ترتيب المسجد",
+        "teacher": {
+          "id": 2,
+          "name": "الأستاذ أحمد"
+        },
+        "created_at": "2026-12-24T14:00:00+00:00",
+        "reversed": false,
+        "reversed_at": null,
+        "reversal_reason": null
+      }
+    ],
+    "budget": {
+      "enabled": true,
+      "budget_id": 1,
+      "period": {
+        "type": "monthly",
+        "label": "شهرية",
+        "start": "2026-12-01",
+        "end": "2026-12-31"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "active_students_count": 3,
+      "points_per_active_student": 10,
+      "allocated": 30,
+      "carried_over": 0,
+      "top_up": 0,
+      "total": 30,
+      "spent": 8,
+      "remaining": 22,
+      "student_cap": 6,
+      "max_per_grant": 20,
+      "reasons": [
+        {
+          "code": "memorization_excellence",
+          "label": "تميّز في الحفظ"
+        },
+        {
+          "code": "good_behavior",
+          "label": "حسن السلوك"
+        },
+        {
+          "code": "helping_peers",
+          "label": "مساعدة زملائه"
+        },
+        {
+          "code": "punctuality",
+          "label": "الالتزام بالمواعيد"
+        },
+        {
+          "code": "competition",
+          "label": "مسابقة"
+        },
+        {
+          "code": "other",
+          "label": "أخرى"
+        }
+      ],
+      "students": [
+        {
+          "student_id": 1,
+          "full_name": "أنس الخطيب",
+          "public_code": "STU-ANAS0001",
+          "granted": 5,
+          "cap_left": 1
+        },
+        {
+          "student_id": 3,
+          "full_name": "زيد المصري",
+          "public_code": "STU-ZAID0003",
+          "granted": 0,
+          "cap_left": 6
+        },
+        {
+          "student_id": 2,
+          "full_name": "عمر الحلبي",
+          "public_code": "STU-OMAR0002",
+          "granted": 3,
+          "cap_left": 3
+        }
+      ]
+    }
+  },
+  "status": true,
+  "message": "تم منح المكافأة.",
+  "code": 201,
+  "meta": []
+}

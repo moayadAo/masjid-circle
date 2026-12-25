@@ -40,6 +40,8 @@ class RouteAccess {
         a.can('can_create_recitation') || a.can('can_update_recitation'),
     Routes.helperCircle: hasHelperCircles,
     Routes.studentProfile: (a) => a.hasFeature('mobile_student_profile'),
+    Routes.pointsLedger: (a) => a.hasFeature('mobile_student_profile'),
+    Routes.rewardGrants: (a) => a.can('can_grant_rewards'),
     Routes.examinerHome: hasExaminerArea,
     Routes.studentJuzExams: hasExaminerArea,
     Routes.syncCenter: (a) => homeFor(a) != Routes.noAccess,
