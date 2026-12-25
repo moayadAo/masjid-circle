@@ -1,5 +1,5 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 
 class AttendanceHeaderWidget extends StatelessWidget {
   final AttendanceSessionModel session;
@@ -32,17 +32,17 @@ class AttendanceHeaderWidget extends StatelessWidget {
               mainAxisSize:
                   MainAxisSize.min, // Keeps the column tight vertically
               children: [
-                Text(
-                  session.openedBy.name,
-                  style: AppTextStyle.bodyMd(
-                    context,
-                  ).copyWith(color: AppColor.outline),
-                  maxLines:
-                      1, // Prevents text from breaking into multiple lines awkwardly
-                  overflow: TextOverflow
-                      .ellipsis, // Adds '...' if the name is way too long
-                ),
-                const SizedBox(height: AppSpacing.xs),
+                if (session.openedBy != null) ...[
+                  Text(
+                    session.openedBy!,
+                    style: AppTextStyle.bodyMd(
+                      context,
+                    ).copyWith(color: AppColor.outline),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
                 Text(
                   session.date,
                   style: AppTextStyle.headlineMd(

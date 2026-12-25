@@ -64,6 +64,27 @@ class DioConsumer extends ApiConsumer {
   }) => _send(() => dio.get(path, data: data, queryParameters: queryParameter));
 
   @override
+  Future<({dynamic data, String? etag})?> getIfChanged(
+    final String path, {
+    final String? etag,
+  }) async {
+    try {
+      final response = await dio.get<dynamic>(
+        path,
+        options: Options(
+          headers: {'If-None-Match': ?etag},
+          validateStatus: (status) =>
+              status != null && (status == 304 || status ~/ 100 == 2),
+        ),
+      );
+      if (response.statusCode == 304) return null;
+      return (data: response.data, etag: response.headers.value('etag'));
+    } on DioException catch (e, stackTrace) {
+      throw Failure.from(e, stackTrace);
+    }
+  }
+
+  @override
   Future patch(
     final String path, {
     final dynamic data,

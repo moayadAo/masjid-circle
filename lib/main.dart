@@ -18,7 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await Hive.initFlutter();
-  await initServiceLocator();
+  initServiceLocator();
   Bloc.observer = const AppBlocObserver();
   await UserSession.init();
   await AppInfo.init();

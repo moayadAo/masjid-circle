@@ -1,159 +1,103 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_empty_state.dart';
+import 'package:masjid/core/widgets/app_error_widget.dart';
+import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/core/widgets/offline_notice.dart';
+import 'package:masjid/feature/circles/presentation/pages/circle_recitations_tab.dart';
+import 'package:masjid/feature/circles/widgets/circle_recitation/recitation_card.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_filter_button.dart';
-import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_filter_sheet.dart';
-import 'package:masjid/feature/student_profile/presentation/cubit/student_recitations_cubit.dart';
-import 'package:masjid/feature/student_profile/presentation/cubit/student_recitations_state.dart';
-import 'package:masjid/feature/student_profile/widgets/student_recitation_card.dart';
+import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:shimmer/shimmer.dart';
 
+/// The student's recitations, as a part of the profile's scroll.
 class StudentRecitationsSection extends StatelessWidget {
-  final int studentId;
-  final BuildContext pageContext; // outer page context for filter sheet
-
-  const StudentRecitationsSection({
-    super.key,
-    required this.studentId,
-    required this.pageContext,
-  });
-
-  Future<void> _openFilterSheet(
-    BuildContext context,
-    StudentRecitationsCubit cubit,
-  ) async {
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => RecitationsFilterSheet(
-        initialFromDate: cubit.fromDate,
-        initialToDate: cubit.toDate,
-        onApply: (from, to) => cubit.applyFilter(fromDate: from, toDate: to),
-        onClear: cubit.clearFilter,
-      ),
-    );
-  }
+  const StudentRecitationsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.watch<StudentRecitationsCubit>();
-    final state = cubit.state;
-
-    return BlocListener<StudentRecitationsCubit, StudentRecitationsState>(
-      listener: (ctx, state) {
-        if (state is StudentRecitationsFailureState) {
-          AppToast.error(ctx, state.errMessage);
-        }
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Section header ────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColor.primaryContainer.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.history_edu_rounded,
-                    size: AppIconSize.sm,
-                    color: AppColor.primaryContainer,
-                  ),
+    final cubit = context.watch<RecitationsCubit>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColor.primaryContainer.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  'سجل التسميع',
-                  style: AppTextStyle.headlineMd(
-                    context,
-                  ).copyWith(fontSize: 18),
+                child: const Icon(
+                  Icons.history_edu_rounded,
+                  size: AppIconSize.sm,
+                  color: AppColor.primaryContainer,
                 ),
-                const Spacer(),
-                RecitationsFilterButton(
-                  isActive: cubit.hasActiveFilter,
-                  onTap: () => _openFilterSheet(context, cubit),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                'سجل التسميع',
+                style: AppTextStyle.headlineMd(context).copyWith(fontSize: 18),
+              ),
+              const Spacer(),
+              RecitationsFilterButton(
+                isActive: cubit.isFiltered,
+                onTap: () => showRecitationsFilter(context, cubit),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-
-          // ── Content ───────────────────────────────────────
-          _buildContent(context, state, cubit.hasActiveFilter),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        ..._content(context, cubit),
+      ],
     );
   }
 
-  Widget _buildContent(
-    BuildContext context,
-    StudentRecitationsState state,
-    bool hasActiveFilter,
-  ) {
-    if (state is StudentRecitationsInitialState ||
-        state is StudentRecitationsLoadingState) {
-      return _RecitationsShimmer();
+  List<Widget> _content(BuildContext context, RecitationsCubit cubit) {
+    final state = cubit.state;
+    final items = state.items;
+    final failure = state.failure;
+    if (items == null) {
+      return [
+        if (failure == null)
+          const _RecitationsShimmer()
+        else
+          AppErrorWidget(message: failure.message, onRetry: cubit.load),
+      ];
     }
-
-    if (state is StudentRecitationsLoadMoreState) {
-      return Column(
-        children: [
-          ...state.currentItems.map(
-            (r) => StudentRecitationCard(recitation: r),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 16.h),
-            child: Center(
-              child: SizedBox(
-                width: 22.w,
-                height: 22.w,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: AppColor.primary,
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    if (state is StudentRecitationsSuccessState) {
-      if (state.items.isEmpty) {
-        return Center(
-          child: RecitationsEmptyState(isFiltered: hasActiveFilter),
-        );
-      }
-      return Column(
-        children: state.items
-            .map((r) => StudentRecitationCard(recitation: r))
-            .toList(),
-      );
-    }
-
-    if (state is StudentRecitationsFailureState) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: 40.h),
-        child: Center(
+    return [
+      if (failure != null && failure.isUnreachable) ...[
+        const OfflineNotice(),
+        const SizedBox(height: AppSpacing.md),
+      ] else if (failure != null) ...[
+        NoticeStrip(icon: Icons.info_outline, text: failure.message),
+        const SizedBox(height: AppSpacing.md),
+      ],
+      if (items.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
           child: Text(
-            state.errMessage,
-            style: AppTextStyle.bodyMd(context).copyWith(color: AppColor.error),
+            recitationsEmptyText(filtered: cubit.isFiltered),
+            textAlign: TextAlign.center,
+            style: AppTextStyle.bodyMd(
+              context,
+            ).copyWith(color: AppColor.onSurfaceVariant),
           ),
         ),
-      );
-    }
-
-    return const SizedBox.shrink();
+      for (final recitation in items) ...[
+        RecitationCard(recitation: recitation, showStudent: false),
+        const SizedBox(height: AppSpacing.md),
+      ],
+      if (state.loadingMore) const LoadingIndicator(),
+    ];
   }
 }
 
 class _RecitationsShimmer extends StatelessWidget {
+  const _RecitationsShimmer();
+
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(

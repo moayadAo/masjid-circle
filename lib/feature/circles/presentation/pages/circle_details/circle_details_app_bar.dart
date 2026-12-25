@@ -1,4 +1,5 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 
 class CircleDetailsAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -24,6 +25,7 @@ class CircleDetailsAppBar extends StatelessWidget
           context,
         ).copyWith(color: AppColor.primary),
       ),
+      actions: const [SyncBadge()],
     );
   }
 }

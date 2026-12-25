@@ -5,7 +5,7 @@
 // every student row, not just the ones currently visible on screen.
 
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_header_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_record_row_widget.dart';
 

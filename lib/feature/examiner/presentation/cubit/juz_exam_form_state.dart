@@ -1,6 +1,5 @@
 import 'package:masjid/core/error/failure.dart';
-
-import '../../data/models/juz_exam_model.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
 
 abstract class JuzExamFormState {}
 
@@ -9,8 +8,8 @@ class JuzExamFormInitialState extends JuzExamFormState {}
 class JuzExamFormSubmittingState extends JuzExamFormState {}
 
 class JuzExamFormSuccessState extends JuzExamFormState {
-  final JuzExamModel exam;
-  JuzExamFormSuccessState({required this.exam});
+  final SaveOutcome outcome;
+  JuzExamFormSuccessState({required this.outcome});
 }
 
 class JuzExamFormFailureState extends JuzExamFormState {

@@ -1,0 +1,38 @@
+{
+  "data": {
+    "results": [
+      {
+        "op_id": "00000000-0000-4000-8000-000000000079",
+        "status": "conflict",
+        "server_id": 6,
+        "server_state": {
+          "id": 6,
+          "client_uuid": "5b0c3f7e-0000-4000-8000-000000000002",
+          "cycle_id": 2,
+          "circle_id": 1,
+          "student_id": 1,
+          "recitation_type": "pages",
+          "from_page": 6,
+          "from_half": null,
+          "to_page": 7,
+          "to_half": null,
+          "surah_id": null,
+          "from_ayah": null,
+          "to_ayah": null,
+          "pages_count": 2,
+          "rating": "excellent",
+          "points_awarded": 40,
+          "recited_at": "2026-12-24",
+          "notes": null,
+          "updated_at": "2026-12-24T14:00:00+00:00"
+        },
+        "message": "عُدّل هذا التسميع على الخادم بعد آخر مزامنة. اختر القيمة المعتمدة."
+      }
+    ],
+    "server_time": "2026-12-24T14:00:00+00:00"
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

@@ -1,42 +1,47 @@
 import 'package:get_it/get_it.dart';
-import 'package:masjid/feature/attendance/data_source/remote/attendance_service.dart';
+import 'package:masjid/feature/attendance/data/attendance_repository.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
-import 'package:masjid/feature/circles/data_source/remote/circle_recitations_service.dart';
-import 'package:masjid/feature/circles/data_source/remote/circles_service.dart';
+import 'package:masjid/feature/circles/data/circles_repository.dart';
+import 'package:masjid/feature/daily_report/data/remote/daily_report_service.dart';
+import 'package:masjid/feature/examiner/data/juz_exams_repository.dart';
 import 'package:masjid/feature/examiner/data_source/remote/examiner_service.dart';
+import 'package:masjid/feature/recitation/data/recitations_repository.dart';
+import 'package:masjid/feature/recitation/data/student_lookup_repository.dart';
 import 'package:masjid/feature/recitation_form/data/remote/surah_local_service.dart';
 import 'package:masjid/feature/student_profile/data_source/remote/student_profile_service.dart';
-
-import '../../feature/recitation/data/remote/recitation_service.dart';
-import '../../feature/recitation_form/data/remote/recitation_form_service.dart';
+import 'package:masjid/feature/sync_center/data/sync_center_repository.dart';
 
 void registerServices(GetIt getIt) {
-  getIt.registerLazySingleton<AuthService>(
-    () => AuthServiceImpl(apiConsumer: getIt()),
-  );
-
-  getIt.registerLazySingleton<ExaminerService>(
-    () => ExaminerServiceImpl(apiConsumer: getIt()),
-  );
-
-  getIt.registerLazySingleton<RecitationService>(
-    () => RecitationServiceImpl(apiConsumer: getIt()),
-  );
-
-  getIt.registerLazySingleton<RecitationFormService>(
-    () => RecitationFormServiceImpl(apiConsumer: getIt()),
-  );
-  getIt.registerLazySingleton<SurahLocalService>(SurahLocalServiceImpl.new);
-  getIt.registerLazySingleton<AttendanceService>(
-    () => AttendanceServiceImpl(apiConsumer: getIt()),
-  );
-  getIt.registerLazySingleton<CirclesService>(
-    () => CirclesServiceImpl(apiConsumer: getIt()),
-  );
-  getIt.registerLazySingleton<StudentProfileService>(
-    () => StudentProfileServiceImpl(apiConsumer: getIt()),
-  );
-  getIt.registerLazySingleton<CircleRecitationsService>(
-    () => CircleRecitationsServiceImpl(apiConsumer: getIt()),
-  );
+  getIt
+    ..registerLazySingleton<AuthService>(
+      () => AuthServiceImpl(apiConsumer: getIt()),
+    )
+    ..registerLazySingleton<ExaminerService>(
+      () => ExaminerServiceImpl(apiConsumer: getIt()),
+    )
+    ..registerLazySingleton<StudentProfileService>(
+      () => StudentProfileServiceImpl(apiConsumer: getIt()),
+    )
+    ..registerLazySingleton<DailyReportService>(
+      () => DailyReportServiceImpl(apiConsumer: getIt()),
+    )
+    ..registerLazySingleton<SurahLocalService>(SurahLocalServiceImpl.new)
+    ..registerLazySingleton<StudentLookupRepository>(
+      () => StudentLookupRepository(api: getIt(), engine: getIt()),
+    )
+    ..registerLazySingleton<CirclesRepository>(
+      () => CirclesRepository(engine: getIt()),
+    )
+    ..registerLazySingleton<AttendanceRepository>(
+      () => AttendanceRepository(api: getIt(), engine: getIt()),
+    )
+    ..registerLazySingleton<RecitationsRepository>(
+      () => RecitationsRepository(api: getIt(), engine: getIt()),
+    )
+    ..registerLazySingleton<JuzExamsRepository>(
+      () => JuzExamsRepository(engine: getIt()),
+    )
+    ..registerLazySingleton<SyncCenterRepository>(
+      () => SyncCenterRepository(engine: getIt()),
+    );
 }

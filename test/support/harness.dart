@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -11,6 +12,7 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/network/api/dio_consumer.dart';
 import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/storage/hive_helper.dart';
+import 'package:masjid/core/storage/token_store.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 
 /// Real server answers, copied from the API collection.
@@ -34,8 +36,23 @@ class FakeHive extends HiveHelper {
       values.remove(key);
 }
 
+class FakeTokens implements TokenStore {
+  String? token;
+
+  @override
+  Future<String?> read() async => token;
+
+  @override
+  Future<void> write(String token) async => this.token = token;
+
+  @override
+  Future<void> delete() async => token = null;
+}
+
 FakeHive useFakeSession() {
   final hive = FakeHive();
+  if (getIt.isRegistered<TokenStore>()) getIt.unregister<TokenStore>();
+  getIt.registerSingleton<TokenStore>(FakeTokens());
   if (getIt.isRegistered<HiveHelper>()) getIt.unregister<HiveHelper>();
   getIt.registerSingleton<HiveHelper>(hive);
   return hive;
@@ -159,4 +176,30 @@ Future<void> settle(WidgetTester tester) async {
     );
     await tester.pump(const Duration(milliseconds: 150));
   }
+}
+
+/// Runs [action] in the same zone as the screens. Work a screen has started
+/// never finishes inside `runAsync`, so waiting for it there would hang.
+Future<T> during<T>(WidgetTester tester, Future<T> Function() action) async {
+  late T result;
+  var done = false;
+  Object? error;
+  unawaited(
+    action().then(
+      (value) {
+        result = value;
+        done = true;
+      },
+      onError: (Object e) {
+        error = e;
+        done = true;
+      },
+    ),
+  );
+  for (var i = 0; i < 20 && !done; i++) {
+    await settle(tester);
+  }
+  if (error != null) throw error!;
+  if (!done) fail('The action did not finish.');
+  return result;
 }

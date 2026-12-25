@@ -1,14 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/error/form_failure.dart';
+import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
-import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_cubit.dart';
-import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_state.dart';
+import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_repository.dart';
+import 'package:masjid/feature/attendance/presentation/cubit/new_session_cubit.dart';
 
-/// Opens a session. Closes with the session to go to, or null if cancelled.
+/// Starts a session. Closes with the session to go to, or null if cancelled.
 class AddSessionBottomSheet extends StatefulWidget {
   final int circleId;
 
@@ -23,8 +24,6 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
   DateTime _selectedDate = DateTime.now();
 
   static const _fields = {'date', 'notes'};
-  Failure? _failure;
-  AttendanceSessionModel? _existingSession;
 
   @override
   void dispose() {
@@ -49,47 +48,56 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
       ),
     );
     if (picked == null) return;
-    setState(() {
-      _selectedDate = picked;
-      _failure = null;
-      _existingSession = null;
-    });
+    if (!mounted) return;
+    setState(() => _selectedDate = picked);
+    context.read<NewSessionCubit>().dateChanged();
   }
 
   void _submit() {
-    context.read<AttendanceSessionsCubit>().openSession(
+    context.read<NewSessionCubit>().start(
       circleId: widget.circleId,
-      date: DateFormat('yyyy-MM-dd').format(_selectedDate),
+      date: isoDate(_selectedDate),
       notes: _notesController.text.trim().isEmpty
           ? null
           : _notesController.text.trim(),
     );
   }
 
-  void _onState(BuildContext context, AttendanceSessionsState state) {
-    if (state is OpenSessionSuccessState) {
-      Navigator.pop(context, state.session);
-    }
-    if (state is OpenSessionLoadingState) {
-      setState(() {
-        _failure = null;
-        _existingSession = null;
-      });
-    }
-    if (state is OpenSessionFailureState) {
-      setState(() {
-        _failure = state.failure;
-        _existingSession = state.existingSession;
-      });
-      final toast = state.failure.toast;
-      if (toast != null) AppToast.error(context, toast);
+  void _onState(BuildContext context, NewSessionState state) {
+    switch (state.result) {
+      case SessionStarted(:final session):
+        Navigator.pop(context, session);
+      case SessionNotStarted(:final failure):
+        final toast = failure.toast;
+        if (toast != null) AppToast.error(context, toast);
+      case SessionExists() || null:
+        break;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final errors = _failure?.errorsFor(_fields) ?? const {};
-    final existing = _existingSession;
+    return BlocConsumer<NewSessionCubit, NewSessionState>(
+      listener: _onState,
+      builder: _buildSheet,
+    );
+  }
+
+  Widget _buildSheet(BuildContext context, NewSessionState state) {
+    final Failure? failure;
+    final AttendanceSessionModel? existing;
+    switch (state.result) {
+      case SessionNotStarted(failure: final f):
+        (failure, existing) = (f, null);
+      case SessionExists(:final session):
+        (failure, existing) = (null, session);
+      case SessionStarted() || null:
+        (failure, existing) = (null, null);
+    }
+    final errors = {
+      ...?failure?.errorsFor(_fields),
+      if (existing != null) 'date': 'توجد جلسة لهذا اليوم في هذه الحلقة.',
+    };
     return Directionality(
       textDirection: .rtl,
       child: Container(
@@ -141,7 +149,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                   const SizedBox(height: AppSpacing.lg),
 
                   FormFailureBanner(
-                    failure: _failure,
+                    failure: failure,
                     visibleFields: _fields,
                     onRetry: _submit,
                   ),
@@ -174,7 +182,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              DateFormat('yyyy/MM/dd').format(_selectedDate),
+                              isoDate(_selectedDate),
                               style: AppTextStyle.bodyMd(
                                 context,
                               ).copyWith(color: AppColor.onSurface),
@@ -244,50 +252,31 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                   const SizedBox(height: AppSpacing.lg),
 
                   // ── Submit button ────────────────────────────
-                  BlocConsumer<
-                    AttendanceSessionsCubit,
-                    AttendanceSessionsState
-                  >(
-                    listener: _onState,
-                    buildWhen: (_, state) =>
-                        state is OpenSessionLoadingState ||
-                        state is OpenSessionSuccessState ||
-                        state is OpenSessionFailureState ||
-                        state is OpenSessionReadyState,
-                    builder: (context, state) {
-                      final isLoading = state is OpenSessionLoadingState;
-                      final coolingDown =
-                          state is OpenSessionFailureState && state.coolingDown;
-                      return SizedBox(
-                        height: 60,
-                        child: ElevatedButton.icon(
-                          onPressed: isLoading || coolingDown ? null : _submit,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColor.primaryContainer,
-                            foregroundColor: AppColor.onPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.xl),
-                            ),
-                          ),
-                          icon: isLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    color: AppColor.onPrimary,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.add_circle_outline),
-                          label: Text(
-                            'إنشاء الجلسة',
-                            style: AppTextStyle.headlineMd(
-                              context,
-                            ).copyWith(color: AppColor.onPrimary, fontSize: 16),
-                          ),
+                  SizedBox(
+                    height: 60,
+                    child: ElevatedButton.icon(
+                      onPressed: state.starting ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColor.primaryContainer,
+                        foregroundColor: AppColor.onPrimary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
                         ),
-                      );
-                    },
+                      ),
+                      icon: state.starting
+                          ? const LoadingIndicator(
+                              width: 20,
+                              height: 20,
+                              color: AppColor.onPrimary,
+                            )
+                          : const Icon(Icons.add_circle_outline),
+                      label: Text(
+                        'بدء التسجيل',
+                        style: AppTextStyle.headlineMd(
+                          context,
+                        ).copyWith(color: AppColor.onPrimary, fontSize: 16),
+                      ),
+                    ),
                   ),
 
                   const SizedBox(height: AppSpacing.sm),

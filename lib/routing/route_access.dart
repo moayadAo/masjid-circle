@@ -36,6 +36,7 @@ class RouteAccess {
     Routes.studentProfile: (a) => a.hasFeature('mobile_student_profile'),
     Routes.examinerHome: hasExaminerArea,
     Routes.studentJuzExams: hasExaminerArea,
+    Routes.syncCenter: (a) => homeFor(a) != Routes.noAccess,
     Routes.juzExamForm: (a) => a.can('can_create_juz_exam'),
   };
 

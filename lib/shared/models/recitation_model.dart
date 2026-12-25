@@ -1,0 +1,92 @@
+import 'package:flutter/foundation.dart';
+import 'package:masjid/core/sync/snapshot.dart';
+import 'package:masjid/core/sync/sync_status.dart';
+
+/// One recitation, from the server or from this phone.
+@immutable
+class RecitationModel {
+  const RecitationModel({
+    required this.localId,
+    required this.serverId,
+    required this.circleId,
+    required this.studentId,
+    required this.recitationType,
+    required this.rating,
+    required this.recitedAt,
+    this.cycleId,
+    this.teacherId,
+    this.studentName,
+    this.teacherName,
+    this.fromPage,
+    this.toPage,
+    this.surahId,
+    this.fromAyah,
+    this.toAyah,
+    this.pointsAwarded,
+    this.notes,
+    this.sync = SyncMark.synced,
+  });
+
+  /// The server's fields. Lists carry the names, the local copy does not.
+  factory RecitationModel.fromJson(
+    Map<String, dynamic> json, {
+    String? localId,
+    String? studentName,
+    String? teacherName,
+    SyncMark sync = SyncMark.synced,
+  }) {
+    final id = json['id'] as int?;
+    return RecitationModel(
+      localId: localId ?? json['client_uuid'] as String? ?? serverLocalId(id!),
+      serverId: id,
+      cycleId: json['cycle_id'] as int?,
+      circleId: json['circle_id'] as int,
+      studentId: json['student_id'] as int,
+      teacherId: json['teacher_id'] as int?,
+      studentName:
+          (json['student'] as Map?)?['full_name'] as String? ?? studentName,
+      teacherName: (json['teacher'] as Map?)?['name'] as String? ?? teacherName,
+      recitationType: json['recitation_type'] as String? ?? 'pages',
+      fromPage: json['from_page'] as int?,
+      toPage: json['to_page'] as int?,
+      surahId: json['surah_id'] as int?,
+      fromAyah: json['from_ayah'] as int?,
+      toAyah: json['to_ayah'] as int?,
+      rating: json['rating'] as String? ?? 'good',
+      pointsAwarded: json['points_awarded'] as int?,
+      recitedAt: json['recited_at'] as String? ?? '',
+      notes: json['notes'] as String?,
+      sync: sync,
+    );
+  }
+
+  final String localId;
+  final int? serverId;
+  final int? cycleId;
+  final int circleId;
+  final int studentId;
+  final int? teacherId;
+  final String? studentName;
+
+  /// Null in the local copy of another teacher's recitation.
+  final String? teacherName;
+
+  /// `pages`, `surah` or `ayah_range`.
+  final String recitationType;
+  final int? fromPage;
+  final int? toPage;
+  final int? surahId;
+  final int? fromAyah;
+  final int? toAyah;
+
+  /// `good`, `very_good`, `excellent` or `failed`.
+  final String rating;
+
+  /// Null until the server has counted them.
+  final int? pointsAwarded;
+  final String recitedAt;
+  final String? notes;
+  final SyncMark sync;
+
+  bool get isPages => recitationType == 'pages';
+}

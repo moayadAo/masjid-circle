@@ -8,6 +8,12 @@ abstract class ApiConsumer {
     final Object? data,
     final Map<String, dynamic>? queryParameter,
   });
+
+  /// Null when the server's copy still is the one with this [etag].
+  Future<({dynamic data, String? etag})?> getIfChanged(
+    final String path, {
+    final String? etag,
+  });
   Future<dynamic> post(
     final String path, {
     final Object? data,

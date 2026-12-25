@@ -1,109 +1,37 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/widgets/app_error_widget.dart';
+import 'package:masjid/core/lists/list_state.dart';
+import 'package:masjid/core/widgets/list_state_view.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_cubit.dart';
-import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_state.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_session_card_shimmer.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_session_card_widget.dart';
 import 'package:masjid/routing/app_router.dart';
 
 class AttendanceSessionsTab extends StatelessWidget {
-  final int circleId;
-
-  const AttendanceSessionsTab({super.key, required this.circleId});
+  const AttendanceSessionsTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AttendanceSessionsCubit, AttendanceSessionsState>(
-      buildWhen: (_, state) =>
-          state is AttendanceSessionsLoadingState ||
-          state is AttendanceSessionsSuccessState ||
-          state is AttendanceSessionsFailureState ||
-          state is AttendanceSessionsLoadMoreState,
-      builder: (context, state) {
-        if (state is AttendanceSessionsLoadingState) {
-          return const AttendanceSessionListShimmer();
-        }
-
-        if (state is AttendanceSessionsFailureState) {
-          return AppErrorWidget(
-            message: state.errMessage,
-            onRetry: () => context.read<AttendanceSessionsCubit>().loadSessions(
-              circleId: circleId,
-            ),
-          );
-        }
-
-        final sessions = state is AttendanceSessionsSuccessState
-            ? state.sessions
-            : state is AttendanceSessionsLoadMoreState
-            ? state.currentSessions
-            : <dynamic>[];
-
-        if (sessions.isEmpty) {
-          return RefreshIndicator(
-            onRefresh: () => context
-                .read<AttendanceSessionsCubit>()
-                .loadSessions(circleId: circleId),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.lg),
-                  child: Center(
-                    child: Text(
-                      'لا توجد جلسات سابقة',
-                      style: AppTextStyle.bodyLg(
-                        context,
-                      ).copyWith(color: AppColor.outline),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
-
-        return NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification.metrics.pixels >=
-                notification.metrics.maxScrollExtent - 100) {
-              context.read<AttendanceSessionsCubit>().loadMore();
-            }
-            return false;
+    final cubit = context.read<AttendanceSessionsCubit>();
+    return BlocBuilder<
+      AttendanceSessionsCubit,
+      ListState<AttendanceSessionModel>
+    >(
+      builder: (context, state) => ListStateView(
+        state: state,
+        onRefresh: cubit.refresh,
+        onLoadMore: cubit.loadMore,
+        loading: const AttendanceSessionListShimmer(),
+        emptyText: 'لا توجد جلسات سابقة',
+        itemBuilder: (context, session) => AttendanceSessionCardWidget(
+          session: session,
+          onTap: () async {
+            await context.push(Routes.attendanceSessionPath(session.localId));
+            if (!cubit.isClosed) await cubit.refresh();
           },
-          child: RefreshIndicator(
-            onRefresh: () => context
-                .read<AttendanceSessionsCubit>()
-                .loadSessions(circleId: circleId),
-            child: ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              itemCount:
-                  sessions.length +
-                  (state is AttendanceSessionsLoadMoreState ? 1 : 0),
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-              itemBuilder: (_, index) {
-                if (index == sessions.length) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(AppSpacing.md),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-                }
-
-                return AttendanceSessionCardWidget(
-                  session: sessions[index],
-                  onTap: () => context.push(
-                    Routes.attendanceSessionPath(sessions[index].id),
-                    extra: sessions[index],
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

@@ -5,19 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/app.dart';
 import 'package:masjid/core/di/register_blocs.dart';
-import 'package:masjid/core/di/register_services.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/session_events.dart';
+import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/routing/app_router.dart';
 
 import 'support/harness.dart';
+import 'support/offline.dart';
 
 /// The whole app over a fake server: sign in, start screen, 401 and 403.
 void main() {
   late Map<String, dynamic> me;
   late Map<String, Future<ResponseBody> Function()> routes;
+  late FakePhone phone;
 
   setUp(() async {
     await getIt.reset();
@@ -25,7 +26,8 @@ void main() {
     await UserSession.clear();
     me = fixture('login_main_teacher');
     routes = {};
-    final net = fakeApi((request) async {
+    phone = FakePhone(currentUserId: () => UserSession.userId);
+    phone.answer = (request) async {
       for (final route in routes.entries) {
         if (request.path.endsWith(route.key)) return route.value();
       }
@@ -33,6 +35,10 @@ void main() {
       if (request.path.endsWith('/auth/login')) {
         return FakeServer.json(200, me);
       }
+      if (request.path.endsWith('/bootstrap')) {
+        return FakeServer.json(200, fixture('snapshot'));
+      }
+      if (request.path.endsWith('/sync')) return FakePhone.applyAll(request);
       return FakeServer.json(200, {
         'data': [],
         'meta': {
@@ -46,11 +52,9 @@ void main() {
           },
         },
       });
-    });
-    getIt
-      ..registerSingleton<SessionEvents>(net.events)
-      ..registerSingleton<ApiConsumer>(net.api);
-    registerServices(getIt);
+    };
+    getIt.registerSingleton<SessionEvents>(phone.net.events);
+    phone.install();
     registerBlocs(getIt);
   });
 
@@ -66,6 +70,8 @@ void main() {
   Future<void> stop(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 4)); // toast timers
+    await during(tester, phone.dispose);
+    await tester.pump();
   }
 
   String? route() => AppRouter.router.state.fullPath;
@@ -93,6 +99,11 @@ void main() {
     tester,
   ) async {
     (me['data'] as Map)['active_cycle'] = null;
+    final empty = fixture('snapshot');
+    (empty['data'] as Map)
+      ..['active_cycle'] = null
+      ..['circles'] = [];
+    routes['/bootstrap'] = () async => FakeServer.json(200, empty);
     await tester.runAsync(signIn);
     await start(tester);
     expect(route(), Routes.myCircles);
@@ -130,7 +141,7 @@ void main() {
   });
 
   testWidgets('an expired token goes to login', (tester) async {
-    routes['/my-circles'] = () async =>
+    routes['/bootstrap'] = () async =>
         FakeServer.error(401, 'انتهت', code: 'unauthenticated');
     await tester.runAsync(signIn);
     await start(tester);
@@ -142,7 +153,7 @@ void main() {
   testWidgets('a refused screen shows the message and keeps the session', (
     tester,
   ) async {
-    routes['/my-circles'] = () async =>
+    routes['/bootstrap'] = () async =>
         FakeServer.error(403, 'لا تملك صلاحية', code: 'forbidden');
     await tester.runAsync(signIn);
     await start(tester);
@@ -156,8 +167,6 @@ void main() {
     tester,
   ) async {
     me = fixture('login_attendance_officer');
-    routes['/circles/1/students'] = () async =>
-        FakeServer.json(200, fixture('circle_students'));
     await tester.runAsync(signIn);
     await start(tester);
     expect(find.text('التسميع'), findsNothing);
@@ -171,5 +180,72 @@ void main() {
     expect(find.text('أنس الخطيب'), findsOneWidget);
     expect(find.byTooltip('تسجيل تسميع'), findsNothing);
     await stop(tester);
+  });
+
+  group('without a connection', () {
+    testWidgets('the app opens on the copy it has', (tester) async {
+      await tester.runAsync(signIn);
+      await tester.runAsync(phone.engine.refresh);
+      phone.offline = true;
+      await start(tester);
+      expect(route(), Routes.myCircles);
+      expect(find.text('حلقة النور'), findsOneWidget);
+      expect(find.textContaining('أنت غير متصل'), findsOneWidget);
+      await stop(tester);
+    });
+
+    testWidgets('signing out warns about unsent work and can send it first', (
+      tester,
+    ) async {
+      await tester.runAsync(signIn);
+      await start(tester);
+      phone.offline = true;
+      await during(
+        tester,
+        () => phone.engine.save(
+          const [
+            NewOp(
+              type: OpType.recitationCreate,
+              entityId: 'a',
+              payload: {'client_uuid': 'a'},
+            ),
+          ],
+          write: (_) async {},
+          undo: (_) async {},
+        ),
+      );
+
+      await tester.tap(find.byTooltip('تسجيل الخروج'));
+      await settle(tester);
+      expect(find.textContaining('عملية واحدة لم تُرسل'), findsOneWidget);
+      await tester.tap(find.text('مزامنة ثم خروج'));
+      await settle(tester);
+      expect(UserSession.isSignedIn, isTrue, reason: 'nothing was sent');
+      expect(find.textContaining('لم تُرسل كل العمليات'), findsOneWidget);
+
+      phone.offline = false;
+      await tester.tap(find.text('مزامنة ثم خروج'));
+      await settle(tester);
+      expect(route(), Routes.login);
+      expect(phone.sent.last.single['type'], 'recitation.create');
+      expect(phone.deleted, [2]);
+      await stop(tester);
+    });
+
+    testWidgets('signing out works, and removes what the phone kept', (
+      tester,
+    ) async {
+      await tester.runAsync(signIn);
+      await start(tester);
+      phone.offline = true;
+      await tester.tap(find.byTooltip('تسجيل الخروج'));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(TextButton, 'تسجيل الخروج'));
+      await settle(tester);
+      expect(route(), Routes.login);
+      expect(UserSession.isSignedIn, isFalse);
+      expect(phone.deleted, [2]);
+      await stop(tester);
+    });
   });
 }

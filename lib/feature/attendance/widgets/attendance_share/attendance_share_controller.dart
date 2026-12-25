@@ -16,7 +16,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_share/attendance_full_table_capture.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -100,7 +100,8 @@ class AttendanceShareController {
     required int pageIndex,
   }) async {
     final tempDir = await getTemporaryDirectory();
-    final fileName = 'attendance_${session.id}_${session.date}_p$pageIndex.png';
+    final fileName =
+        'attendance_${session.circleId}_${session.date}_p$pageIndex.png';
     final file = File('${tempDir.path}/$fileName');
     await file.writeAsBytes(bytes, flush: true);
 
@@ -118,7 +119,7 @@ class AttendanceShareController {
       final recordsText = session.sortedRecords
           .map(
             (record) =>
-                '${record.student.fullName}: ${_getArabicStatus(record.status)}',
+                '${record.studentName}: ${_getArabicStatus(record.status)}',
           )
           .join('\n');
       messageText = 'سجل الحضور - ${session.date}\n\n$recordsText';

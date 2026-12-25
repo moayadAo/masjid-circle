@@ -1,12 +1,12 @@
-// recitation_form_page.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/error/form_failure.dart';
+import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
+import 'package:masjid/core/widgets/save_feedback.dart';
 
 import '../../../../core/di/service_locator.dart';
-import '../../../recitation_form/data/remote/recitation_form_service.dart';
-import '../../data/models/recitation_model.dart';
+import '../../data/models/recitation_input.dart';
+import '../../data/remote/surah_local_service.dart';
 import '../cubit/recitation_form_cubit.dart';
 import '../cubit/recitation_form_state.dart';
 import '../widgets/notes_field.dart';
@@ -18,31 +18,17 @@ import '../widgets/recitation_type_tab_bar.dart';
 import '../widgets/surah_picker_bottom_sheet.dart';
 import '../widgets/surah_recitation_tab.dart';
 
-Future<RecitationModel?> showRecitationFormSheet(
-  BuildContext context, {
-  required int studentId,
-  required String studentName,
-  required int circleId,
-  required int cycleId,
-}) {
-  return showModalBottomSheet<RecitationModel>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => RecitationFormPage(
-      studentId: studentId,
-      studentName: studentName,
-      circleId: circleId,
-      cycleId: cycleId,
-    ),
-  );
-}
-
 class RecitationFormPage extends StatelessWidget {
   final int studentId;
   final String studentName;
   final int circleId;
   final int cycleId;
+
+  /// Values to start from, when a refused recitation is corrected.
+  final RecitationInput? initial;
+
+  /// The refused recitation this one takes the place of.
+  final String? replaces;
 
   const RecitationFormPage({
     super.key,
@@ -50,19 +36,29 @@ class RecitationFormPage extends StatelessWidget {
     required this.studentName,
     required this.circleId,
     required this.cycleId,
+    this.initial,
+    this.replaces,
   });
+
+  RecitationFormCubit _createCubit() {
+    final cubit = RecitationFormCubit(repository: getIt(), replaces: replaces);
+    final input = initial;
+    if (input != null) {
+      cubit.startFrom(input, surahs: getIt<SurahLocalService>().getSurahs);
+    }
+    return cubit;
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => RecitationFormCubit(
-        recitationService: getIt<RecitationFormService>(),
-      ),
+      create: (_) => _createCubit(),
       child: _RecitationFormView(
         studentId: studentId,
         studentName: studentName,
         circleId: circleId,
         cycleId: cycleId,
+        initial: initial,
       ),
     );
   }
@@ -73,12 +69,14 @@ class _RecitationFormView extends StatefulWidget {
   final String studentName;
   final int circleId;
   final int cycleId;
+  final RecitationInput? initial;
 
   const _RecitationFormView({
     required this.studentId,
     required this.studentName,
     required this.circleId,
     required this.cycleId,
+    this.initial,
   });
 
   @override
@@ -86,8 +84,11 @@ class _RecitationFormView extends StatefulWidget {
 }
 
 class _RecitationFormViewState extends State<_RecitationFormView> {
-  final TextEditingController _notesController = TextEditingController();
-  DateTime _selectedDate = DateTime.now();
+  late final _notesController = TextEditingController(
+    text: widget.initial?.notes,
+  );
+  late DateTime _selectedDate =
+      DateTime.tryParse(widget.initial?.recitedAt ?? '') ?? DateTime.now();
 
   @override
   void dispose() {
@@ -100,12 +101,7 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
     return DateTime(now.year, now.month, now.day);
   }
 
-  String get _selectedIsoDate {
-    final date = _selectedDate;
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '${date.year}-$month-$day';
-  }
+  String get _selectedIsoDate => isoDate(_selectedDate);
 
   Future<void> _pickDate(BuildContext context) async {
     final today = _todayOnly();
@@ -160,14 +156,12 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
             top: false,
             child: BlocConsumer<RecitationFormCubit, RecitationFormState>(
               listener: (context, state) {
+                final outcome = state.outcome;
+                if (outcome == null) return;
+                showSaveOutcome(context, outcome, saved: 'تم تسجيل التسميع');
                 if (state.submissionStatus ==
-                    RecitationSubmissionStatus.failure) {
-                  final toast = state.failure?.toast;
-                  if (toast != null) AppToast.error(context, toast);
-                } else if (state.submissionStatus ==
                     RecitationSubmissionStatus.success) {
-                  AppToast.success(context, 'تم تسجيل التسميع بنجاح');
-                  Navigator.pop(context, state.result);
+                  Navigator.pop(context);
                 }
               },
               builder: (context, state) {
@@ -181,6 +175,7 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
                   cycleId: widget.cycleId,
                   circleId: widget.circleId,
                   studentId: widget.studentId,
+                  studentName: widget.studentName,
                   recitedAt: _selectedIsoDate,
                   notes: _notesController.text,
                 );

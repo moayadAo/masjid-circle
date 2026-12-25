@@ -19,6 +19,8 @@ lib/
 
 Some older features use `data_source/` in place of `data/`. New code uses `data/`.
 
+`core/` holds two more parts worth knowing: `local_db/` (tables on the phone) and `sync/` (the queue and the engine that empties it).
+
 A call goes one way: **page → cubit → service or repository → server or local database**. A page never calls a service. A cubit never touches a widget or `BuildContext`.
 
 ## Rules
@@ -30,7 +32,7 @@ A call goes one way: **page → cubit → service or repository → server or lo
 | 3 | Field errors go under the field, the rest to the banner. A failed save never clears the form | Teachers type standing up, on a phone |
 | 4 | Permissions come from `AccessContext` (`can`, `hasFeature`) and default to **no**. Never check a role name **[test]** | The management edits roles |
 | 5 | A new screen needs a line in `RouteAccess` | Otherwise any signed-in user can open it |
-| 6 | Every save carries a `client_uuid`. Retrying sends the same one | Nothing is stored twice |
+| 6 | Every save carries an id made on the phone. Retrying sends the same one | Nothing is stored twice |
 | 7 | Points, balances and rankings are shown as the server sent them, never computed | One source of truth |
 | 8 | Dates are `yyyy-MM-dd` text in the mosque's time. No UTC conversion | An evening lesson must not move to another day |
 | 9 | Every list shows loading, empty, error with a retry, and data | An error must never look like "no students" |
@@ -41,6 +43,23 @@ A call goes one way: **page → cubit → service or repository → server or lo
 | 14 | No commented-out code. Git remembers it | |
 | 15 | A comment says why, not what | |
 | 16 | `flutter analyze` reports **zero** issues **[lint]** | A long list hides the real one |
+
+## Offline
+
+| Data | Where it is read | How it is saved |
+| --- | --- | --- |
+| Circles, students | The copy on the phone | never |
+| Attendance, recitations | The copy at once, then the server's pages | `SyncEngine.save` |
+| Juz exams | The server | `SyncEngine.save` |
+| Rewards, deductions, reports, students of other circles | The server only | The server only, with a `SubmissionKey` |
+
+- **`SyncEngine.save` is the only way** an attendance mark, a recitation or a juz exam leaves the phone. It stores the change and queues it in one transaction, then sends it. A second path would lose or double saves.
+- Every save ends as one of `SaveApplied`, `SaveQueued`, `SaveRefused` or `SaveConflicted`. Show it with `showSaveOutcome`, so the words are the same everywhere.
+- `undo` puts back exactly what `write` changed.
+- A list extends `PagedListCubit` (server pages) or `LiveListCubit` (only on the phone) and is shown by `ListStateView`. A copy that is shown without a connection says so.
+- "Not known yet" is `null`, never an empty list.
+- Each user has a database file of their own. It is deleted when they sign out.
+- A changed table needs a higher `schemaVersion`, a migration, and a test that opens the old version. Then `dart run build_runner build`, and commit `app_database.g.dart`.
 
 ## State
 

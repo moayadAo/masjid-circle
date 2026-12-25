@@ -4,6 +4,7 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/storage/hive_boxes.dart';
 import 'package:masjid/core/storage/hive_helper.dart';
 import 'package:masjid/core/storage/hive_key.dart';
+import 'package:masjid/core/storage/token_store.dart';
 
 /// The signed-in user: token, name and what they may do.
 ///
@@ -18,6 +19,7 @@ class UserSession {
   static final _access = ValueNotifier<AccessContext>(AccessContext.none);
 
   static HiveHelper get _hive => getIt<HiveHelper>();
+  static TokenStore get _vault => getIt<TokenStore>();
 
   static String? get token => _token;
   static bool get isSignedIn => _token != null;
@@ -32,11 +34,29 @@ class UserSession {
   static int? get cycleId => access.cycleId;
 
   static Future<void> init() async {
-    final token = await _read<String>(HiveKey.token);
-    _token = token == null || token.trim().isEmpty ? null : token;
     _userId = await _read<int>(HiveKey.userId);
+    _token = await _storedToken();
     _name = await _read<String>(HiveKey.userName);
     _access.value = AccessContext.decode(await _read<String>(HiveKey.access));
+  }
+
+  static Future<String?> _storedToken() async {
+    // Versions up to 1.6 kept the token beside the settings.
+    final old = await _read<String>(HiveKey.token);
+    if (old != null) {
+      await _hive.deleteData(HiveBoxes.appBox, HiveKey.token);
+      if (old.trim().isNotEmpty) {
+        await _vault.write(old);
+        return old;
+      }
+    }
+    // iOS keeps its vault when the app is deleted. Without the rest of the
+    // session, a token found there belongs to an earlier installation.
+    if (_userId == null) {
+      await _vault.delete();
+      return null;
+    }
+    return _vault.read();
   }
 
   static Future<void> start({
@@ -46,7 +66,7 @@ class UserSession {
     required AccessContext access,
   }) async {
     _token = token;
-    await _hive.saveData(HiveBoxes.appBox, HiveKey.token, token);
+    await _vault.write(token);
     await refresh(userId: userId, name: name, access: access);
   }
 
@@ -74,6 +94,7 @@ class UserSession {
     _userId = null;
     _name = null;
     _access.value = AccessContext.none;
+    await _vault.delete();
     for (final key in HiveKey.session) {
       await _hive.deleteData(HiveBoxes.appBox, key);
     }

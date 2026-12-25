@@ -1,13 +1,12 @@
-// student_profile_page.dart
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
+import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_detail_model.dart';
 import 'package:masjid/feature/student_profile/presentation/cubit/student_info_cubit.dart';
 import 'package:masjid/feature/student_profile/presentation/cubit/student_info_state.dart';
-import 'package:masjid/feature/student_profile/presentation/cubit/student_recitations_cubit.dart';
+
 import 'package:masjid/feature/student_profile/widgets/info_row.dart';
 import 'package:masjid/feature/student_profile/widgets/phone_row.dart';
 import 'package:masjid/feature/student_profile/widgets/student_info_card.dart';
@@ -31,9 +30,10 @@ class StudentProfilePage extends StatelessWidget {
                 ..loadStudent(studentId: studentId),
         ),
         BlocProvider(
-          create: (_) =>
-              StudentRecitationsCubit(service: getIt())
-                ..loadRecitations(studentId: studentId),
+          create: (_) => RecitationsCubit.student(
+            repository: getIt(),
+            studentId: studentId,
+          )..load(),
         ),
       ],
       child: _StudentProfileView(studentId: studentId),
@@ -63,7 +63,7 @@ class _StudentProfileViewState extends State<_StudentProfileView> {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
     if (pos.pixels >= pos.maxScrollExtent - 250) {
-      context.read<StudentRecitationsCubit>().loadMore();
+      context.read<RecitationsCubit>().loadMore();
     }
   }
 
@@ -164,7 +164,14 @@ class _ErrorScaffold extends StatelessWidget {
           ).copyWith(color: AppColor.primary),
         ),
       ),
-      body: AppErrorWidget(message: message, onRetry: onRetry),
+      // The recitations are on this phone even when the profile is not.
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          AppErrorWidget(message: message, onRetry: onRetry),
+          const StudentRecitationsSection(),
+        ],
+      ),
     );
   }
 }
@@ -207,9 +214,7 @@ class _StudentProfileScaffold extends StatelessWidget {
         color: AppColor.primary,
         onRefresh: () => Future.wait([
           context.read<StudentInfoCubit>().loadStudent(studentId: studentId),
-          context.read<StudentRecitationsCubit>().loadRecitations(
-            studentId: studentId,
-          ),
+          context.read<RecitationsCubit>().refresh(),
         ]),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -239,10 +244,7 @@ class _StudentProfileScaffold extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
 
               // ── Recitations section ───────────────────────
-              StudentRecitationsSection(
-                studentId: studentId,
-                pageContext: context,
-              ),
+              const StudentRecitationsSection(),
             ],
           ),
         ),

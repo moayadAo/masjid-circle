@@ -1,23 +1,24 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/error/submit_cooldown.dart';
-import 'package:masjid/core/network/submission_key.dart';
+import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/core/user_session/user_session.dart';
+import 'package:uuid/uuid.dart';
 
+import '../../data/juz_exams_repository.dart';
 import '../../data/models/juz_exam_input.dart';
 import '../../data/models/juz_exam_model.dart';
-import '../../data_source/remote/examiner_service.dart';
 import 'juz_exam_form_state.dart';
 
 class JuzExamFormCubit extends Cubit<JuzExamFormState> {
-  final ExaminerService examinerService;
-  final SubmissionKey _submissionKey;
-  final SubmitCooldown _cooldown = SubmitCooldown();
+  JuzExamFormCubit({required this.repository, String Function()? newId})
+    : _newId = newId ?? const Uuid().v4,
+      super(JuzExamFormInitialState());
 
-  JuzExamFormCubit({
-    required this.examinerService,
-    SubmissionKey? submissionKey,
-  }) : _submissionKey = submissionKey ?? SubmissionKey(),
-       super(JuzExamFormInitialState());
+  final JuzExamsRepository repository;
+  final String Function() _newId;
+
+  /// One form is one exam, however often it is sent.
+  late String _clientUuid = _newId();
 
   /// Inputs of this form. Errors about anything else go to the banner.
   static const fields = {'juz_number', 'passed_at', 'rating', 'notes'};
@@ -33,8 +34,6 @@ class JuzExamFormCubit extends Cubit<JuzExamFormState> {
   /// Grows with every [resetForm]: an answer to an older form is ignored.
   int _form = 0;
 
-  bool get coolingDown => _cooldown.active;
-
   static DateTime _todayOnly() {
     final now = DateTime.now();
     return DateTime(now.year, now.month, now.day);
@@ -47,7 +46,7 @@ class JuzExamFormCubit extends Cubit<JuzExamFormState> {
     rating = null;
     notes = '';
     fieldErrors = const {};
-    _submissionKey.clear();
+    _clientUuid = _newId();
     emit(JuzExamFormInitialState());
   }
 
@@ -89,8 +88,13 @@ class JuzExamFormCubit extends Cubit<JuzExamFormState> {
     emit(JuzExamFormValidationState(errMessage: message));
   }
 
-  Future<void> submit({required int studentId, required int? circleId}) async {
-    if (state is JuzExamFormSubmittingState || coolingDown) return;
+  Future<void> submit({
+    required int studentId,
+    required int? circleId,
+    String? studentName,
+    String? circleName,
+  }) async {
+    if (state is JuzExamFormSubmittingState) return;
 
     final cycleId = UserSession.cycleId;
     if (cycleId == null) return _invalid('لا توجد دورة فعّالة حاليًا');
@@ -114,10 +118,7 @@ class JuzExamFormCubit extends Cubit<JuzExamFormState> {
       studentId: studentId,
       juzNumber: juzNumber!,
       rating: rating!.value,
-      passedAt:
-          '${passedAt.year.toString().padLeft(4, '0')}-'
-          '${passedAt.month.toString().padLeft(2, '0')}-'
-          '${passedAt.day.toString().padLeft(2, '0')}',
+      passedAt: isoDate(passedAt),
       notes: notes.trim().isEmpty ? null : notes.trim(),
     );
 
@@ -125,31 +126,19 @@ class JuzExamFormCubit extends Cubit<JuzExamFormState> {
     fieldErrors = const {};
     emit(JuzExamFormSubmittingState());
 
-    final result = await examinerService.createJuzExam(
+    final outcome = await repository.create(
       input,
-      clientUuid: _submissionKey.keyFor(input.toJson()),
+      clientUuid: _clientUuid,
+      studentName: studentName,
+      circleName: circleName,
     );
     if (isClosed || form != _form) return;
 
-    result.fold(
-      (failure) {
-        fieldErrors = failure.fieldErrors;
-        _submissionKey.onFailure(failure);
-        _cooldown.onFailure(failure, () {
-          if (!isClosed) emit(JuzExamFormInitialState());
-        });
-        emit(JuzExamFormFailureState(failure: failure));
-      },
-      (exam) {
-        _submissionKey.clear();
-        emit(JuzExamFormSuccessState(exam: exam));
-      },
-    );
-  }
-
-  @override
-  Future<void> close() {
-    _cooldown.cancel();
-    return super.close();
+    if (outcome is SaveRefused) {
+      fieldErrors = outcome.failure.fieldErrors;
+      emit(JuzExamFormFailureState(failure: outcome.failure));
+    } else {
+      emit(JuzExamFormSuccessState(outcome: outcome));
+    }
   }
 }

@@ -1,0 +1,2 @@
+# A hanging test should say so quickly.
+timeout: 30s

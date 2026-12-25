@@ -1,26 +1,53 @@
-// recitation_form_cubit.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/error/submit_cooldown.dart';
-import 'package:masjid/core/network/submission_key.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
+import 'package:masjid/feature/recitation/data/recitations_repository.dart';
 import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_form_state.dart';
+import 'package:uuid/uuid.dart';
 
-import '../../../recitation_form/data/remote/recitation_form_service.dart';
 import '../../data/models/recitation_input.dart';
 import '../../data/models/surah_model.dart';
 
 class RecitationFormCubit extends Cubit<RecitationFormState> {
-  final RecitationFormService recitationService;
-  final SubmissionKey _submissionKey;
-  final SubmitCooldown _cooldown = SubmitCooldown();
+  RecitationFormCubit({
+    required this.repository,
+    this.replaces,
+    String? clientUuid,
+  }) : _clientUuid = clientUuid ?? const Uuid().v4(),
+       super(const RecitationFormState());
+
+  final RecitationsRepository repository;
+
+  /// A refused recitation this form corrects.
+  final String? replaces;
+
+  /// One form is one recitation, however often it is sent.
+  final String _clientUuid;
 
   static const int _minPage = 1;
   static const int _maxPage = 604;
 
-  RecitationFormCubit({
-    required this.recitationService,
-    SubmissionKey? submissionKey,
-  }) : _submissionKey = submissionKey ?? SubmissionKey(),
-       super(const RecitationFormState());
+  /// Fills the form with a recitation that was refused, to correct it.
+  Future<void> startFrom(
+    RecitationInput input, {
+    required Future<List<SurahModel>> Function() surahs,
+  }) async {
+    final surahId = input.surahId;
+    emit(
+      RecitationFormState(
+        selectedTab: surahId == null
+            ? RecitationFormTab.pages
+            : RecitationFormTab.surah,
+        fromPage: input.fromPage ?? _minPage,
+        toPage: input.toPage ?? _minPage,
+        rating: RecitationRating.values
+            .where((r) => r.apiValue == input.rating)
+            .firstOrNull,
+      ),
+    );
+    if (surahId == null) return;
+    final surah = (await surahs()).where((s) => s.id == surahId).firstOrNull;
+    if (surah != null && !isClosed) selectSurah(surah);
+  }
 
   // ── Tabs ────────────────────────────────────────────────────────────────
 
@@ -80,6 +107,7 @@ class RecitationFormCubit extends Cubit<RecitationFormState> {
     required int circleId,
     required int studentId,
     required String recitedAt,
+    String? studentName,
     String? notes,
   }) async {
     if (!state.canSubmit) return;
@@ -100,43 +128,22 @@ class RecitationFormCubit extends Cubit<RecitationFormState> {
 
     emit(state.withStatus(status: RecitationSubmissionStatus.loading));
 
-    final response = await recitationService.createRecitation(
+    final outcome = await repository.create(
       input,
-      clientUuid: _submissionKey.keyFor(input.toJson()),
+      clientUuid: _clientUuid,
+      studentName: studentName,
+      replaces: replaces,
     );
     if (isClosed) return;
 
-    response.fold(
-      (failure) {
-        _submissionKey.onFailure(failure);
-        _cooldown.onFailure(failure, _endCooldown);
-        emit(
-          state.withStatus(
-            status: RecitationSubmissionStatus.failure,
-            failure: failure,
-            coolingDown: _cooldown.active,
-          ),
-        );
-      },
-      (result) {
-        _submissionKey.clear();
-        emit(
-          state.withStatus(
-            status: RecitationSubmissionStatus.success,
-            result: result,
-          ),
-        );
-      },
+    emit(
+      state.withStatus(
+        status: outcome is SaveRefused
+            ? RecitationSubmissionStatus.failure
+            : RecitationSubmissionStatus.success,
+        failure: outcome is SaveRefused ? outcome.failure : null,
+        outcome: outcome,
+      ),
     );
-  }
-
-  void _endCooldown() {
-    if (!isClosed) emit(state.copyWith(coolingDown: false));
-  }
-
-  @override
-  Future<void> close() {
-    _cooldown.cancel();
-    return super.close();
   }
 }

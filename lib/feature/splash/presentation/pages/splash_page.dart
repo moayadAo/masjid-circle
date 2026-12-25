@@ -75,6 +75,12 @@ class _SplashPageState extends State<SplashPage>
       context.go(Routes.noAccess, extra: failure.message);
       return;
     }
+    // Without the server, the copy on this phone is what there is to work with.
+    final home = RouteAccess.homeFor(UserSession.access);
+    if (failure.isUnreachable && home != Routes.noAccess) {
+      context.go(home);
+      return;
+    }
     setState(() => _errorMessage = failure.message);
   }
 

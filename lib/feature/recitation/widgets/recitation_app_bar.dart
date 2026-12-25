@@ -1,78 +1,43 @@
-// general_recitation_app_bar.dart
-import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
+import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
+import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
+import 'package:masjid/routing/route_access.dart';
+import 'package:masjid/routing/routes.dart';
 
-import '../../../core/design_app/spacing_system/icon_sizes.dart';
-import '../../../core/design_app/spacing_system/spacing.dart';
-import '../../../core/design_app/typography/style_app.dart';
-
-class RecitationAppBar extends StatefulWidget implements PreferredSizeWidget {
+class RecitationAppBar extends StatelessWidget implements PreferredSizeWidget {
   const RecitationAppBar({super.key});
-  @override
-  Size get preferredSize => Size.fromHeight(64.h);
-  @override
-  State<RecitationAppBar> createState() => _RecitationAppBarState();
-}
 
-class _RecitationAppBarState extends State<RecitationAppBar> {
-  Future<void> _handleLogoutPressed() async {
-    final shouldLogout = await showLogoutConfirmDialog(context);
-    if (!mounted || !shouldLogout) return;
-  }
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.md.w,
-        vertical: AppSpacing.sm.h,
-      ),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColor.primary, AppColor.primaryContainer],
+    // For someone who only recites, this is the home screen.
+    final isHome =
+        RouteAccess.homeFor(UserSession.access) == Routes.generalRecitation;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: AppBar(
+        backgroundColor: AppColor.primary,
+        foregroundColor: AppColor.onPrimary,
+        automaticallyImplyLeading: false,
+        centerTitle: true,
+        title: Text(
+          'تسميع',
+          style: AppTextStyle.headlineMd(
+            context,
+          ).copyWith(color: AppColor.onPrimary),
         ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(
-                  Icons.logout,
-                  color: AppColor.surfaceBright,
-                  size: AppIconSize.md,
-                ),
-                onPressed: _handleLogoutPressed,
-              ),
-
-              Expanded(
-                child: Center(
-                  child: Text(
-                    'تسميع',
-                    style: AppTextStyle.headlineMd(
-                      context,
-                    ).copyWith(color: AppColor.onPrimary),
-                  ),
-                ),
-              ),
-              CircleAvatar(
-                radius: AppIconSize.md.r,
-                backgroundColor: AppColor.onPrimary.withValues(alpha: 0.0),
-                child: Icon(
-                  Icons.person_2_outlined,
-                  color: AppColor.onPrimary,
-                  size: AppIconSize.md.sp,
-                ),
-              ),
-            ],
-          ),
-        ),
+        actions: [
+          const SyncBadge(color: AppColor.onPrimary),
+          if (isHome)
+            IconButton(
+              icon: const Icon(Icons.logout),
+              tooltip: 'تسجيل الخروج',
+              onPressed: () => showLogoutConfirmDialog(context),
+            ),
+        ],
       ),
     );
   }

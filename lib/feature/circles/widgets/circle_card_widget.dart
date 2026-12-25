@@ -1,8 +1,9 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/circles/data_source/model/circle_model.dart';
+import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/feature/circles/data/circles_repository.dart';
 
 class CircleCardWidget extends StatelessWidget {
-  final CircleModel circle;
+  final CircleSummary circle;
   final VoidCallback onTap;
 
   const CircleCardWidget({
@@ -52,45 +53,39 @@ class CircleCardWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Header row ─────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            circle.name,
-                            style: AppTextStyle.headlineMd(
-                              context,
-                            ).copyWith(color: AppColor.onSurface),
-                          ),
-                          if (circle.cycle != null)
-                            Text(
-                              circle.cycle!.name,
-                              style: AppTextStyle.bodyMd(
-                                context,
-                              ).copyWith(color: AppColor.outline),
-                            ),
-                        ],
-                      ),
-                    ),
-                    _StatusBadge(status: circle.status),
-                  ],
+                Text(
+                  circle.name,
+                  style: AppTextStyle.headlineMd(
+                    context,
+                  ).copyWith(color: AppColor.onSurface),
                 ),
 
                 const SizedBox(height: AppSpacing.md),
 
-                // ── Stats row ───────────────────────────────
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(width: AppSpacing.md),
                     _StatCell(
-                      icon: Icons.menu_book_outlined,
-                      label: 'النوع',
-                      value: circle.category?.name ?? '—',
+                      icon: Icons.group_outlined,
+                      label: 'الطلاب',
+                      value: circle.studentsCount == 0
+                          ? 'لا يوجد'
+                          : arabicCount(
+                              circle.studentsCount,
+                              one: 'طالب واحد',
+                              two: 'طالبان',
+                              few: 'طلاب',
+                              many: 'طالبًا',
+                            ),
                     ),
+                    if (circle.lessons.isNotEmpty) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      _StatCell(
+                        icon: Icons.schedule_outlined,
+                        label: 'المواعيد',
+                        value: circle.lessons.map((l) => l.label).join('\n'),
+                      ),
+                    ],
                   ],
                 ),
 
@@ -126,35 +121,6 @@ class CircleCardWidget extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  final String status;
-  const _StatusBadge({required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final label = switch (status) {
-      'active' => 'نشطة',
-      'paused' => 'موقوفة',
-      'archived' => 'مؤرشفة',
-      _ => status,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: AppColor.secondaryContainer.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(AppRadius.md), //! here was full
-      ),
-      child: Text(
-        label,
-        style: AppTextStyle.labelLg(context, AppColor.primary, null),
       ),
     );
   }
