@@ -8,8 +8,9 @@ class FilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerRight,
+    return Semantics(
+      button: true,
+      selected: isActive,
       child: GestureDetector(
         onTap: onTap,
         child: Container(

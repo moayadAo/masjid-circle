@@ -39,15 +39,22 @@ abstract class PagedListCubit<T> extends Cubit<ListState<T>> {
     await _loadFirst(local);
   }
 
-  /// Pull to refresh: what is on screen stays until the answer comes.
-  Future<void> refresh() async => _loadFirst(await localItems());
+  /// Pull to refresh: what is on screen stays until the answer comes, and also
+  /// when none comes. Unless [keep] is false, because something else is asked.
+  Future<void> refresh({bool keep = true}) async =>
+      _loadFirst(await localItems(), keep: keep);
 
-  Future<void> _loadFirst(List<T>? local) async {
+  Future<void> _loadFirst(List<T>? local, {bool keep = false}) async {
     final load = ++_load;
     final result = await fetchPage(1);
     if (isClosed || load != _load) return;
     await result.fold(
       (failure) async {
+        if (keep && local == null && state.items != null) {
+          return emit(
+            state.copyWith(loadingMore: false, failure: () => failure),
+          );
+        }
         _page = 0;
         _server = [];
         emit(ListState(items: local, failure: failure));

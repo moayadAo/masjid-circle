@@ -1,0 +1,121 @@
+{
+  "data": [
+    {
+      "id": 3,
+      "juz_number": 30,
+      "rating": "excellent",
+      "points_awarded": 300,
+      "passed_at": "2026-12-24",
+      "notes": null,
+      "exam_type": "awqaf",
+      "exam_type_label": "اختبار أوقاف",
+      "range_label": "الأجزاء 28–30",
+      "from_juz": 28,
+      "to_juz": 30,
+      "level": null,
+      "score": 92,
+      "max_score": 100,
+      "passed": true,
+      "examiner_name": "لجنة الأوقاف",
+      "certificate_no": "AW-1024",
+      "student": {
+        "id": 1,
+        "full_name": "أنس الخطيب"
+      },
+      "teacher": {
+        "id": 5,
+        "name": "المختبر ياسر"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "cycle": {
+        "id": 2,
+        "name": "الدورة الشتوية 2026"
+      }
+    },
+    {
+      "id": 1,
+      "juz_number": 30,
+      "rating": "very_good",
+      "points_awarded": 75,
+      "passed_at": "2026-12-23",
+      "notes": null,
+      "exam_type": "juz",
+      "exam_type_label": "اختبار جزء",
+      "range_label": "الجزء 30",
+      "from_juz": null,
+      "to_juz": null,
+      "level": null,
+      "score": null,
+      "max_score": null,
+      "passed": null,
+      "examiner_name": null,
+      "certificate_no": null,
+      "student": {
+        "id": 1,
+        "full_name": "أنس الخطيب"
+      },
+      "teacher": {
+        "id": 5,
+        "name": "المختبر ياسر"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "cycle": {
+        "id": 2,
+        "name": "الدورة الشتوية 2026"
+      }
+    },
+    {
+      "id": 2,
+      "juz_number": 1,
+      "rating": "good",
+      "points_awarded": 0,
+      "passed_at": "2026-07-20",
+      "notes": null,
+      "exam_type": "juz",
+      "exam_type_label": "اختبار جزء",
+      "range_label": "الجزء 1",
+      "from_juz": null,
+      "to_juz": null,
+      "level": null,
+      "score": null,
+      "max_score": null,
+      "passed": null,
+      "examiner_name": null,
+      "certificate_no": null,
+      "student": {
+        "id": 1,
+        "full_name": "أنس الخطيب"
+      },
+      "teacher": {
+        "id": 5,
+        "name": "المختبر ياسر"
+      },
+      "circle": {
+        "id": 1,
+        "name": "حلقة النور"
+      },
+      "cycle": {
+        "id": 1,
+        "name": "الدورة الصيفية 2026"
+      }
+    }
+  ],
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": {
+    "pagination": {
+      "pages_count": 1,
+      "current_page": 1,
+      "last_page": 1,
+      "per_page": 10,
+      "total": 2
+    }
+  }
+}

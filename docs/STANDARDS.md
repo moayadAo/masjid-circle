@@ -69,6 +69,8 @@ A call goes one way: **page → cubit → service or repository → server or lo
 - After an `await`, check `isClosed` before `emit`, and `context.mounted` before using `context`.
 - One thing read from the server (a profile, a budget) is a `RemoteCubit<T>`. It keeps the last data while loading again.
 - A form that gives or takes points extends `PointsFormCubit`. When the answer is lost it locks the inputs and allows only the same save again.
+- A form keeps what was typed in a draft. The draft says everything that is wrong at once, and turns into the input that is sent (`ExamDraft`, `ExamInput`).
+- A failed refresh keeps the items on screen. When the question itself changed, like a search, call `refresh(keep: false)`.
 - A form in a bottom sheet opens with `showFormSheet`, which a stray swipe cannot close.
 - A `Row` with text in it needs `Expanded` or `Flexible`, or is a `Wrap`: people enlarge the phone's text.
 - Finding a student by code goes through `StudentLookupCubit`; a refusal is shown with `showLookupFailure`.

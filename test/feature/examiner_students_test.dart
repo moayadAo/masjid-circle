@@ -129,7 +129,7 @@ void main() {
           _student(1, 'أنس', status: status),
         ),
         access: examinerAccess,
-        onExam: () {},
+        onExam: (_) {},
       ),
     );
 

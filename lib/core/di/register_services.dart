@@ -3,8 +3,8 @@ import 'package:masjid/feature/attendance/data/attendance_repository.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
 import 'package:masjid/feature/daily_report/data/remote/daily_report_service.dart';
-import 'package:masjid/feature/examiner/data/juz_exams_repository.dart';
 import 'package:masjid/feature/examiner/data_source/remote/examiner_service.dart';
+import 'package:masjid/feature/exams/data/exams_repository.dart';
 import 'package:masjid/feature/points/data/remote/deductions_service.dart';
 import 'package:masjid/feature/points/data/remote/points_service.dart';
 import 'package:masjid/feature/points/data/remote/rewards_service.dart';
@@ -44,8 +44,8 @@ void registerServices(GetIt getIt) {
     ..registerLazySingleton<RecitationsRepository>(
       () => RecitationsRepository(api: getIt(), engine: getIt()),
     )
-    ..registerLazySingleton<JuzExamsRepository>(
-      () => JuzExamsRepository(engine: getIt()),
+    ..registerLazySingleton(
+      () => ExamsRepository(api: getIt(), engine: getIt()),
     )
     ..registerLazySingleton<SyncCenterRepository>(
       () => SyncCenterRepository(engine: getIt()),

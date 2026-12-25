@@ -9,8 +9,10 @@ import 'package:masjid/feature/circles/presentation/pages/helper_circle_page.dar
 import 'package:masjid/feature/circles/presentation/pages/my_circles_page.dart';
 import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
 import 'package:masjid/feature/examiner/presentation/pages/examiner_home_page.dart';
-import 'package:masjid/feature/examiner/presentation/pages/juz_exam_form_page.dart';
-import 'package:masjid/feature/examiner/presentation/pages/student_juz_exams_page.dart';
+import 'package:masjid/feature/examiner/presentation/pages/examiner_student_page.dart';
+import 'package:masjid/feature/exams/data/model/exam_form_args.dart';
+import 'package:masjid/feature/exams/presentation/pages/exam_form_page.dart';
+import 'package:masjid/feature/exams/presentation/pages/student_exams_page.dart';
 import 'package:masjid/feature/points/presentation/pages/points_ledger_page.dart';
 import 'package:masjid/feature/points/presentation/pages/reward_grants_page.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
@@ -66,6 +68,17 @@ class AppRouter {
       ),
 
       GoRoute(
+        path: Routes.studentExams,
+        name: Routes.studentExams,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          StudentExamsPage(
+            studentId: int.parse(state.pathParameters['studentId']!),
+            studentName: state.extra as String? ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
         path: Routes.pointsLedger,
         name: Routes.pointsLedger,
         pageBuilder: (ctx, state) => _slide(
@@ -97,15 +110,15 @@ class AppRouter {
         name: Routes.studentJuzExams,
         pageBuilder: (ctx, state) {
           final student = state.extra as ExaminerStudentModel;
-          return _slide(state, StudentJuzExamsPage(student: student));
+          return _slide(state, ExaminerStudentPage(student: student));
         },
       ),
       GoRoute(
-        path: Routes.juzExamForm,
-        name: Routes.juzExamForm,
+        path: Routes.examForm,
+        name: Routes.examForm,
         pageBuilder: (ctx, state) {
-          final student = state.extra as ExaminerStudentModel;
-          return _fade(state, JuzExamFormPage(student: student));
+          final args = state.extra as ExamFormArgs;
+          return _fade(state, ExamFormPage(args: args));
         },
       ),
 

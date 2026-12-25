@@ -21,92 +21,11 @@ class DateRangeSheet extends StatefulWidget {
 }
 
 class _DateRangeSheetState extends State<DateRangeSheet> {
-  DateTime? _fromDate;
-  DateTime? _toDate;
-
-  DateTime get _today {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day);
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _fromDate = _tryParse(widget.initialFromDate);
-    _toDate = _tryParse(widget.initialToDate);
-  }
-
-  DateTime? _tryParse(String? value) {
-    if (value == null || value.isEmpty) return null;
-    return DateTime.tryParse(value);
-  }
-
-  Future<void> _pickFromDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _fromDate ?? _today,
-      firstDate: DateTime(2020),
-      // From-date cannot be later than today, and also cannot be later
-      // than the currently selected to-date (if any).
-      lastDate: _toDate != null && _toDate!.isBefore(_today)
-          ? _toDate!
-          : _today,
-      locale: const Locale('ar'),
-    );
-    if (picked == null) return;
-
-    setState(() {
-      _fromDate = picked;
-      // If existing to-date is now before the new from-date, clear it
-      // so the range stays valid.
-      if (_toDate != null && _toDate!.isBefore(_fromDate!)) {
-        _toDate = null;
-      }
-    });
-  }
-
-  Future<void> _pickToDate() async {
-    if (_fromDate == null) {
-      AppToast.warning(context, 'يرجى اختيار "من تاريخ" أولاً');
-      return;
-    }
-
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _toDate != null && !_toDate!.isBefore(_fromDate!)
-          ? _toDate!
-          : _fromDate!,
-      // To-date cannot be before from-date.
-      firstDate: _fromDate!,
-      // To-date cannot be after today.
-      lastDate: _today,
-      locale: const Locale('ar'),
-    );
-    if (picked == null) return;
-
-    setState(() => _toDate = picked);
-  }
-
-  bool get _canApply {
-    if (_fromDate == null && _toDate == null) return true;
-    if (_fromDate != null && _toDate != null) {
-      return !_toDate!.isBefore(_fromDate!);
-    }
-    return true;
-  }
+  late String? _from = widget.initialFromDate;
+  late String? _to = widget.initialToDate;
 
   void _handleApply() {
-    if (!_canApply) {
-      AppToast.error(
-        context,
-        '"إلى تاريخ" يجب أن يكون بعد أو يساوي "من تاريخ"',
-      );
-      return;
-    }
-    widget.onApply(
-      _fromDate != null ? isoDate(_fromDate!) : null,
-      _toDate != null ? isoDate(_toDate!) : null,
-    );
+    widget.onApply(_from, _to);
     Navigator.of(context).pop();
   }
 
@@ -126,16 +45,13 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
           children: [
             Text('تصفية حسب التاريخ', style: AppTextStyle.headlineMd(context)),
             SizedBox(height: 16.h),
-            _DateField(
-              label: 'من تاريخ',
-              value: _fromDate != null ? isoDate(_fromDate!) : null,
-              onTap: _pickFromDate,
-            ),
-            SizedBox(height: 12.h),
-            _DateField(
-              label: 'إلى تاريخ',
-              value: _toDate != null ? isoDate(_toDate!) : null,
-              onTap: _pickToDate,
+            DateRangeFields(
+              from: _from,
+              to: _to,
+              onChanged: (from, to) => setState(() {
+                _from = from;
+                _to = to;
+              }),
             ),
             SizedBox(height: 20.h),
             Row(
@@ -194,6 +110,56 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
       ),
     );
   }
+}
+
+/// Two dates, `yyyy-MM-dd`, that are never in the wrong order or the future.
+class DateRangeFields extends StatelessWidget {
+  const DateRangeFields({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.onChanged,
+  });
+
+  final String? from;
+  final String? to;
+  final void Function(String? from, String? to) onChanged;
+
+  Future<void> _pick(BuildContext context, {required bool isFrom}) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    DateTime parse(String? day, DateTime otherwise) =>
+        DateTime.tryParse(day ?? '') ?? otherwise;
+    final first = isFrom ? DateTime(2020) : parse(from, DateTime(2020));
+    final last = isFrom ? parse(to, today) : today;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: isFrom ? parse(from, last) : parse(to, today),
+      firstDate: first,
+      lastDate: last,
+      locale: const Locale('ar'),
+    );
+    if (picked == null) return;
+    final day = isoDate(picked);
+    isFrom ? onChanged(day, to) : onChanged(from, day);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      _DateField(
+        label: 'من تاريخ',
+        value: from,
+        onTap: () => _pick(context, isFrom: true),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _DateField(
+        label: 'إلى تاريخ',
+        value: to,
+        onTap: () => _pick(context, isFrom: false),
+      ),
+    ],
+  );
 }
 
 class _DateField extends StatelessWidget {

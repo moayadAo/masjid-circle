@@ -111,10 +111,10 @@ void main() {
 
     test('a missing feature sends the user home', () {
       expect(go(Routes.examinerHome, teacherAccess), Routes.myCircles);
-      expect(go(Routes.juzExamForm, teacherAccess), Routes.myCircles);
+      expect(go(Routes.examForm, teacherAccess), Routes.myCircles);
       expect(go(Routes.circleDetails, examinerAccess), Routes.examinerHome);
       expect(go(Routes.recitationForm, teacherAccess), isNull);
-      expect(go(Routes.juzExamForm, examinerAccess), isNull);
+      expect(go(Routes.examForm, examinerAccess), isNull);
     });
 
     test('no access stays on its page and never loops', () {

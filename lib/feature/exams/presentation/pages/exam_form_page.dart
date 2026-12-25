@@ -1,0 +1,266 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/error/form_failure.dart';
+import 'package:masjid/core/widgets/form_errors.dart';
+import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/core/widgets/page_app_bar.dart';
+import 'package:masjid/core/widgets/save_feedback.dart';
+import 'package:masjid/feature/exams/data/model/exam.dart';
+import 'package:masjid/feature/exams/data/model/exam_form_args.dart';
+import 'package:masjid/feature/exams/presentation/cubit/exam_form_cubit.dart';
+import 'package:masjid/feature/exams/widgets/exam_form_fields.dart';
+import 'package:masjid/shared/ui/rating_badge.dart';
+
+/// Records an exam of either type, or corrects one. Pops true once saved.
+class ExamFormPage extends StatelessWidget {
+  const ExamFormPage({super.key, required this.args});
+
+  final ExamFormArgs args;
+
+  void _onState(BuildContext context, ExamFormState state) {
+    if (state.outcome case final outcome?) {
+      showSaveOutcome(context, outcome, saved: 'تم حفظ الاختبار');
+      Navigator.pop(context, true);
+    } else if (state.failure?.toast case final toast?) {
+      AppToast.error(context, toast);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final verb = args.edits != null || args.replaces != null
+        ? 'تعديل'
+        : 'تسجيل';
+    return BlocProvider(
+      create: (_) => ExamFormCubit(repository: getIt(), args: args),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          backgroundColor: AppColor.background,
+          appBar: PageAppBar(title: '$verb ${args.type.label}'),
+          body: BlocConsumer<ExamFormCubit, ExamFormState>(
+            listenWhen: (before, now) =>
+                before.outcome != now.outcome || before.failure != now.failure,
+            listener: _onState,
+            builder: (context, state) => _Form(args: args, state: state),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Form extends StatelessWidget {
+  const _Form({required this.args, required this.state});
+
+  final ExamFormArgs args;
+  final ExamFormState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<ExamFormCubit>();
+    final draft = state.draft;
+    final errors = state.errors;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(args.studentName, style: AppTextStyle.headlineMd(context)),
+          if (args.circleName case final circle?)
+            Text(
+              circle,
+              style: AppTextStyle.bodyMd(
+                context,
+              ).copyWith(color: AppColor.onSurfaceVariant),
+            ),
+          const SizedBox(height: AppSpacing.lg),
+          FormFailureBanner(
+            failure: state.failure,
+            visibleFields: draft.fields,
+            onRetry: cubit.save,
+          ),
+          IgnorePointer(
+            ignoring: state.saving,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...switch (args.type) {
+                  ExamType.juz => _juzFields(cubit),
+                  ExamType.awqaf => _awqafFields(cubit),
+                },
+                ExamField(
+                  label: 'تاريخ الاختبار',
+                  error: errors['passed_at'],
+                  child: ExamDateField(
+                    value: draft.passedAt,
+                    today: cubit.today,
+                    onChanged: (day) => cubit.edit(
+                      'passed_at',
+                      (draft) => draft.copyWith(passedAt: day),
+                    ),
+                  ),
+                ),
+                ExamField(
+                  label: draft.needsNotes
+                      ? 'الملاحظات (مطلوبة)'
+                      : 'الملاحظات (اختياري)',
+                  error: errors['notes'],
+                  child: ExamTextField(
+                    initial: draft.notes,
+                    maxLength: 1000,
+                    maxLines: 3,
+                    onChanged: (text) => cubit.edit(
+                      'notes',
+                      (draft) => draft.copyWith(notes: text),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          FilledButton(
+            onPressed: state.saving ? null : cubit.save,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+            ),
+            child: state.saving
+                ? const LoadingIndicator(width: 20, height: 20)
+                : const Text('حفظ الاختبار'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _juzFields(ExamFormCubit cubit) => [
+    ExamField(
+      label: 'الجزء',
+      error: state.errors['juz_number'],
+      child: JuzDropdown(
+        value: state.draft.toJuz,
+        onChanged: (juz) =>
+            cubit.edit('juz_number', (draft) => draft.copyWith(toJuz: juz)),
+      ),
+    ),
+    ExamField(
+      label: 'التقييم',
+      error: state.errors['rating'],
+      child: RatingChoice(
+        value: state.draft.rating,
+        onChanged: (rating) =>
+            cubit.edit('rating', (draft) => draft.copyWith(rating: rating)),
+      ),
+    ),
+  ];
+
+  List<Widget> _awqafFields(ExamFormCubit cubit) {
+    final draft = state.draft;
+    final errors = state.errors;
+    return [
+      _pair(
+        ExamField(
+          label: 'من الجزء',
+          error: errors['from_juz'],
+          child: JuzDropdown(
+            value: draft.fromJuz,
+            onChanged: (juz) =>
+                cubit.edit('from_juz', (draft) => draft.copyWith(fromJuz: juz)),
+          ),
+        ),
+        ExamField(
+          label: 'إلى الجزء',
+          error: errors['to_juz'],
+          child: JuzDropdown(
+            value: draft.toJuz,
+            onChanged: (juz) =>
+                cubit.edit('to_juz', (draft) => draft.copyWith(toJuz: juz)),
+          ),
+        ),
+      ),
+      _pair(
+        ExamField(
+          label: 'الدرجة',
+          error: errors['score'],
+          child: ExamTextField(
+            initial: draft.score,
+            maxLength: 6,
+            isNumber: true,
+            onChanged: (text) =>
+                cubit.edit('score', (draft) => draft.copyWith(score: text)),
+          ),
+        ),
+        ExamField(
+          label: 'من',
+          error: errors['max_score'],
+          child: ExamTextField(
+            initial: draft.maxScore,
+            maxLength: 6,
+            isNumber: true,
+            onChanged: (text) => cubit.edit(
+              'max_score',
+              (draft) => draft.copyWith(maxScore: text),
+            ),
+          ),
+        ),
+      ),
+      if (draft.expectedRating case final rating?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text('التقييم المتوقع'),
+              RatingBadge(rating: rating.code),
+            ],
+          ),
+        ),
+      ExamField(
+        label: 'اسم المختبِر في الأوقاف',
+        error: errors['examiner_name'],
+        child: ExamTextField(
+          initial: draft.examinerName,
+          maxLength: 150,
+          onChanged: (text) => cubit.edit(
+            'examiner_name',
+            (draft) => draft.copyWith(examinerName: text),
+          ),
+        ),
+      ),
+      ExamField(
+        label: 'المستوى (اختياري)',
+        error: errors['level'],
+        child: ExamTextField(
+          initial: draft.level,
+          maxLength: 50,
+          hint: 'مثال: 5 أجزاء',
+          onChanged: (text) =>
+              cubit.edit('level', (draft) => draft.copyWith(level: text)),
+        ),
+      ),
+      ExamField(
+        label: 'رقم الشهادة (اختياري)',
+        error: errors['certificate_no'],
+        child: ExamTextField(
+          initial: draft.certificateNo,
+          maxLength: 50,
+          onChanged: (text) => cubit.edit(
+            'certificate_no',
+            (draft) => draft.copyWith(certificateNo: text),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  static Widget _pair(Widget first, Widget second) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: first),
+      const SizedBox(width: AppSpacing.md),
+      Expanded(child: second),
+    ],
+  );
+}
