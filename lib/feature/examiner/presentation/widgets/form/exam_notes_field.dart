@@ -52,7 +52,7 @@ class ExamNotesField extends StatelessWidget {
               borderRadius: BorderRadius.circular(14.r),
               borderSide: required
                   ? BorderSide(
-                      color: AppColor.error.withOpacity(0.4),
+                      color: AppColor.error.withValues(alpha: 0.4),
                       width: 1.5,
                     )
                   : BorderSide.none,

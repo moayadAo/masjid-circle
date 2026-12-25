@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:masjid/core/env/app_env.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/api_interceptor.dart';
 import 'package:masjid/core/network/api/api_key.dart';
-import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/core/network/session_events.dart';
 
 class DioConsumer extends ApiConsumer {
@@ -14,7 +14,7 @@ class DioConsumer extends ApiConsumer {
     this.inProgressDelay = const Duration(seconds: 2),
     bool logRequests = kDebugMode,
   }) {
-    dio.options.baseUrl = EndPoint.BASEURL;
+    dio.options.baseUrl = AppEnv.apiBaseUrl;
     dio.options.connectTimeout = const Duration(seconds: 10);
     dio.options.sendTimeout = const Duration(seconds: 30);
     dio.options.receiveTimeout = const Duration(seconds: 30);
@@ -110,7 +110,7 @@ class DioConsumer extends ApiConsumer {
             onSendProgress: onSendProgress,
             options: idempotencyKey == null
                 ? null
-                : Options(headers: {ApiKey.IDEMPOTENCY_KEY: idempotencyKey}),
+                : Options(headers: {ApiKey.idempotencyKey: idempotencyKey}),
           ),
         );
       } on ConflictFailure catch (failure) {

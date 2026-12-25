@@ -4,7 +4,6 @@
 // Personal Info, Guardian Info, Contact Info.
 // The accent strip on the right edge uses a customisable color.
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -15,10 +14,6 @@ class PhoneRow extends StatelessWidget {
 
   const PhoneRow({super.key, required this.label, required this.phone});
 
-  // Future<void> _makePhoneCall(String phoneNumber) async {
-  //   final Uri launchUri = Uri(scheme: 'tel', path: phoneNumber);
-  //   await launchUrl(launchUri);
-  // }
   Future<void> _makePhoneCall(BuildContext context, String phone) async {
     // 1. Sanitization: Remove everything except numbers and '+'
     final String cleanedPhone = phone.replaceAll(RegExp(r'[^\d+]'), '');
@@ -32,12 +27,6 @@ class PhoneRow extends StatelessWidget {
       // 3. Fallback: Notify the user if the action cannot be performed
       if (context.mounted) {
         AppToast.error(context, 'لا يمكن فتح تطبيق الاتصال على هذا الجهاز.');
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   const SnackBar(
-        //     content: Text('Could not launch the dialer.'),
-        //     behavior: SnackBarBehavior.floating,
-        //   ),
-        // );
       }
     }
   }
@@ -84,11 +73,11 @@ class PhoneRow extends StatelessWidget {
             child: Container(
               width: 36,
               height: 36,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColor.primaryFixed,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.call_rounded,
                 size: AppIconSize.sm,
                 color: AppColor.primary,

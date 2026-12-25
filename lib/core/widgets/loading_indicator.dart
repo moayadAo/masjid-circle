@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
 class LoadingIndicator extends StatelessWidget {
@@ -22,7 +21,8 @@ class LoadingIndicator extends StatelessWidget {
         height: height ?? 30,
         width: width ?? 30,
         child: CircularProgressIndicator(
-          backgroundColor: backgroundColor ?? AppColor.primary.withOpacity(0.2),
+          backgroundColor:
+              backgroundColor ?? AppColor.primary.withValues(alpha: 0.2),
           valueColor: AlwaysStoppedAnimation(color ?? AppColor.primary),
         ),
       ),

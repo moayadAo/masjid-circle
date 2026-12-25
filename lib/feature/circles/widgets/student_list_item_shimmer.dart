@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:shimmer/shimmer.dart';
 
 /// Single item placeholder skeleton matching StudentListItemWidget
 class StudentListItemShimmer extends StatelessWidget {
@@ -14,7 +13,10 @@ class StudentListItemShimmer extends StatelessWidget {
         color: Colors
             .transparent, // Keeps layout bounds transparent to avoid huge gray blocks
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.5),
+          width: 1,
+        ),
       ),
       child: Row(
         children: [
@@ -85,8 +87,8 @@ class StudentListShimmer extends StatelessWidget {
       child: ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.md),
         itemCount: 8, // Renders 8 item placeholders while fetching data
-        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-        itemBuilder: (_, __) => const StudentListItemShimmer(),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (_, _) => const StudentListItemShimmer(),
       ),
     );
   }

@@ -25,10 +25,9 @@ class RecitationHeaderSection extends StatelessWidget {
         AppSpacing.xs.sbH,
         Text(
           'قم بمسح رمز الطالب أو إدخال رقمه للبدء',
-          style: AppTextStyle.bodyMd(context).copyWith(
-            color: AppColor.outline,
-            fontSize: 14.sp,
-          ),
+          style: AppTextStyle.bodyMd(
+            context,
+          ).copyWith(color: AppColor.outline, fontSize: 14.sp),
         ),
       ],
     );

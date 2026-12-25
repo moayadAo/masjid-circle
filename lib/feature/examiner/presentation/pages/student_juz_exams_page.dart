@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
-import 'package:masjid/routing/export_route_files.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/routing/export_route_files.dart';
 
 import '../../data/models/examiner_student_model.dart';
 import '../../data/models/juz_exam_model.dart';
@@ -52,7 +51,7 @@ class _StudentJuzExamsPageState extends State<StudentJuzExamsPage> {
       extra: widget.student,
     );
     if (created == true && mounted) {
-      context.read<StudentJuzExamsCubit>().loadExams(
+      await context.read<StudentJuzExamsCubit>().loadExams(
         studentId: widget.student.id,
       );
     }

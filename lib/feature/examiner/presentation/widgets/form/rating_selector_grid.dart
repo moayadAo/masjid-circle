@@ -77,7 +77,7 @@ class RatingSelectorGrid extends StatelessWidget {
                   color: isSelected
                       ? (isFailed
                             ? AppColor.errorContainer
-                            : AppColor.primaryFixed.withOpacity(0.4))
+                            : AppColor.primaryFixed.withValues(alpha: 0.4))
                       : AppColor.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(14.r),
                   border: Border.all(

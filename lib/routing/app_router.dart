@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
+import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
+import 'package:masjid/feature/auth/presentation/pages/no_access_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/my_circles_page.dart';
 import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
 import 'package:masjid/feature/examiner/presentation/pages/examiner_home_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/juz_exam_form_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/student_juz_exams_page.dart';
-import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
-import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
-import 'package:masjid/feature/auth/presentation/pages/no_access_page.dart';
 import 'package:masjid/feature/recitation/presentation/pages/recitation_page_main_nav.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/splash/presentation/pages/splash_page.dart';
@@ -19,7 +19,9 @@ import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/shared/ui/error_page.dart';
 
 import '../feature/recitation/presentation/pages/recitation_page.dart';
+
 export 'package:go_router/go_router.dart';
+
 export 'routes.dart';
 
 class AppRouter {
@@ -172,10 +174,13 @@ class AppRouter {
       child: child,
       transitionsBuilder: (_, animation, secondaryAnimation, childWidget) =>
           SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(-1.0, 0.0),
-              end: Offset.zero,
-            ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
+            position:
+                Tween<Offset>(
+                  begin: const Offset(-1.0, 0.0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+                ),
             child: childWidget,
           ),
     );

@@ -1,15 +1,9 @@
 // recitation_form_page.dart
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
 
-import '../../../../core/design_app/app_toast/app_toast.dart';
-import '../../../../core/design_app/spacing_system/radius.dart';
-import '../../../../core/design_app/spacing_system/spacing.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../recitation_form/data/remote/recitation_form_service.dart';
 import '../../data/models/recitation_model.dart';
@@ -123,10 +117,6 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
     );
 
     if (picked == null) return;
-    if (picked.isAfter(today)) {
-      AppToast.warning(context, 'لا يمكن اختيار تاريخ لاحق ليومنا');
-      return;
-    }
 
     if (!context.mounted) return;
     setState(() => _selectedDate = picked);
@@ -266,14 +256,14 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
                                   ),
                                   child: Row(
                                     children: [
-                                      Icon(
+                                      const Icon(
                                         Icons.calendar_today_rounded,
                                         color: AppColor.onSurfaceVariant,
                                       ),
                                       AppSpacing.sm.sbW,
                                       Expanded(
                                         child: Text(
-                                          'تاريخ التسميع: ${_selectedIsoDate}',
+                                          'تاريخ التسميع: $_selectedIsoDate',
                                           style: AppTextStyle.bodyLg(context),
                                         ),
                                       ),

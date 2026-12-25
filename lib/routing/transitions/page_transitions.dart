@@ -1,25 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-
 /////////////////////////////////////////////////////////////////////////////////////////////
 ///************************** THIS FOR Splash / Onboarding / Login / Register
 /////////////////////////////////////////////////////////////////////////////////////////////
 CustomTransitionPage fadeScaleTransitionPage(
-    GoRouterState state,
-    Widget child,
-    ) {
+  GoRouterState state,
+  Widget child,
+) {
   return CustomTransitionPage(
     key: state.pageKey,
     transitionDuration: const Duration(milliseconds: 300),
     reverseTransitionDuration: const Duration(milliseconds: 250),
     child: child,
-    transitionsBuilder: (
-        context,
-        animation,
-        secondaryAnimation,
-        child,
-        ) {
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
       final curvedAnimation = CurvedAnimation(
         parent: animation,
         curve: Curves.easeInOutCubic,
@@ -28,10 +22,7 @@ CustomTransitionPage fadeScaleTransitionPage(
       return FadeTransition(
         opacity: curvedAnimation,
         child: ScaleTransition(
-          scale: Tween<double>(
-            begin: 0.95,
-            end: 1.0,
-          ).animate(curvedAnimation),
+          scale: Tween<double>(begin: 0.95, end: 1.0).animate(curvedAnimation),
           child: child,
         ),
       );
@@ -39,17 +30,11 @@ CustomTransitionPage fadeScaleTransitionPage(
   );
 }
 
-
-
 /////////////////////////////////////////////////////////////////////////////////////////////
 ///************************** THIS FOR Home → Details → Deep details
 /////////////////////////////////////////////////////////////////////////////////////////////
 
-
-CustomTransitionPage slideTransitionPage(
-    GoRouterState state,
-    Widget child,
-    ) {
+CustomTransitionPage slideTransitionPage(GoRouterState state, Widget child) {
   return CustomTransitionPage(
     key: state.pageKey,
     transitionDuration: const Duration(milliseconds: 300),

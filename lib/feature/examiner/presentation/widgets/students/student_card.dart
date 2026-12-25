@@ -20,7 +20,7 @@ class StudentCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withOpacity(0.05),
+            color: AppColor.primary.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -104,7 +104,7 @@ class _Avatar extends StatelessWidget {
     return Container(
       width: 64.w,
       height: 64.w,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColor.secondaryContainer,
         shape: BoxShape.circle,
       ),

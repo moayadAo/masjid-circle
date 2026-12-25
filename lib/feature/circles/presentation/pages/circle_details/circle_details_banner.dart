@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/assets_manager.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
@@ -14,7 +13,7 @@ class CircleDetailsBanner extends StatelessWidget {
           height: 160,
           width: double.infinity,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) =>
+          errorBuilder: (_, _, _) =>
               Container(height: 160, color: AppColor.primaryContainer),
         ),
         Container(
@@ -24,8 +23,8 @@ class CircleDetailsBanner extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColor.primary.withOpacity(0.2),
-                AppColor.primary.withOpacity(0.8),
+                AppColor.primary.withValues(alpha: 0.2),
+                AppColor.primary.withValues(alpha: 0.8),
               ],
             ),
           ),

@@ -1,6 +1,5 @@
 // student_profile_header.dart
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_detail_model.dart';
 
@@ -47,7 +46,7 @@ class StudentProfileHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withOpacity(0.06),
+            color: AppColor.primary.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -63,7 +62,7 @@ class StudentProfileHeader extends StatelessWidget {
               color: _avatarBg,
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppColor.primaryContainer.withOpacity(0.2),
+                color: AppColor.primaryContainer.withValues(alpha: 0.2),
                 width: 2,
               ),
             ),
@@ -93,7 +92,7 @@ class StudentProfileHeader extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.badge_outlined,
                       size: AppIconSize.xs,
                       color: AppColor.outline,

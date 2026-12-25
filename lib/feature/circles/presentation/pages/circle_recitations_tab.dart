@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
@@ -58,16 +57,10 @@ class _CircleRecitationsTabBodyState extends State<_CircleRecitationsTabBody> {
   }
 
   void _onScroll() {
-    debugPrint(
-      'pixels=${_scrollController.position.pixels}'
-      ' max=${_scrollController.position.maxScrollExtent}',
-    );
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 200) {
-      debugPrint('LOAD MORE');
+    if (!_scrollController.hasClients) return;
+    if (_scrollController.position.extentAfter <= 200) {
       context.read<CircleRecitationsCubit>().loadMore();
     }
-    if (!_scrollController.hasClients) return;
   }
 
   @override
@@ -143,7 +136,7 @@ class _CircleRecitationsTabBodyState extends State<_CircleRecitationsTabBody> {
       return [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 60.h),
-          child: Center(
+          child: const Center(
             child: CircularProgressIndicator(color: AppColor.primary),
           ),
         ),
@@ -159,7 +152,7 @@ class _CircleRecitationsTabBodyState extends State<_CircleRecitationsTabBody> {
             child: SizedBox(
               width: 22.w,
               height: 22.w,
-              child: CircularProgressIndicator(
+              child: const CircularProgressIndicator(
                 strokeWidth: 2.5,
                 color: AppColor.primary,
               ),

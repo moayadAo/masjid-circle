@@ -24,7 +24,7 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 ## Version 1.6.0
 
-Needs a server that sends `abilities` and `features` with `mobile_examiner` on login. Publish the server first.
+Needs the V1.2 server.
 
 * رسائل أخطاء أوضح: كل خطأ يظهر تحت حقله، ولا يُمسح النموذج عند الفشل
 * Screens and buttons follow the permissions set by the management, not the role name
@@ -386,18 +386,34 @@ The most important UX objective is reducing the number of taps and decisions req
 
 # Development
 
+Standards: [code](docs/STANDARDS.md) · [tests](docs/TESTING.md)
+
 ```bash
 flutter pub get
 flutter analyze
 flutter test
 ```
 
+## Test and production builds
+
+The server is chosen when building:
+
+```bash
+cp env/staging.example.json env/staging.json   # then write the staging address
+flutter run --dart-define-from-file=env/staging.json
+flutter build apk --dart-define-from-file=env/staging.json
+flutter build apk                              # production
+```
+
+On Android a staging build is a separate app named «أثر تجريبي», installed next to the real one, with a «تجريبي» ribbon on every screen. On iPhone it has the ribbon but replaces the real app.
+
+## Where things are
+
 | What | Where |
 | --- | --- |
+| Which server | `lib/core/env/app_env.dart` |
 | Every request failure, as one type | `lib/core/error/failure.dart` |
-| Reaction to 401 and 403 | `lib/core/network/session_coordinator.dart` |
+| Reaction to 401 and 403 | `lib/feature/auth/session/session_coordinator.dart` |
 | What the user may do | `UserSession.access`, `AccessBuilder` |
 | Which screen needs which permission | `lib/routing/route_access.dart` |
 | No duplicate saves | `lib/core/network/submission_key.dart` |
-
-Services return `Either<Failure, T>`. Test fixtures in `test/fixtures/` are real answers copied from the server's API collection.

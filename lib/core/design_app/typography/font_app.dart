@@ -10,7 +10,6 @@ class FontApp {
 
   /// Arabic (as per design: SF Arabic / Noto Sans Arabic)
   /// Here we use Noto Sans Arabic.
-  //static const String fontFamilyArabic = 'NotoSansArabic';
   static const String fontFamilyArabic = 'NotoSansArabic';
 }
 

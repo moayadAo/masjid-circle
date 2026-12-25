@@ -1,7 +1,5 @@
 // student_recitations_cubit.dart
 
-import 'dart:developer';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_recitation_detail_model.dart';
 import 'package:masjid/feature/student_profile/data_source/remote/student_profile_service.dart';
@@ -78,14 +76,10 @@ class StudentRecitationsCubit extends Cubit<StudentRecitationsState> {
 
     result.fold(
       (failure) {
-        log('StudentRecitationsCubit: loadMore failure, failure: $failure');
         _currentPage--;
         emit(StudentRecitationsFailureState(errMessage: failure.message));
       },
       (data) {
-        log(
-          'StudentRecitationsCubit: loadMore success, items: ${data.items.length}, hasNextPage: ${data.pagination.hasNextPage}',
-        );
         _items.addAll(data.items);
         _hasNextPage = data.pagination.hasNextPage;
         emit(

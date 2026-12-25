@@ -1,6 +1,5 @@
 // recitation_card.dart
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/circles/data_source/model/circle_recitation_model.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/surah_name_lookup.dart';
@@ -36,7 +35,7 @@ class RecitationCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primaryContainer.withOpacity(0.05),
+            color: AppColor.primaryContainer.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -105,7 +104,7 @@ class RecitationCard extends StatelessWidget {
             SizedBox(height: 10.h),
             Container(
               padding: EdgeInsets.only(top: 10.h),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 border: Border(
                   top: BorderSide(color: AppColor.surfaceContainer),
                 ),

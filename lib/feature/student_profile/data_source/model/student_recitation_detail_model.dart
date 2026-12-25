@@ -1,3 +1,5 @@
+import 'package:masjid/shared/models/pagination_model.dart';
+
 class RecitationTeacherModel {
   final int id;
   final String name;
@@ -25,7 +27,6 @@ class StudentRecitationDetailModel {
   final int? surahId;
   final int? fromAyah;
   final int? toAyah;
-  // final int? pagesCount;
   final String rating; // good | very_good | excellent
   final int? pointsAwarded;
   final String recitedAt;
@@ -82,37 +83,9 @@ class StudentRecitationDetailModel {
   }
 }
 
-class StudentPaginationModel {
-  final int currentPage;
-  final int perPage;
-  final int total;
-  final int lastPage;
-  final int pagesCount;
-
-  const StudentPaginationModel({
-    required this.currentPage,
-    required this.perPage,
-    required this.total,
-    required this.lastPage,
-    required this.pagesCount,
-  });
-
-  bool get hasNextPage => currentPage < lastPage;
-
-  factory StudentPaginationModel.fromJson(Map<String, dynamic> json) {
-    return StudentPaginationModel(
-      currentPage: json['current_page'] as int? ?? 1,
-      perPage: json['per_page'] as int? ?? 15,
-      total: json['total'] as int? ?? 0,
-      lastPage: json['last_page'] as int? ?? 1,
-      pagesCount: json['pages_count'] as int? ?? 1,
-    );
-  }
-}
-
 class StudentRecitationsPageModel {
   final List<StudentRecitationDetailModel> items;
-  final StudentPaginationModel pagination;
+  final PaginationMeta pagination;
 
   const StudentRecitationsPageModel({
     required this.items,
@@ -127,19 +100,9 @@ class StudentRecitationsPageModel {
         )
         .toList();
 
-    final meta = json['meta'] as Map<String, dynamic>?;
-
     return StudentRecitationsPageModel(
       items: list,
-      pagination: meta != null
-          ? StudentPaginationModel.fromJson(meta)
-          : const StudentPaginationModel(
-              currentPage: 1,
-              perPage: 15,
-              total: 0,
-              lastPage: 1,
-              pagesCount: 1,
-            ),
+      pagination: PaginationMeta.of(json),
     );
   }
 }

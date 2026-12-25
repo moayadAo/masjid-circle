@@ -1,19 +1,17 @@
 class ApiKey {
-  ///*************************** Header *******************************************
+  const ApiKey._();
 
-  static String CONTENTTYPE = 'Content-Type';
-  static String ACCEPT = 'Accept';
-  static String AUTHORIZATION = 'Authorization';
-  static String ACCESSTOKEN = 'access_token';
-  static String TOKENTYPE = 'token_type';
-  static String APP_VERSION = 'X-App-Version';
-  static String PLATFORM = 'X-Platform';
-  static String IDEMPOTENCY_KEY = 'Idempotency-Key';
+  static const contentType = 'Content-Type';
+  static const accept = 'Accept';
+  static const authorization = 'Authorization';
+  static const appVersion = 'X-App-Version';
+  static const platform = 'X-Platform';
+  static const idempotencyKey = 'Idempotency-Key';
 }
 
 class ApiValue {
-  static String contentTypeValue = 'application/json';
-  static String acceptValue = 'application/json';
-  //static String  acceptValue = 'application/json';
-  static String authorizationValue = 'Bearer ';
+  const ApiValue._();
+
+  static const json = 'application/json';
+  static const bearer = 'Bearer ';
 }

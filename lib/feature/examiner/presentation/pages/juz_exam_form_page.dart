@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
@@ -33,7 +32,7 @@ class _JuzExamFormPageState extends State<JuzExamFormPage> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      onPopInvokedWithResult: (_, __) {
+      onPopInvokedWithResult: (_, _) {
         context.read<JuzExamFormCubit>().resetForm();
       },
       child: Scaffold(

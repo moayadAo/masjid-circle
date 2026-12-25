@@ -63,9 +63,7 @@ class _SurahPickerBottomSheetState extends State<SurahPickerBottomSheet> {
     setState(() {
       _filteredSurahs = trimmed.isEmpty
           ? _allSurahs
-          : _allSurahs
-              .where((s) => s.nameAr.contains(trimmed))
-              .toList();
+          : _allSurahs.where((s) => s.nameAr.contains(trimmed)).toList();
     });
   }
 

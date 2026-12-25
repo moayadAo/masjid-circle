@@ -24,7 +24,7 @@ class QrScanButton extends StatelessWidget {
               Container(
                 width: 64.w,
                 height: 64.w,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColor.primaryContainer,
                   shape: BoxShape.circle,
                 ),
@@ -46,7 +46,7 @@ class QrScanButton extends StatelessWidget {
                 'امسح بطاقة الطالب لبدء الاختبار فوراً',
                 style: AppTextStyle.labelLg(
                   context,
-                  AppColor.onPrimary.withOpacity(0.8),
+                  AppColor.onPrimary.withValues(alpha: 0.8),
                   13,
                 ),
               ),

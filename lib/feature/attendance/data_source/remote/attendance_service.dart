@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
+import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/shared/models/pagination_model.dart';
 
@@ -51,17 +52,6 @@ class AttendanceServiceImpl implements AttendanceService {
 
   AttendanceServiceImpl({required this.apiConsumer});
 
-  static String _sessions(int circleId) =>
-      'api/mobile/v1/circles/$circleId/attendance-sessions';
-  static const String _openSession = 'api/mobile/v1/attendance-sessions';
-  static String _getSession(int id) => 'api/mobile/v1/attendance-sessions/$id';
-  static String _submitRecords(int sessionId) =>
-      'api/mobile/v1/attendance-sessions/$sessionId/records';
-  static String _singleRecord(int recordId) =>
-      'api/mobile/v1/attendance-records/$recordId';
-  static String _updateSession(int sessionId) =>
-      'api/mobile/v1/attendance-sessions/$sessionId';
-
   @override
   Future<Either<Failure, PaginatedResult<AttendanceSessionModel>>>
   getCircleSessions({
@@ -71,7 +61,7 @@ class AttendanceServiceImpl implements AttendanceService {
   }) async {
     try {
       final response = await apiConsumer.get(
-        _sessions(circleId),
+        EndPoint.circleSessions(circleId),
         queryParameter: {'page': page, 'per_page': perPage},
       );
       final items = (response['data'] as List)
@@ -79,9 +69,7 @@ class AttendanceServiceImpl implements AttendanceService {
             (e) => AttendanceSessionModel.fromJson(e as Map<String, dynamic>),
           )
           .toList();
-      final meta = PaginationMeta.fromJson(
-        response['meta']['pagination'] as Map<String, dynamic>,
-      );
+      final meta = PaginationMeta.of(response as Map<String, dynamic>);
       return Right(PaginatedResult(items: items, meta: meta));
     } catch (e, stackTrace) {
       return Left(Failure.from(e, stackTrace));
@@ -98,12 +86,12 @@ class AttendanceServiceImpl implements AttendanceService {
   }) async {
     try {
       final response = await apiConsumer.post(
-        _openSession,
+        EndPoint.sessions,
         data: {
           'circle_id': circleId,
           'date': date,
-          if (scheduleId != null) 'schedule_id': scheduleId,
-          if (notes != null) 'notes': notes,
+          'schedule_id': ?scheduleId,
+          'notes': ?notes,
           'client_uuid': clientUuid,
         },
         idempotencyKey: clientUuid,
@@ -123,7 +111,7 @@ class AttendanceServiceImpl implements AttendanceService {
     required int sessionId,
   }) async {
     try {
-      final response = await apiConsumer.get(_getSession(sessionId));
+      final response = await apiConsumer.get(EndPoint.session(sessionId));
       return Right(
         AttendanceSessionModel.fromJson(
           response['data'] as Map<String, dynamic>,
@@ -142,7 +130,7 @@ class AttendanceServiceImpl implements AttendanceService {
   }) async {
     try {
       final response = await apiConsumer.post(
-        _submitRecords(sessionId),
+        EndPoint.sessionRecords(sessionId),
         data: {'records': records.map((r) => r.toRequestJson()).toList()},
         idempotencyKey: idempotencyKey,
       );
@@ -164,8 +152,8 @@ class AttendanceServiceImpl implements AttendanceService {
   }) async {
     try {
       final response = await apiConsumer.patch(
-        _singleRecord(recordId),
-        data: {'status': status, if (note != null) 'note': note},
+        EndPoint.attendanceRecord(recordId),
+        data: {'status': status, 'note': ?note},
       );
       return Right(
         AttendanceRecordModel.fromJson(
@@ -186,13 +174,13 @@ class AttendanceServiceImpl implements AttendanceService {
   }) async {
     try {
       final body = <String, dynamic>{
-        if (date != null) 'date': date,
-        if (notes != null) 'notes': notes,
+        'date': ?date,
+        'notes': ?notes,
         if (records != null)
           'records': records.map((r) => r.toRequestJson()).toList(),
       };
       final response = await apiConsumer.patch(
-        _updateSession(sessionId),
+        EndPoint.session(sessionId),
         data: body,
       );
       return Right(

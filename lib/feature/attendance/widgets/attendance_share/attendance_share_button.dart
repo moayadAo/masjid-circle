@@ -1,6 +1,5 @@
 // attendance_share_button.dart
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import './attendance_share_controller.dart';
@@ -93,15 +92,15 @@ class _AttendanceShareButtonState extends State<AttendanceShareButton> {
           height: 40,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColor.primaryContainer.withOpacity(0.12),
+            color: AppColor.primaryContainer.withValues(alpha: 0.12),
             shape: BoxShape.circle,
             border: Border.all(
-              color: AppColor.primaryContainer.withOpacity(0.3),
+              color: AppColor.primaryContainer.withValues(alpha: 0.3),
               width: 1,
             ),
           ),
           child: _isSharing
-              ? SizedBox(
+              ? const SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
@@ -143,10 +142,7 @@ class _ShareOptionButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColor.outlineVariant,
-              width: 1,
-            ),
+            border: Border.all(color: AppColor.outlineVariant, width: 1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -159,12 +155,18 @@ class _ShareOptionButton extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTextStyle.labelLg(context, AppColor.onBackground, null),
+                      style: AppTextStyle.labelLg(
+                        context,
+                        AppColor.onBackground,
+                        null,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: AppTextStyle.bodyMd(context).copyWith(color: AppColor.onSurfaceVariant),
+                      style: AppTextStyle.bodyMd(
+                        context,
+                      ).copyWith(color: AppColor.onSurfaceVariant),
                     ),
                   ],
                 ),

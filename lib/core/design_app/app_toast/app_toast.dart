@@ -59,24 +59,6 @@ class AppToast {
       entry.remove();
       _currentEntry = null;
     });
-
-    // final messenger = scaffoldMessengerKey.currentState;
-
-    // messenger!.hideCurrentSnackBar();
-    // messenger.showSnackBar(
-    //   SnackBar(
-    //     content: _ToastContent(message: message, type: type),
-    //     backgroundColor: Colors.transparent,
-    //     elevation: 0,
-    //     behavior: SnackBarBehavior.floating,
-    //     margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-    //     padding: EdgeInsets.zero,
-    //     duration: duration,
-    //     dismissDirection: DismissDirection.horizontal,
-    //   ),
-    // );
-
-    // final messenger = ScaffoldMessenger.of(context);
   }
 }
 
@@ -118,7 +100,7 @@ class _ToastContent extends StatelessWidget {
         borderRadius: BorderRadius.circular(14.r),
         boxShadow: [
           BoxShadow(
-            color: _backgroundColor.withOpacity(0.35),
+            color: _backgroundColor.withValues(alpha: 0.35),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -127,12 +109,6 @@ class _ToastContent extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // زر الإغلاق
-          // GestureDetector(
-          //   onTap: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
-          //   child: Icon(Icons.close, color: Colors.white, size: 18.sp),
-          // ),
-
           // النص
           Flexible(
             child: Text(

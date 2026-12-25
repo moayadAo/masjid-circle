@@ -40,26 +40,6 @@ class StudentIdInputField extends StatelessWidget {
             hintStyle: AppTextStyle.bodyMd(
               context,
             ).copyWith(color: AppColor.outline, fontSize: 14.sp),
-            // suffixIcon: Padding(
-            //   padding: EdgeInsets.all(AppSpacing.xs.r),
-            //   child: Container(
-            //     padding: EdgeInsets.symmetric(
-            //       horizontal: AppSpacing.xs.w,
-            //       vertical: AppSpacing.xs.h,
-            //     ),
-            //     decoration: BoxDecoration(
-            //       color: AppColor.surfaceVariant,
-            //       borderRadius: BorderRadius.circular(AppRadius.xs.r),
-            //     ),
-            //     child: Text(
-            //       '123',
-            //       style: AppTextStyle.bodyMd(context).copyWith(
-            //         color: AppColor.outline,
-            //         fontSize: 11.sp,
-            //       ),
-            //     ),
-            //   ),
-            // ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
               borderSide: const BorderSide(color: AppColor.border),

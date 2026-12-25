@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/routing/app_router.dart';
@@ -58,7 +57,7 @@ class MainTeacherNavBar extends StatelessWidget {
           color: AppColor.surfaceContainerLowest,
           boxShadow: [
             BoxShadow(
-              color: AppColor.primary.withOpacity(0.05),
+              color: AppColor.primary.withValues(alpha: 0.05),
               blurRadius: 20,
               offset: const Offset(0, -4),
             ),

@@ -30,10 +30,9 @@ class SurahSearchField extends StatelessWidget {
         filled: true,
         fillColor: AppColor.surfaceContainerLow,
         hintText: 'ابحث عن سورة...',
-        hintStyle: AppTextStyle.bodyMd(context).copyWith(
-          color: AppColor.outline,
-          fontSize: 14.sp,
-        ),
+        hintStyle: AppTextStyle.bodyMd(
+          context,
+        ).copyWith(color: AppColor.outline, fontSize: 14.sp),
         prefixIcon: Icon(
           Icons.search_rounded,
           color: AppColor.outline,

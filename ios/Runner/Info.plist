@@ -4,7 +4,9 @@
 	<dict>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
-		<key>CFBundleDisplayName</key>
+		<key>NSCameraUsageDescription</key>
+	<string>يحتاج التطبيق إلى الكاميرا لمسح بطاقة الطالب.</string>
+	<key>CFBundleDisplayName</key>
 		<string>أثر</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>

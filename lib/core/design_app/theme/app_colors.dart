@@ -62,7 +62,6 @@ class AppColor {
   static const Color inverseOnSurface = Color(0xFFF2F0EE);
   static const Color inversePrimary = Color(0xFF95D3BA);
 
-  // Semantic Colors (Attendance)
   static const Color hadir = Color(0xFFD0FAE5); // Emerald light
   static const Color late = Color(0xFFFEF3C6); // Amber light
   static const Color absent = Color(0xFFFFDAD6); // Error light

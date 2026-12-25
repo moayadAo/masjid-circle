@@ -1,10 +1,10 @@
 // _recitation_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
 import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/design_app/app_toast/app_toast.dart';
 import '../../../../core/design_app/spacing_system/radius.dart';
@@ -41,7 +41,6 @@ class _RecitationView extends StatefulWidget {
 
 class _RecitationViewState extends State<_RecitationView> {
   final TextEditingController _studentIdController = TextEditingController();
-  // int _navIndex = 0;
 
   @override
   void dispose() {
@@ -119,13 +118,6 @@ class _RecitationViewState extends State<_RecitationView> {
           );
         },
       ),
-      // bottomNavigationBar: const MainTeacherNavBar(currentIndex: 1),
-
-      // bottomNavigationBar: BottomNavigationBar(
-      //   currentIndex: _navIndex,
-      //   items: [],
-      //   onTap: (index) => setState(() => _navIndex = index),
-      // ),
     );
   }
 }

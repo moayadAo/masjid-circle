@@ -3,7 +3,6 @@
 // Dialog shown when the teacher taps "تصدير تقرير".
 // Lets them pick a date (defaults to today) then confirms export.
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
 class ExportReportDialog extends StatefulWidget {
@@ -76,7 +75,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: AppColor.primaryFixed,
                       shape: BoxShape.circle,
                     ),
@@ -89,9 +88,9 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                   const SizedBox(width: AppSpacing.sm),
                   Text(
                     'تصدير تقرير التسميع',
-                    style: AppTextStyle.headlineMd(context).copyWith(
-                      fontSize: 17,
-                    ),
+                    style: AppTextStyle.headlineMd(
+                      context,
+                    ).copyWith(fontSize: 17),
                   ),
                 ],
               ),
@@ -100,10 +99,9 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
               // ── Subtitle ──────────────────────────────────
               Text(
                 'اختر تاريخ اليوم الذي تريد توليد التقرير له، أو اتركه كما هو لتقرير اليوم.',
-                style: AppTextStyle.bodyMd(context).copyWith(
-                  color: AppColor.onSurfaceVariant,
-                  fontSize: 13,
-                ),
+                style: AppTextStyle.bodyMd(
+                  context,
+                ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13),
               ),
               const SizedBox(height: AppSpacing.md),
 
@@ -127,10 +125,9 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                 ),
                 subtitle: Text(
                   'عند إلغاء التحديد سيتم إخفاؤهم من التقرير المُصدَّر.',
-                  style: AppTextStyle.bodyMd(context).copyWith(
-                    color: AppColor.onSurfaceVariant,
-                    fontSize: 12,
-                  ),
+                  style: AppTextStyle.bodyMd(
+                    context,
+                  ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 12),
                 ),
                 activeColor: AppColor.primaryContainer,
               ),

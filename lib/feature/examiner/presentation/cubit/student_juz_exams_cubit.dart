@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data_source/remote/examiner_service.dart';
@@ -58,10 +56,6 @@ class StudentJuzExamsCubit extends Cubit<StudentJuzExamsState> {
       page: _page,
       perPage: 15,
     );
-    log(
-      'loadExams: studentId=$_studentId, juzNumber=$_juzNumber, rating=$_rating, date=$_date, dateFrom=$_dateFrom, dateTo=$_dateTo, page=$_page, perPage=15',
-    );
-    log('loadExams: result=$result');
     result.fold(
       (failure) {
         if (loadMore) {

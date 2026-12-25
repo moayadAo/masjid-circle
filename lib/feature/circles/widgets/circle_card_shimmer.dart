@@ -1,5 +1,5 @@
-import 'package:shimmer/shimmer.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:shimmer/shimmer.dart';
 
 class CircleCardShimmer extends StatelessWidget {
   const CircleCardShimmer({super.key});
@@ -141,8 +141,8 @@ class CircleListShimmer extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: 6,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, __) => const CircleCardShimmer(),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (_, _) => const CircleCardShimmer(),
     );
   }
 }

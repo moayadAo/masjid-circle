@@ -1,3 +1,5 @@
+import 'package:masjid/shared/models/pagination_model.dart';
+
 // circle_recitation_model.dart
 
 class RecitationStudentModel {
@@ -42,7 +44,6 @@ class CircleRecitationModel {
   final int? surahId;
   final int? fromAyah;
   final int? toAyah;
-  // final double? pagesCount;
   final String rating; // good | very_good | excellent
   final int? pointsAwarded;
   final String recitedAt;
@@ -103,37 +104,9 @@ class CircleRecitationModel {
   }
 }
 
-class CirclePaginationModel {
-  final int currentPage;
-  final int perPage;
-  final int total;
-  final int lastPage;
-  final int pagesCount;
-
-  const CirclePaginationModel({
-    required this.currentPage,
-    required this.perPage,
-    required this.total,
-    required this.lastPage,
-    required this.pagesCount,
-  });
-
-  bool get hasNextPage => currentPage < lastPage;
-
-  factory CirclePaginationModel.fromJson(Map<String, dynamic> json) {
-    return CirclePaginationModel(
-      currentPage: json['current_page'] as int? ?? 1,
-      perPage: json['per_page'] as int? ?? 15,
-      total: json['total'] as int? ?? 0,
-      lastPage: json['last_page'] as int? ?? 1,
-      pagesCount: json['pages_count'] as int? ?? 1,
-    );
-  }
-}
-
 class CircleRecitationsPageModel {
   final List<CircleRecitationModel> items;
-  final CirclePaginationModel pagination;
+  final PaginationMeta pagination;
 
   const CircleRecitationsPageModel({
     required this.items,
@@ -145,19 +118,9 @@ class CircleRecitationsPageModel {
         .map((e) => CircleRecitationModel.fromJson(e as Map<String, dynamic>))
         .toList();
 
-    final meta = json['meta'] as Map<String, dynamic>?;
-
     return CircleRecitationsPageModel(
       items: list,
-      pagination: meta != null
-          ? CirclePaginationModel.fromJson(meta)
-          : const CirclePaginationModel(
-              currentPage: 1,
-              perPage: 15,
-              total: 0,
-              lastPage: 1,
-              pagesCount: 1,
-            ),
+      pagination: PaginationMeta.of(json),
     );
   }
 }

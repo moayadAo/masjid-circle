@@ -1,5 +1,4 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/design_app/app_toast/app_toast.dart';
 
 class ExamDateField extends StatelessWidget {
   final DateTime value;
@@ -30,10 +29,6 @@ class ExamDateField extends StatelessWidget {
     );
 
     if (picked == null) return;
-    if (picked.isAfter(today)) {
-      AppToast.warning(context, 'لا يمكن اختيار تاريخ لاحق ليومنا');
-      return;
-    }
     onChanged(picked);
   }
 
@@ -76,7 +71,10 @@ class ExamDateField extends StatelessWidget {
                 Expanded(
                   child: Text(_formatted, style: AppTextStyle.bodyLg(context)),
                 ),
-                Icon(Icons.edit_calendar_outlined, color: AppColor.outline),
+                const Icon(
+                  Icons.edit_calendar_outlined,
+                  color: AppColor.outline,
+                ),
               ],
             ),
           ),

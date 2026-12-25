@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:masjid/core/design_app/spacing_system/icon_sizes.dart';
 import 'package:masjid/core/design_app/spacing_system/radius.dart';
+import 'package:masjid/core/design_app/spacing_system/spacing.dart';
 import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/design_app/typography/style_app.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
 
 class LoginButton extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -25,7 +25,9 @@ class LoginButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColor.primaryContainer,
           foregroundColor: AppColor.onPrimary,
-          disabledBackgroundColor: AppColor.primaryContainer.withOpacity(0.6),
+          disabledBackgroundColor: AppColor.primaryContainer.withValues(
+            alpha: 0.6,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),

@@ -1,0 +1,87 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Keeps the rules of docs/STANDARDS.md true without relying on reviewers.
+void main() {
+  final files = Directory('lib')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.dart') && !f.path.endsWith('.g.dart'))
+      .toList();
+
+  /// Lines of `lib/` matching [pattern], except in files under [allowed].
+  List<String> find(RegExp pattern, {List<String> allowed = const []}) => [
+    for (final file in files)
+      if (!allowed.any(file.path.startsWith))
+        for (final (i, line) in file.readAsLinesSync().indexed)
+          if (pattern.hasMatch(line) && !line.trimLeft().startsWith('//'))
+            '${file.path}:${i + 1}: ${line.trim()}',
+  ];
+
+  test('server addresses live in AppEnv and EndPoint only', () {
+    expect(
+      find(
+        RegExp(r'''https?://|['"]api/'''),
+        allowed: ['lib/core/env/', 'lib/core/network/api/end_point.dart'],
+      ),
+      isEmpty,
+    );
+  });
+
+  test('only the network layer knows Dio', () {
+    expect(
+      find(
+        RegExp('package:dio/'),
+        allowed: [
+          'lib/core/network/',
+          'lib/core/error/failure.dart',
+          'lib/core/di/',
+        ],
+      ),
+      isEmpty,
+    );
+  });
+
+  test('nothing prints: logs of a phone can hold students\' data', () {
+    expect(
+      find(
+        RegExp(r'\b(print|debugPrint|log)\('),
+        allowed: [
+          'lib/core/network/api/dio_consumer.dart',
+          'lib/core/error/failure.dart',
+          'lib/core/bloc_state/',
+          'lib/core/app_info/',
+        ],
+      ),
+      isEmpty,
+    );
+  });
+
+  test('screens read permissions, never role names', () {
+    expect(
+      find(RegExp("'(main_teacher|assistant_teacher|attendance_officer)'")),
+      isEmpty,
+    );
+  });
+
+  test('core never imports a feature, except where the app is wired', () {
+    expect([
+      for (final hit in find(
+        RegExp('package:masjid/feature/'),
+        allowed: ['lib/core/di/', 'lib/feature/', 'lib/routing/', 'lib/app'],
+      ))
+        if (!hit.contains('lib/shared/app_providers/')) hit,
+    ], isEmpty);
+  });
+
+  test('presentation never builds a service or calls the server itself', () {
+    expect(
+      find(
+        RegExp(r'apiConsumer\.|ServiceImpl\('),
+        allowed: ['lib/core/'],
+      ).where((hit) => hit.contains('/presentation/')),
+      isEmpty,
+    );
+  });
+}

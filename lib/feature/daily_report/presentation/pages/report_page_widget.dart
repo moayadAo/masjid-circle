@@ -3,7 +3,6 @@
 // One "page" of the daily report. Rendered off-screen via RepaintBoundary
 // for image capture. Fixed width 800px to produce a clean high-res image.
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
 
@@ -112,7 +111,9 @@ class _ReportHeader extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColor.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColor.outlineVariant.withOpacity(0.4)),
+            border: Border.all(
+              color: AppColor.outlineVariant.withValues(alpha: 0.4),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -166,7 +167,9 @@ class _InfoSummaryBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColor.outlineVariant.withOpacity(0.4)),
+        border: Border.all(
+          color: AppColor.outlineVariant.withValues(alpha: 0.4),
+        ),
       ),
       child: Row(
         children: [
@@ -214,7 +217,7 @@ class _SummaryDivider extends StatelessWidget {
       width: 1,
       height: 36,
       margin: const EdgeInsets.symmetric(horizontal: 12),
-      color: AppColor.outlineVariant.withOpacity(0.4),
+      color: AppColor.outlineVariant.withValues(alpha: 0.4),
     );
   }
 }
@@ -230,7 +233,9 @@ class _ReportTable extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColor.outlineVariant.withOpacity(0.4)),
+        border: Border.all(
+          color: AppColor.outlineVariant.withValues(alpha: 0.4),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

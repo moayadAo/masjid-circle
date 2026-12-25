@@ -16,7 +16,10 @@ class StudentHeaderCard extends StatelessWidget {
         color: AppColor.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
-          BoxShadow(color: AppColor.primary.withOpacity(0.05), blurRadius: 12),
+          BoxShadow(
+            color: AppColor.primary.withValues(alpha: 0.05),
+            blurRadius: 12,
+          ),
         ],
       ),
       child: Row(
@@ -24,7 +27,7 @@ class StudentHeaderCard extends StatelessWidget {
           Container(
             width: 64.w,
             height: 64.w,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColor.primaryFixed,
               shape: BoxShape.circle,
             ),

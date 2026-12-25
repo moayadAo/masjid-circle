@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/assets_manager.dart';
 import 'package:masjid/core/design_app/spacing_system/radius.dart';
+import 'package:masjid/core/design_app/spacing_system/spacing.dart';
 import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/design_app/typography/style_app.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
 
 class LoginHeaderWidget extends StatelessWidget {
   const LoginHeaderWidget({super.key});
@@ -24,7 +24,7 @@ class LoginHeaderWidget extends StatelessWidget {
             height: 200,
             width: double.infinity,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
+            errorBuilder: (_, _, _) =>
                 Container(height: 200, color: AppColor.primaryContainer),
           ),
         ),
@@ -40,8 +40,8 @@ class LoginHeaderWidget extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColor.primary.withOpacity(0.3),
-                AppColor.primary.withOpacity(0.85),
+                AppColor.primary.withValues(alpha: 0.3),
+                AppColor.primary.withValues(alpha: 0.85),
               ],
             ),
           ),

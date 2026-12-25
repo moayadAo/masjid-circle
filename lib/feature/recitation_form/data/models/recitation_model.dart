@@ -42,7 +42,6 @@ class RecitationModel {
   final int? surahId;
   final int? fromAyah;
   final int? toAyah;
-  // final int? pagesCount;
   final String rating;
   final int pointsAwarded;
   final String recitedAt;

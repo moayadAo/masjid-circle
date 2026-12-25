@@ -1,9 +1,20 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// `--dart-define` values reach Gradle as a comma-separated list in base64.
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String? ?: "")
+        .split(",")
+        .filter { it.isNotBlank() }
+        .map { String(Base64.getDecoder().decode(it)) }
+        .associate { it.substringBefore("=") to it.substringAfter("=", "") }
+val isProduction = (dartDefines["APP_ENV"] ?: "production") == "production"
 
 android {
     namespace = "com.example.masjid"
@@ -28,6 +39,10 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // A test build is a separate app, installed next to the real one.
+        manifestPlaceholders["appLabel"] = if (isProduction) "أثر" else "أثر تجريبي"
+        if (!isProduction) applicationIdSuffix = ".${dartDefines["APP_ENV"]}"
     }
 
     buildTypes {

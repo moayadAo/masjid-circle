@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/feature/circles/data_source/model/circle_student_model.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/feature/circles/data_source/model/circle_student_model.dart';
 import 'package:masjid/routing/app_router.dart';
 
 class StudentListItemWidget extends StatelessWidget {
@@ -30,7 +29,7 @@ class StudentListItemWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: [
             BoxShadow(
-              color: AppColor.primary.withOpacity(0.04),
+              color: AppColor.primary.withValues(alpha: 0.04),
               blurRadius: 16,
               offset: const Offset(0, 2),
             ),

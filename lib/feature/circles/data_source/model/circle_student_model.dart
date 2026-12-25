@@ -40,8 +40,7 @@ class CircleStudentModel {
   });
 
   /// First letter of full name for avatar
-  String get avatarLetter =>
-      fullName.isNotEmpty ? fullName[0] : '؟';
+  String get avatarLetter => fullName.isNotEmpty ? fullName[0] : '؟';
 
   factory CircleStudentModel.fromJson(Map<String, dynamic> json) {
     return CircleStudentModel(

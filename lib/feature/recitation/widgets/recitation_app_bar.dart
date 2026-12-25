@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
 import 'package:masjid/core/design_app/theme/app_colors.dart';
-import 'package:masjid/core/widgets/logout_confirm_dialog.dart';
+import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
 
 import '../../../core/design_app/spacing_system/icon_sizes.dart';
 import '../../../core/design_app/spacing_system/spacing.dart';
@@ -38,8 +38,6 @@ class _RecitationAppBarState extends State<RecitationAppBar> {
       ),
       child: SafeArea(
         bottom: false,
-        // Layout is fixed left-to-right (icon - title - back arrow)
-        // regardless of the app's RTL direction, to match the design.
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: Row(
@@ -65,21 +63,13 @@ class _RecitationAppBarState extends State<RecitationAppBar> {
               ),
               CircleAvatar(
                 radius: AppIconSize.md.r,
-                backgroundColor: AppColor.onPrimary.withOpacity(0.0),
+                backgroundColor: AppColor.onPrimary.withValues(alpha: 0.0),
                 child: Icon(
                   Icons.person_2_outlined,
                   color: AppColor.onPrimary,
                   size: AppIconSize.md.sp,
                 ),
               ),
-              // IconButton(
-              //   onPressed: () => Navigator.maybePop(context),
-              //   icon: Icon(
-              //     Icons.arrow_forward_rounded,
-              //     color: AppColor.onPrimary,
-              //     size: AppIconSize.md.sp,
-              //   ),
-              // ),
             ],
           ),
         ),

@@ -1,6 +1,5 @@
 // report_student_row.dart
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
 
@@ -21,12 +20,14 @@ class ReportStudentRow extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: student.didNotReciteToday
-            ? AppColor.errorContainer.withOpacity(0.25)
+            ? AppColor.errorContainer.withValues(alpha: 0.25)
             : isEvenRow
             ? AppColor.surfaceContainerLowest
             : AppColor.surfaceContainerLow,
         border: Border(
-          bottom: BorderSide(color: AppColor.outlineVariant.withOpacity(0.4)),
+          bottom: BorderSide(
+            color: AppColor.outlineVariant.withValues(alpha: 0.4),
+          ),
         ),
       ),
       child: IntrinsicHeight(
@@ -53,7 +54,7 @@ class ReportStudentRow extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.warning_amber_rounded,
                           size: 12,
                           color: AppColor.error,
@@ -198,6 +199,9 @@ class _Cell extends StatelessWidget {
 class _VerticalDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, color: AppColor.outlineVariant.withOpacity(0.4));
+    return Container(
+      width: 1,
+      color: AppColor.outlineVariant.withValues(alpha: 0.4),
+    );
   }
 }

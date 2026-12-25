@@ -40,10 +40,12 @@ class DailyReportCubit extends Cubit<DailyReportState> {
   void startSharing() {
     final current = state;
     if (current is DailyReportSuccessState) {
-      emit(DailyReportSharingState(
-        students: current.students,
-        reportDate: current.reportDate,
-      ));
+      emit(
+        DailyReportSharingState(
+          students: current.students,
+          reportDate: current.reportDate,
+        ),
+      );
     }
   }
 
@@ -51,10 +53,12 @@ class DailyReportCubit extends Cubit<DailyReportState> {
   void doneSharing() {
     final current = state;
     if (current is DailyReportSharingState) {
-      emit(DailyReportSuccessState(
-        students: current.students,
-        reportDate: current.reportDate,
-      ));
+      emit(
+        DailyReportSuccessState(
+          students: current.students,
+          reportDate: current.reportDate,
+        ),
+      );
     }
   }
 }

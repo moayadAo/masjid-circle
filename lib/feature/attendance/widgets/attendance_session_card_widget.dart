@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 
 class AttendanceSessionCardWidget extends StatelessWidget {
   final AttendanceSessionModel session;
@@ -51,7 +50,7 @@ class AttendanceSessionCardWidget extends StatelessWidget {
           border: Border(right: BorderSide(color: _accentColor, width: 4)),
           boxShadow: [
             BoxShadow(
-              color: AppColor.primary.withOpacity(0.05),
+              color: AppColor.primary.withValues(alpha: 0.05),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -114,14 +113,6 @@ class AttendanceSessionCardWidget extends StatelessWidget {
                     text: session.openedBy.name,
                   ),
                 ),
-                //! add it when the info of number of student we are own
-                // Expanded(
-                //   child: _MetaItem(
-                //     icon: Icons.groups_outlined,
-                //     text:
-                //         '${session.recordsCount ?? session.records.length} طلاب',
-                //   ),
-                // ),
               ],
             ),
 

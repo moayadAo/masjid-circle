@@ -75,7 +75,7 @@ class EmptyStateView extends StatelessWidget {
             Container(
               width: 96.w,
               height: 96.w,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColor.surfaceContainerLow,
                 shape: BoxShape.circle,
               ),

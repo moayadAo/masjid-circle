@@ -3,6 +3,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
+import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
 
 abstract class DailyReportService {
@@ -19,8 +20,6 @@ class DailyReportServiceImpl implements DailyReportService {
 
   DailyReportServiceImpl({required this.apiConsumer});
 
-  static const String _endpoint = 'api/mobile/v1/recitations/daily-report';
-
   @override
   Future<Either<Failure, List<DailyReportStudentModel>>> getDailyReport({
     required int circleId,
@@ -28,7 +27,7 @@ class DailyReportServiceImpl implements DailyReportService {
   }) async {
     try {
       final response = await apiConsumer.get(
-        _endpoint,
+        EndPoint.dailyReport,
         queryParameter: {
           'circle_id': circleId,
           if (date != null && date.isNotEmpty) 'date': date,
@@ -42,7 +41,6 @@ class DailyReportServiceImpl implements DailyReportService {
           )
           .toList();
 
-      // Sort alphabetically by student name (Arabic-aware)
       students.sort((a, b) => a.studentName.compareTo(b.studentName));
 
       return Right(students);

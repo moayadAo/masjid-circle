@@ -1,49 +1,17 @@
-import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
+/// Small settings and the session. Lists and pending saves belong in the
+/// local database, not here.
 class HiveHelper {
+  Future<Box<dynamic>> _box(String name) async =>
+      Hive.isBoxOpen(name) ? Hive.box<dynamic>(name) : Hive.openBox(name);
 
-  Future<Box> openBox(final String boxName) async {
-    if (!Hive.isBoxOpen(boxName)) {
-      return await Hive.openBox(boxName);
-    }
-    return Hive.box(boxName);
-  }
+  Future<void> saveData<T>(String boxName, String key, T value) async =>
+      (await _box(boxName)).put(key, value);
 
+  Future<T?> getData<T>(String boxName, String key) async =>
+      (await _box(boxName)).get(key) as T?;
 
-  Future<void> saveData<T>(final String boxName, final String key, final T value) async {
-    final box = await openBox(boxName);
-    await box.put(key, value);
-  }
-
-
-  Future<T?> getData<T>(final String boxName, final String key) async {
-    final box = await openBox(boxName);
-    return box.get(key);
-  }
-
-
-  Future<void> deleteData(final String boxName, final String key) async {
-    final box = await openBox(boxName);
-    await box.delete(key);
-  }
-
-  Future<void> clearBox(final String boxName) async {
-    final box = await openBox(boxName);
-    await box.clear();
-  }
-
-  Future<bool> containsKey(final String boxName, final String key) async {
-    final box = await openBox(boxName);
-    return box.containsKey(key);
-  }
-
-  Future<List<String>> getAllKeys(final String boxName) async {
-    final box = await openBox(boxName);
-    return box.keys.cast<String>().toList();
-  }
-
-  Future<List<T>> getAllValues<T>(final String boxName) async {
-    final box = await openBox(boxName);
-    return box.values.cast<T>().toList();
-  }
+  Future<void> deleteData(String boxName, String key) async =>
+      (await _box(boxName)).delete(key);
 }

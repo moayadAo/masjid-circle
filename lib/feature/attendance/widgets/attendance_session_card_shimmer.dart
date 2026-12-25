@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:shimmer/shimmer.dart';
 
 class AttendanceSessionCardShimmer extends StatelessWidget {
   const AttendanceSessionCardShimmer({super.key});
@@ -124,8 +123,8 @@ class AttendanceSessionListShimmer extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: 6,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, __) => const AttendanceSessionCardShimmer(),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (_, _) => const AttendanceSessionCardShimmer(),
     );
   }
 }

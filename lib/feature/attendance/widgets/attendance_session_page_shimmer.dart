@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:shimmer/shimmer.dart';
 
 class AttendanceSessionPageShimmer extends StatelessWidget {
   const AttendanceSessionPageShimmer({super.key});
@@ -26,9 +25,8 @@ class AttendanceSessionPageShimmer extends StatelessWidget {
                 vertical: AppSpacing.sm,
               ),
               itemCount: 6, // Showing 6 mock rows while loading
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (_, __) => _buildRecordRowPlaceholder(),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (_, _) => _buildRecordRowPlaceholder(),
             ),
           ),
         ],
@@ -91,7 +89,10 @@ class AttendanceSessionPageShimmer extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.5),
+          width: 1,
+        ),
       ),
       child: Row(
         children: [

@@ -16,7 +16,8 @@ class StudentDetailModel {
   final String? studentPhone;
   final String? address;
   final String? fatherJob;
-  final String? guardianStatus; // normal | divorced | father_deceased | mother_deceased | other
+  final String?
+  guardianStatus; // normal | divorced | father_deceased | mother_deceased | other
   final String? notes;
   final String status; // active | inactive | archived
   final String createdAt;

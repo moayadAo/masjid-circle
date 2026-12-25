@@ -1,9 +1,9 @@
 // qr_scanner_page.dart
 import 'package:flutter/material.dart';
 import 'package:masjid/core/design_app/app_toast/app_toast.dart';
+import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/design_app/typography/style_app.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
 
 /// Simple full-screen QR scanner.
 /// Pops with the scanned `public_code` once a valid code is detected.
@@ -55,7 +55,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (_, __) {
+      onPopInvokedWithResult: (_, _) {
         if (!_handled) {
           _handled = true;
           Navigator.pop(context, null);

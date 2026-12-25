@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:masjid/core/app_info/app_info.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
@@ -228,7 +229,7 @@ class _SplashPageState extends State<SplashPage>
                 ),
                 SizedBox(height: 16.h),
                 Text(
-                  'الإصدار 1.4.1',
+                  'الإصدار ${AppInfo.version}',
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
@@ -310,7 +311,7 @@ class _SplashPageState extends State<SplashPage>
                     ),
                   ),
                   icon: const Icon(Icons.refresh_rounded),
-                  label: Text(
+                  label: const Text(
                     'إعادة المحاولة',
                     style: TextStyle(
                       fontFamily: 'NotoSansArabic',
@@ -320,17 +321,6 @@ class _SplashPageState extends State<SplashPage>
                 ),
               ),
               SizedBox(height: 12.h),
-              // TextButton(
-              //   onPressed: () => context.go(Routes.login),
-              //   child: Text(
-              //     'العودة لتسجيل الدخول',
-              //     style: TextStyle(
-              //       color: const Color(0xFFA6F2D1),
-              //       fontFamily: 'NotoSansArabic',
-              //       fontWeight: FontWeight.w600,
-              //     ),
-              //   ),
-              // ),
             ],
           ),
         ),

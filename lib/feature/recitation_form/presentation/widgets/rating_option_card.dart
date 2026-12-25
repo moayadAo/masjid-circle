@@ -41,8 +41,9 @@ class RatingOptionCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: AppIconSize.lg.r,
-              backgroundColor:
-                  isSelected ? AppColor.onPrimary : AppColor.surfaceContainerLow,
+              backgroundColor: isSelected
+                  ? AppColor.onPrimary
+                  : AppColor.surfaceContainerLow,
               child: Icon(
                 icon,
                 color: isSelected ? AppColor.primary : AppColor.outline,

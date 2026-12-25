@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/feature/circles/data_source/model/circle_model.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/feature/circles/data_source/model/circle_model.dart';
 
 class CircleCardWidget extends StatelessWidget {
   final CircleModel circle;
@@ -17,14 +16,13 @@ class CircleCardWidget extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColor.surfaceContainerLowest,
-        borderRadius: BorderRadius.horizontal(
+        borderRadius: const BorderRadius.horizontal(
           right: Radius.circular(AppRadius.xl),
           left: Radius.zero,
         ),
-        // circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withOpacity(0.05),
+            color: AppColor.primary.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -40,9 +38,9 @@ class CircleCardWidget extends StatelessWidget {
             left: 0,
             child: Container(
               width: 4,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColor.primaryContainer,
-                borderRadius: const BorderRadius.only(
+                borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(AppRadius.xl),
                   bottomLeft: Radius.circular(AppRadius.xl),
                 ),
@@ -87,11 +85,6 @@ class CircleCardWidget extends StatelessWidget {
                 // ── Stats row ───────────────────────────────
                 Row(
                   children: [
-                    // _StatCell(
-                    //   icon: Icons.group_outlined,
-                    //   label: 'الطلاب',
-                    //   value: circle.enrolledCount.toString(),
-                    // ),
                     const SizedBox(width: AppSpacing.md),
                     _StatCell(
                       icon: Icons.menu_book_outlined,
@@ -156,7 +149,7 @@ class _StatusBadge extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: AppColor.secondaryContainer.withOpacity(0.4),
+        color: AppColor.secondaryContainer.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(AppRadius.md), //! here was full
       ),
       child: Text(

@@ -31,7 +31,9 @@ class ExaminerStudentsCubit extends Cubit<ExaminerStudentsState> {
       emit(ExaminerStudentsLoadingState());
     } else {
       if (!_hasMore) return;
-      emit(ExaminerStudentsLoadingMoreState(students: List.from(_lastStudents)));
+      emit(
+        ExaminerStudentsLoadingMoreState(students: List.from(_lastStudents)),
+      );
       _page += 1;
     }
 
@@ -75,7 +77,8 @@ class ExaminerStudentsCubit extends Cubit<ExaminerStudentsState> {
       publicCode: publicCode.trim(),
     );
     result.fold(
-      (failure) => emit(ExaminerBarcodeFailureState(errMessage: failure.message)),
+      (failure) =>
+          emit(ExaminerBarcodeFailureState(errMessage: failure.message)),
       (student) => emit(ExaminerBarcodeSuccessState(student: student)),
     );
   }

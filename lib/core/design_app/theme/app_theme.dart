@@ -13,7 +13,7 @@ ThemeData buildAppTheme() {
     scaffoldBackgroundColor: AppColor.background,
     fontFamily: null,
 
-    colorScheme: ColorScheme.light(
+    colorScheme: const ColorScheme.light(
       brightness: Brightness.light,
       primary: AppColor.primary,
       onPrimary: AppColor.onPrimary,
@@ -56,7 +56,7 @@ ThemeData buildAppTheme() {
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColor.primary,
-      selectionColor: AppColor.primary.withOpacity(0.3),
+      selectionColor: AppColor.primary.withValues(alpha: 0.3),
       selectionHandleColor: AppColor.primary,
     ),
 

@@ -33,20 +33,10 @@ class _RecitationAppBarMainState extends State<RecitationAppBarMain> {
       ),
       child: SafeArea(
         bottom: false,
-        // Layout is fixed left-to-right (icon - title - back arrow)
-        // regardless of the app's RTL direction, to match the design.
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: Row(
             children: [
-              // IconButton(
-              //   icon: const Icon(
-              //     Icons.logout,
-              //     color: AppColor.surfaceBright,
-              //     size: AppIconSize.md,
-              //   ),
-              //   onPressed: _handleLogoutPressed,
-              // ),
               Expanded(
                 child: Center(
                   child: Text(
@@ -59,21 +49,13 @@ class _RecitationAppBarMainState extends State<RecitationAppBarMain> {
               ),
               CircleAvatar(
                 radius: AppIconSize.md.r,
-                backgroundColor: AppColor.onPrimary.withOpacity(0.0),
+                backgroundColor: AppColor.onPrimary.withValues(alpha: 0.0),
                 child: Icon(
                   Icons.person_2_outlined,
                   color: AppColor.onPrimary,
                   size: AppIconSize.md.sp,
                 ),
               ),
-              // IconButton(
-              //   onPressed: () => Navigator.maybePop(context),
-              //   icon: Icon(
-              //     Icons.arrow_forward_rounded,
-              //     color: AppColor.onPrimary,
-              //     size: AppIconSize.md.sp,
-              //   ),
-              // ),
             ],
           ),
         ),

@@ -66,7 +66,10 @@ class _PageCounterFieldState extends State<PageCounterField> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _CounterButton(icon: Icons.remove_rounded, onTap: widget.onDecrement),
+              _CounterButton(
+                icon: Icons.remove_rounded,
+                onTap: widget.onDecrement,
+              ),
               Container(
                 width: 72.w, // Extended width comfort for large numbers
                 height: 36.h,
@@ -95,14 +98,14 @@ class _PageCounterFieldState extends State<PageCounterField> {
                   },
                 ),
               ),
-              _CounterButton(icon: Icons.add_rounded, onTap: widget.onIncrement),
+              _CounterButton(
+                icon: Icons.add_rounded,
+                onTap: widget.onIncrement,
+              ),
             ],
           ),
         ),
-        Text(
-          widget.label,
-          style: AppTextStyle.labelLg(context, null, 15.sp),
-        ),
+        Text(widget.label, style: AppTextStyle.labelLg(context, null, 15.sp)),
       ],
     );
   }

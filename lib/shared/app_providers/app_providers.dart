@@ -11,9 +11,6 @@ import 'package:masjid/feature/examiner/presentation/cubit/student_juz_exams_cub
 import 'package:provider/single_child_widget.dart';
 
 List<SingleChildWidget> get appProviders => [
-  // BlocProvider(create: (_) => NavigationBloc()),
-
-  // BlocProvider<AuthBloc>(create: (_) => getIt<AuthBloc>()),
   BlocProvider<AuthCubit>(create: (_) => getIt<AuthCubit>()),
   BlocProvider<AttendanceDetailCubit>(
     create: (_) => getIt<AttendanceDetailCubit>(),
@@ -30,13 +27,4 @@ List<SingleChildWidget> get appProviders => [
   ),
   BlocProvider<AllJuzExamsCubit>(create: (_) => getIt<AllJuzExamsCubit>()),
   BlocProvider<JuzExamFormCubit>(create: (_) => getIt<JuzExamFormCubit>()),
-  // BlocProvider(create: (context) => getIt<ReportBloc>()),
-  // BlocProvider(create: (context) => getIt<PaymentBloc>()),
-  // BlocProvider(create: (context) => getIt<BankInfoBloc>()),
-  // BlocProvider<CreateAdBloc>(create: (_) => getIt<CreateAdBloc>()),
-
-  // BlocProvider<AdDetailsBloc>(
-  //   create: (_) => AdDetailsBloc(adService: getIt<CreateAdService>()),
-  // ),
-  // BlocProvider<AdDetailsFormBloc>(create: (_) => getIt<AdDetailsFormBloc>()),
 ];

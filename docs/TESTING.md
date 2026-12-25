@@ -1,0 +1,49 @@
+# Testing standard
+
+```bash
+flutter analyze     # zero issues
+flutter test        # all tests, about 15 seconds
+flutter test test/feature/recitation_form_test.dart
+```
+
+Both run on every pull request. A pull request with a failing check is not reviewed.
+
+## What to test
+
+| Layer | Test | How |
+| --- | --- | --- |
+| Models | Reads the server's real answer, including empty values | Fixture |
+| Rules (permissions, points shown, dates) | A table of cases: input and expected result | Plain `test` in a loop |
+| Service, repository, sync | What is sent, and what each kind of answer becomes | `FakeServer`, in-memory database |
+| Cubit | Success, each kind of failure, tapping twice, closing early | Fake service |
+| Screen | What the user reads and can press, by permission | `pumpScreen` |
+| Whole flow | Sign in, open, save, sign out | `app_flow_test.dart` |
+| Architecture | The rules in `STANDARDS.md` | `architecture_test.dart` |
+
+## Every story needs
+
+1. One test for each acceptance criterion and each test case in the story.
+2. The normal path **and** these, where they apply:
+   - no connection, and a timeout after the server already saved
+   - 401, 403, 422 on a field, 429
+   - no active cycle, empty list, inactive student
+   - missing permission: the button is hidden and the route is closed
+   - tapping save twice
+3. For a bug: a test that fails before the fix.
+
+## How to write one
+
+- The name says what the user gets: `'422 shows the field error and keeps every input'`.
+- Check the result, not the calls inside. A refactor must not break a test.
+- Fixtures are copied from the server's API collection, never invented. When the API changes, copy them again.
+- The clock, random ids and waiting times are passed in, so a test never waits and never depends on today.
+- Fakes by hand from `test/support/harness.dart`. No mocking package.
+- No real network, no order between tests, no `skip`.
+
+## What tests cannot show
+
+These need a person, on a real Android and a real iPhone, with the staging server. Write the result in the pull request:
+
+- Camera scan, sharing, phone calls, notifications.
+- Airplane mode, closing the app during a sync, a weak network.
+- The Arabic layout with large text.
