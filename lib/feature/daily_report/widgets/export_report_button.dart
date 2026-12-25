@@ -8,7 +8,6 @@
 // Place this widget anywhere you have access to a DailyReportCubit
 // (via BlocProvider in the parent) and a circleName string.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
@@ -78,7 +77,6 @@ class _ExportReportButtonBody extends StatelessWidget {
 
     if (state is! DailyReportSuccessState) return;
 
-    // 2. Start sharing state (shows spinner on button)
     cubit.startSharing();
 
     // 3. Capture pages as images and share
@@ -117,17 +115,17 @@ class _ExportReportButtonBody extends StatelessWidget {
                 vertical: AppSpacing.xs,
               ),
               decoration: BoxDecoration(
-                color: AppColor.primaryFixed.withOpacity(0.2),
+                color: AppColor.primaryFixed.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppRadius.lg),
                 border: Border.all(
-                  color: AppColor.primaryContainer.withOpacity(0.3),
+                  color: AppColor.primaryContainer.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isLoading)
-                    SizedBox(
+                    const SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(

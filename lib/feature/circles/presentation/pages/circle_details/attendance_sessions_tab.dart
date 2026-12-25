@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
@@ -43,12 +42,9 @@ class AttendanceSessionsTab extends StatelessWidget {
 
         if (sessions.isEmpty) {
           return RefreshIndicator(
-            onRefresh: () async {
-              await context.read<AttendanceSessionsCubit>().loadSessions(
-                circleId: circleId,
-              );
-              await Future.delayed(const Duration(milliseconds: 300));
-            },
+            onRefresh: () => context
+                .read<AttendanceSessionsCubit>()
+                .loadSessions(circleId: circleId),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
@@ -77,19 +73,15 @@ class AttendanceSessionsTab extends StatelessWidget {
             return false;
           },
           child: RefreshIndicator(
-            onRefresh: () async {
-              await context.read<AttendanceSessionsCubit>().loadSessions(
-                circleId: circleId,
-              );
-              await Future.delayed(const Duration(milliseconds: 300));
-            },
+            onRefresh: () => context
+                .read<AttendanceSessionsCubit>()
+                .loadSessions(circleId: circleId),
             child: ListView.separated(
               padding: const EdgeInsets.all(AppSpacing.md),
               itemCount:
                   sessions.length +
                   (state is AttendanceSessionsLoadMoreState ? 1 : 0),
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: AppSpacing.md),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
               itemBuilder: (_, index) {
                 if (index == sessions.length) {
                   return const Center(

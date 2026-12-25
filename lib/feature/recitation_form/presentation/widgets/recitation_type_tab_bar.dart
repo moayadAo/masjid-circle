@@ -72,7 +72,7 @@ class _TabButton extends StatelessWidget {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColor.outline.withOpacity(0.12),
+                    color: AppColor.outline.withValues(alpha: 0.12),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),

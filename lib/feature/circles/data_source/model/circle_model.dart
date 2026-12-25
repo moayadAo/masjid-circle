@@ -8,7 +8,6 @@ class CircleModel {
   final String? notes;
   final CircleCategoryModel? category;
   final CircleCycleModel? cycle;
-  // final int enrolledCount;
   final String createdAt;
 
   const CircleModel({

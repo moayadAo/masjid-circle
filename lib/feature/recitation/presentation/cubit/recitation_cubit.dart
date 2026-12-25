@@ -4,12 +4,10 @@ import 'package:masjid/feature/recitation/presentation/cubit/recitation_state.da
 
 import '../../data/remote/recitation_service.dart';
 
-
 class RecitationCubit extends Cubit<RecitationState> {
   final RecitationService service;
 
-  RecitationCubit({required this.service})
-      : super(RecitationInitial());
+  RecitationCubit({required this.service}) : super(RecitationInitial());
 
   /// Used by both QR scan result and manual student-id submit.
   Future<void> lookupStudent(String publicCode) async {

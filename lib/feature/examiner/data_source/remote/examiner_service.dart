@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
+import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/shared/models/pagination_model.dart';
 
@@ -86,14 +87,6 @@ class ExaminerServiceImpl implements ExaminerService {
 
   ExaminerServiceImpl({required this.apiConsumer});
 
-  static const String _base = 'api/mobile/v1/teacher';
-  static const String _students = '$_base/students';
-  static const String _studentByBarcode = '$_base/students/by-barcode';
-  static String _studentJuzExams(int studentId) =>
-      '$_base/students/$studentId/juz-exams';
-  static const String _juzExams = '$_base/juz-exams';
-  static String _juzExam(int id) => '$_base/juz-exams/$id';
-
   @override
   Future<Either<Failure, PaginatedResult<ExaminerStudentModel>>> getStudents({
     String? search,
@@ -110,7 +103,7 @@ class ExaminerServiceImpl implements ExaminerService {
     try {
       final cycleId = UserSession.cycleId;
       final response = await apiConsumer.get(
-        _students,
+        EndPoint.examinerStudents,
         queryParameter: {
           if (search != null && search.isNotEmpty) 'search': search,
           // if (status != null) 'status': status,
@@ -118,8 +111,6 @@ class ExaminerServiceImpl implements ExaminerService {
           // if (circleId != null) 'circle_id': circleId,
           'cycle_id': ?cycleId,
 
-          // if (studentWithoutCircle != null)
-          //   'student_without_circle': studentWithoutCircle,
           'page': page,
           'per_page': perPage,
           // if (orderBy != null) 'order_by': orderBy,
@@ -130,9 +121,7 @@ class ExaminerServiceImpl implements ExaminerService {
       final items = (response['data'] as List)
           .map((e) => ExaminerStudentModel.fromJson(e as Map<String, dynamic>))
           .toList();
-      final meta = PaginationMeta.fromJson(
-        response['meta']['pagination'] as Map<String, dynamic>,
-      );
+      final meta = PaginationMeta.of(response as Map<String, dynamic>);
       return Right(PaginatedResult(items: items, meta: meta));
     } catch (e, stackTrace) {
       return Left(Failure.from(e, stackTrace));
@@ -145,7 +134,7 @@ class ExaminerServiceImpl implements ExaminerService {
   }) async {
     try {
       final response = await apiConsumer.get(
-        _studentByBarcode,
+        EndPoint.studentByBarcode,
         queryParameter: {'public_code': publicCode},
       );
       return Right(
@@ -171,25 +160,23 @@ class ExaminerServiceImpl implements ExaminerService {
   }) async {
     try {
       final response = await apiConsumer.get(
-        _studentJuzExams(studentId),
+        EndPoint.studentJuzExams(studentId),
         queryParameter: {
-          if (juzNumber != null) 'juz_number': juzNumber,
-          if (rating != null) 'rating': rating,
-          if (date != null) 'date': date,
-          if (dateFrom != null) 'date_from': dateFrom,
-          if (dateTo != null) 'date_to': dateTo,
+          'juz_number': ?juzNumber,
+          'rating': ?rating,
+          'date': ?date,
+          'date_from': ?dateFrom,
+          'date_to': ?dateTo,
           'page': page,
           'per_page': perPage,
-          if (orderBy != null) 'order_by': orderBy,
-          if (orderDirection != null) 'order_direction': orderDirection,
+          'order_by': ?orderBy,
+          'order_direction': ?orderDirection,
         },
       );
       final items = (response['data'] as List)
           .map((e) => JuzExamModel.fromJson(e as Map<String, dynamic>))
           .toList();
-      final meta = PaginationMeta.fromJson(
-        response['meta'] as Map<String, dynamic>,
-      );
+      final meta = PaginationMeta.of(response as Map<String, dynamic>);
       return Right(PaginatedResult(items: items, meta: meta));
     } catch (e, stackTrace) {
       return Left(Failure.from(e, stackTrace));
@@ -214,29 +201,27 @@ class ExaminerServiceImpl implements ExaminerService {
     try {
       final cycleId = UserSession.cycleId;
       final response = await apiConsumer.get(
-        _juzExams,
+        EndPoint.juzExams,
         queryParameter: {
           // if (studentId != null) 'student_id': studentId,
           // if (circleId != null) 'circle_id': circleId,
           'cycle_id': ?cycleId,
           // if (teacherId != null) 'teacher_id': teacherId,
-          if (juzNumber != null) 'juz_number': juzNumber,
-          if (rating != null) 'rating': rating,
-          if (date != null) 'date': date,
-          if (dateFrom != null) 'date_from': dateFrom,
-          if (dateTo != null) 'date_to': dateTo,
+          'juz_number': ?juzNumber,
+          'rating': ?rating,
+          'date': ?date,
+          'date_from': ?dateFrom,
+          'date_to': ?dateTo,
           'page': page,
           'per_page': perPage,
-          if (orderBy != null) 'order_by': orderBy,
-          if (orderDirection != null) 'order_direction': orderDirection,
+          'order_by': ?orderBy,
+          'order_direction': ?orderDirection,
         },
       );
       final items = (response['data'] as List)
           .map((e) => JuzExamModel.fromJson(e as Map<String, dynamic>))
           .toList();
-      final meta = PaginationMeta.fromJson(
-        response['meta']['pagination'] as Map<String, dynamic>,
-      );
+      final meta = PaginationMeta.of(response as Map<String, dynamic>);
       return Right(PaginatedResult(items: items, meta: meta));
     } catch (e, stackTrace) {
       return Left(Failure.from(e, stackTrace));
@@ -250,7 +235,7 @@ class ExaminerServiceImpl implements ExaminerService {
   }) async {
     try {
       final response = await apiConsumer.post(
-        _juzExams,
+        EndPoint.juzExams,
         data: {...input.toJson(), 'client_uuid': clientUuid},
         idempotencyKey: clientUuid,
       );
@@ -267,7 +252,7 @@ class ExaminerServiceImpl implements ExaminerService {
     required int examId,
   }) async {
     try {
-      final response = await apiConsumer.get(_juzExam(examId));
+      final response = await apiConsumer.get(EndPoint.juzExam(examId));
       return Right(
         JuzExamModel.fromJson(response['data'] as Map<String, dynamic>),
       );
@@ -286,12 +271,12 @@ class ExaminerServiceImpl implements ExaminerService {
   }) async {
     try {
       final response = await apiConsumer.patch(
-        _juzExam(examId),
+        EndPoint.juzExam(examId),
         data: {
-          if (juzNumber != null) 'juz_number': juzNumber,
-          if (rating != null) 'rating': rating,
-          if (passedAt != null) 'passed_at': passedAt,
-          if (notes != null) 'notes': notes,
+          'juz_number': ?juzNumber,
+          'rating': ?rating,
+          'passed_at': ?passedAt,
+          'notes': ?notes,
         },
       );
       return Right(
@@ -305,7 +290,7 @@ class ExaminerServiceImpl implements ExaminerService {
   @override
   Future<Either<Failure, bool>> deleteJuzExam({required int examId}) async {
     try {
-      await apiConsumer.delete(_juzExam(examId));
+      await apiConsumer.delete(EndPoint.juzExam(examId));
       return const Right(true);
     } catch (e, stackTrace) {
       return Left(Failure.from(e, stackTrace));

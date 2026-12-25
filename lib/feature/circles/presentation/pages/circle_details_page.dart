@@ -14,9 +14,6 @@ class CircleDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CircleDetailsView(
-      circleId: circleId,
-      circleName: circleName,
-    );
+    return CircleDetailsView(circleId: circleId, circleName: circleName);
   }
 }

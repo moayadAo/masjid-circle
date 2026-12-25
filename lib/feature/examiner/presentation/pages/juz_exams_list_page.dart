@@ -41,7 +41,7 @@ class _JuzExamsListPageState extends State<JuzExamsListPage> {
       currentOrderDirection: cubit.orderDirection,
     );
     if (result != null) {
-      cubit.applyFilters(
+      await cubit.applyFilters(
         juzNumber: result.juzNumber,
         rating: result.rating,
         dateFrom: result.dateFrom,

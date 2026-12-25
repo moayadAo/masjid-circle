@@ -91,20 +91,23 @@ class AllJuzExamsCubit extends Cubit<AllJuzExamsState> {
       orderDirection: orderDirection,
     );
 
-    result.fold((failure) {
-      if (isLoadMore) {
-        _page = _page > 1 ? _page - 1 : 1;
-      }
-      emit(AllJuzExamsFailureState(errMessage: failure.message));
-    }, (paginated) {
-      _accumulated.addAll(paginated.items);
-      _hasMore = paginated.meta.hasNextPage;
-      emit(
-        AllJuzExamsSuccessState(
-          exams: List.of(_accumulated),
-          hasMore: _hasMore,
-        ),
-      );
-    });
+    result.fold(
+      (failure) {
+        if (isLoadMore) {
+          _page = _page > 1 ? _page - 1 : 1;
+        }
+        emit(AllJuzExamsFailureState(errMessage: failure.message));
+      },
+      (paginated) {
+        _accumulated.addAll(paginated.items);
+        _hasMore = paginated.meta.hasNextPage;
+        emit(
+          AllJuzExamsSuccessState(
+            exams: List.of(_accumulated),
+            hasMore: _hasMore,
+          ),
+        );
+      },
+    );
   }
 }

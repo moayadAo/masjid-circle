@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/recitation/presentation/pages/qr_scanner_page.dart';
 import 'package:masjid/routing/export_route_files.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 
 import '../../data/models/examiner_student_model.dart';
 import '../cubit/examiner_students_cubit.dart';
@@ -47,9 +46,9 @@ class _MosqueStudentsPageState extends State<MosqueStudentsPage> {
   Future<void> _onScanTap() async {
     if (!mounted) return;
 
-    final scannedCode = await Navigator.of(context).push<String?>(
-      MaterialPageRoute(builder: (_) => const QrScannerPage()),
-    );
+    final scannedCode = await Navigator.of(
+      context,
+    ).push<String?>(MaterialPageRoute(builder: (_) => const QrScannerPage()));
 
     if (!mounted) return;
 
@@ -59,7 +58,7 @@ class _MosqueStudentsPageState extends State<MosqueStudentsPage> {
       return;
     }
 
-    context.read<ExaminerStudentsCubit>().lookupByBarcode(code);
+    await context.read<ExaminerStudentsCubit>().lookupByBarcode(code);
   }
 
   void _onManualCode(String code) {
@@ -144,7 +143,8 @@ class _MosqueStudentsPageState extends State<MosqueStudentsPage> {
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       sliver: SliverList.builder(
-        itemCount: students.length +
+        itemCount:
+            students.length +
             (state is ExaminerStudentsLoadingMoreState ? 1 : 0),
         itemBuilder: (context, i) {
           if (i >= students.length) {

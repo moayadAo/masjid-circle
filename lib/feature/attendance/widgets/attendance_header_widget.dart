@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 
 class AttendanceHeaderWidget extends StatelessWidget {
   final AttendanceSessionModel session;
@@ -17,7 +16,7 @@ class AttendanceHeaderWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withOpacity(0.05),
+            color: AppColor.primary.withValues(alpha: 0.05),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -66,7 +65,7 @@ class AttendanceHeaderWidget extends StatelessWidget {
               vertical: AppSpacing.sm,
             ),
             decoration: BoxDecoration(
-              color: AppColor.secondaryContainer.withOpacity(0.3),
+              color: AppColor.secondaryContainer.withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Column(

@@ -1,6 +1,5 @@
 // report_table_header_row.dart
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
 class ReportTableHeaderRow extends StatelessWidget {
@@ -12,26 +11,28 @@ class ReportTableHeaderRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColor.surfaceContainerLow,
         border: Border(
-          bottom: BorderSide(color: AppColor.outlineVariant.withOpacity(0.5)),
+          bottom: BorderSide(
+            color: AppColor.outlineVariant.withValues(alpha: 0.5),
+          ),
         ),
       ),
       child: Row(
         children: [
-          _HeaderCell(label: 'اسم الطالب', flex: 3, isPrimary: true),
+          const _HeaderCell(label: 'اسم الطالب', flex: 3, isPrimary: true),
           _VertDivider(),
-          _HeaderCell(
+          const _HeaderCell(
             label: 'ممتاز',
             flex: 3,
             icon: Icons.workspace_premium_rounded,
           ),
           _VertDivider(),
-          _HeaderCell(label: 'جيد جداً', flex: 3),
+          const _HeaderCell(label: 'جيد جداً', flex: 3),
           _VertDivider(),
-          _HeaderCell(label: 'جيد', flex: 3),
+          const _HeaderCell(label: 'جيد', flex: 3),
           _VertDivider(),
-          _HeaderCell(label: 'لم ينجح', flex: 3),
+          const _HeaderCell(label: 'لم ينجح', flex: 3),
           _VertDivider(),
-          _HeaderCell(label: 'آخر تسميع', flex: 2),
+          const _HeaderCell(label: 'آخر تسميع', flex: 2),
         ],
       ),
     );
@@ -94,7 +95,7 @@ class _VertDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 36,
-      color: AppColor.outlineVariant.withOpacity(0.4),
+      color: AppColor.outlineVariant.withValues(alpha: 0.4),
     );
   }
 }

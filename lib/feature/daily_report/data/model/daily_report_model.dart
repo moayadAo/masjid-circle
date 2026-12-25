@@ -136,7 +136,7 @@ class DailyReportRecitationsByRating {
       excellent.isEmpty && veryGood.isEmpty && good.isEmpty && failed.isEmpty;
 
   factory DailyReportRecitationsByRating.fromJson(Map<String, dynamic> json) {
-    List<DailyReportRecitationEntry> _parseList(dynamic raw) =>
+    List<DailyReportRecitationEntry> parseList(dynamic raw) =>
         (raw as List<dynamic>?)
             ?.map(
               (e) => DailyReportRecitationEntry.fromJson(
@@ -148,10 +148,10 @@ class DailyReportRecitationsByRating {
         [];
 
     return DailyReportRecitationsByRating(
-      excellent: _parseList(json['excellent']),
-      veryGood: _parseList(json['very_good']),
-      good: _parseList(json['good']),
-      failed: _parseList(json['failed']),
+      excellent: parseList(json['excellent']),
+      veryGood: parseList(json['very_good']),
+      good: parseList(json['good']),
+      failed: parseList(json['failed']),
     );
   }
 }

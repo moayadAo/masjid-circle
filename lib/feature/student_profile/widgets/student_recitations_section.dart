@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_empty_state.dart';
@@ -59,10 +58,10 @@ class StudentRecitationsSection extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColor.primaryContainer.withOpacity(0.15),
+                    color: AppColor.primaryContainer.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.history_edu_rounded,
                     size: AppIconSize.sm,
                     color: AppColor.primaryContainer,
@@ -114,7 +113,7 @@ class StudentRecitationsSection extends StatelessWidget {
               child: SizedBox(
                 width: 22.w,
                 height: 22.w,
-                child: CircularProgressIndicator(
+                child: const CircularProgressIndicator(
                   strokeWidth: 2.5,
                   color: AppColor.primary,
                 ),

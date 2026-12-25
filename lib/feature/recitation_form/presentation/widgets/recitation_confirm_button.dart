@@ -27,7 +27,7 @@ class RecitationConfirmButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColor.primary,
-          disabledBackgroundColor: AppColor.primary.withOpacity(0.5),
+          disabledBackgroundColor: AppColor.primary.withValues(alpha: 0.5),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md.r),
           ),
@@ -46,8 +46,11 @@ class RecitationConfirmButton extends StatelessWidget {
                 children: [
                   Text(
                     'تأكيد',
-                    style: AppTextStyle.labelLg(context, AppColor.onPrimary, 16.sp)
-                        .copyWith(fontWeight: FontWeight.w700),
+                    style: AppTextStyle.labelLg(
+                      context,
+                      AppColor.onPrimary,
+                      16.sp,
+                    ).copyWith(fontWeight: FontWeight.w700),
                   ),
                   AppSpacing.sm.sbW,
                   Icon(

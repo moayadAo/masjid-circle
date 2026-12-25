@@ -1,15 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
-import 'package:masjid/core/widgets/logout_confirm_dialog.dart';
+import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_state.dart';
+import 'package:masjid/feature/circles/widgets/circle_card_shimmer.dart';
 import 'package:masjid/feature/circles/widgets/circle_card_widget.dart';
 import 'package:masjid/feature/home/main_teacher_nav_bar.dart';
 import 'package:masjid/routing/app_router.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/circles/widgets/circle_card_shimmer.dart';
 
 class MyCirclesPage extends StatefulWidget {
   const MyCirclesPage({super.key});
@@ -85,7 +84,7 @@ class _MyCirclesPageState extends State<MyCirclesPage> {
                 child: ListView.separated(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   itemCount: state.circles.length,
-                  separatorBuilder: (_, __) =>
+                  separatorBuilder: (_, _) =>
                       const SizedBox(height: AppSpacing.md),
                   itemBuilder: (_, i) => CircleCardWidget(
                     circle: state.circles[i],

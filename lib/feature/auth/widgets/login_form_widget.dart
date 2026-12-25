@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/design_app/spacing_system/icon_sizes.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/design_app/spacing_system/spacing.dart';
+import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/feature/auth/widgets/auth_text_field.dart';
@@ -25,8 +25,6 @@ class LoginFormWidget extends StatefulWidget {
 }
 
 class _LoginFormWidgetState extends State<LoginFormWidget> {
-  // bool _rememberMe = false;
-
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -72,46 +70,6 @@ class _LoginFormWidgetState extends State<LoginFormWidget> {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Remember me + Forgot password
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //   children: [
-          //     // Forgot password
-          //     GestureDetector(
-          //       onTap: () {
-          //         // TODO: navigate to forgot password
-          //       },
-          //       child: Text(
-          //         'نسيت كلمة المرور؟',
-          //         style: AppTextStyle.bodyMd(context).copyWith(
-          //           color: AppColor.primaryContainer,
-          //           decoration: TextDecoration.underline,
-          //         ),
-          //       ),
-          //     ),
-          //     // Remember me
-          //     Row(
-          //       children: [
-          //         Text(
-          //           'تذكرني',
-          //           style: AppTextStyle.bodyMd(
-          //             context,
-          //           ).copyWith(color: AppColor.outline),
-          //         ),
-          //         const SizedBox(width: AppSpacing.xs),
-          //         Checkbox(
-          //           value: _rememberMe,
-          //           onChanged: (v) => setState(() => _rememberMe = v ?? false),
-          //           activeColor: AppColor.primaryContainer,
-          //           shape: RoundedRectangleBorder(
-          //             borderRadius: BorderRadius.circular(AppRadius.xs),
-          //           ),
-          //           side: const BorderSide(color: AppColor.outline),
-          //         ),
-          //       ],
-          //     ),
-          //   ],
-          // ),
           const SizedBox(height: AppSpacing.lg),
 
           // Login button

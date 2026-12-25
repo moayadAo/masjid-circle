@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,7 +59,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     AppRouter.router.go(Routes.splash);
-    await tester.pumpWidget(App());
+    await tester.pumpWidget(const App());
     await settle(tester);
   }
 
@@ -159,7 +161,7 @@ void main() {
     await tester.runAsync(signIn);
     await start(tester);
     expect(find.text('التسميع'), findsNothing);
-    AppRouter.router.push('/my-circles/1', extra: 'النور');
+    unawaited(AppRouter.router.push('/my-circles/1', extra: 'النور'));
     await settle(tester);
     expect(find.text('جلسات الحضور'), findsOneWidget);
     expect(find.text('تسميع'), findsNothing);

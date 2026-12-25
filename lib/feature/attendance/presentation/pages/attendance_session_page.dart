@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
+import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
 import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_cubit.dart';
@@ -11,7 +11,6 @@ import 'package:masjid/feature/attendance/widgets/attendance_record_row_widget.d
 import 'package:masjid/feature/attendance/widgets/attendance_session_page_shimmer.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_share/attendance_share_button.dart';
 import 'package:masjid/routing/app_router.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 
 class AttendanceSessionPage extends StatefulWidget {
   final int sessionId;
@@ -140,7 +139,7 @@ class _AttendanceSessionPageState extends State<AttendanceSessionPage> {
                       MediaQuery.of(context).padding.bottom + 72,
                     ),
                     itemCount: records.length,
-                    separatorBuilder: (_, __) =>
+                    separatorBuilder: (_, _) =>
                         const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (_, i) => AccessBuilder(
                       builder: (context, access) => IgnorePointer(
@@ -240,7 +239,7 @@ class _ColumnLabelsRow extends StatelessWidget {
               style: AppTextStyle.labelLg(context, AppColor.onPrimary, null),
             ),
           ),
-          Expanded(
+          const Expanded(
             flex: 5,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,

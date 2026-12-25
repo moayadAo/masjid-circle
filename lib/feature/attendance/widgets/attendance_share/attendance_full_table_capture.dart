@@ -4,7 +4,6 @@
 // Used exclusively for image capture so the exported image contains
 // every student row, not just the ones currently visible on screen.
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_header_widget.dart';
@@ -87,11 +86,11 @@ class _CaptureColumnLabelsRow extends StatelessWidget {
               style: AppTextStyle.labelLg(context, AppColor.onPrimary, null),
             ),
           ),
-          Expanded(
+          const Expanded(
             flex: 5,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: const [
+              children: [
                 _CaptureColLabel(
                   icon: Icons.check_circle_outline,
                   label: 'حاضر',

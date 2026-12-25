@@ -10,11 +10,11 @@ class AppErrorWidget extends StatelessWidget {
   final double? height;
 
   const AppErrorWidget({
-    Key? key,
+    super.key,
     required this.message,
     required this.onRetry,
     this.height,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +28,14 @@ class AppErrorWidget extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFFE74C3C).withOpacity(0.95),
-            const Color(0xFFC0392B).withOpacity(0.95),
+            const Color(0xFFE74C3C).withValues(alpha: 0.95),
+            const Color(0xFFC0392B).withValues(alpha: 0.95),
           ],
         ),
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFE74C3C).withOpacity(0.3),
+            color: const Color(0xFFE74C3C).withValues(alpha: 0.3),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -48,7 +48,7 @@ class AppErrorWidget extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -78,9 +78,10 @@ class AppErrorWidget extends StatelessWidget {
               textDirection: TextDirection.rtl,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.bodyMd(
-                context,
-              ).copyWith(color: Colors.white.withOpacity(0.9), height: 1.5),
+              style: AppTextStyle.bodyMd(context).copyWith(
+                color: Colors.white.withValues(alpha: 0.9),
+                height: 1.5,
+              ),
             ),
           ),
 
@@ -97,7 +98,7 @@ class AppErrorWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12.r),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),

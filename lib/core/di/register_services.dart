@@ -11,10 +11,6 @@ import '../../feature/recitation/data/remote/recitation_service.dart';
 import '../../feature/recitation_form/data/remote/recitation_form_service.dart';
 
 void registerServices(GetIt getIt) {
-  // // ── Auth ──────────────────────────────────────────────────────────────────
-  // getIt.registerLazySingleton<AuthService>(
-  //   () => AuthServiceImpl(apiConsumer: getIt()),
-  // );
   getIt.registerLazySingleton<AuthService>(
     () => AuthServiceImpl(apiConsumer: getIt()),
   );
@@ -30,7 +26,7 @@ void registerServices(GetIt getIt) {
   getIt.registerLazySingleton<RecitationFormService>(
     () => RecitationFormServiceImpl(apiConsumer: getIt()),
   );
-  getIt.registerLazySingleton<SurahLocalService>(() => SurahLocalServiceImpl());
+  getIt.registerLazySingleton<SurahLocalService>(SurahLocalServiceImpl.new);
   getIt.registerLazySingleton<AttendanceService>(
     () => AttendanceServiceImpl(apiConsumer: getIt()),
   );

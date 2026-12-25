@@ -15,15 +15,15 @@ class ApiInterceptors extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final token = UserSession.token;
     if (token != null) {
-      options.headers[ApiKey.AUTHORIZATION] = _bearer(token);
+      options.headers[ApiKey.authorization] = _bearer(token);
     }
 
-    options.headers[ApiKey.ACCEPT] = ApiValue.acceptValue;
-    options.headers[ApiKey.APP_VERSION] = AppInfo.version;
-    options.headers[ApiKey.PLATFORM] = AppInfo.platform;
+    options.headers[ApiKey.accept] = ApiValue.json;
+    options.headers[ApiKey.appVersion] = AppInfo.version;
+    options.headers[ApiKey.platform] = AppInfo.platform;
 
     if (options.data is! FormData) {
-      options.headers[ApiKey.CONTENTTYPE] = ApiValue.contentTypeValue;
+      options.headers[ApiKey.contentType] = ApiValue.json;
     }
 
     handler.next(options);
@@ -38,7 +38,7 @@ class ApiInterceptors extends Interceptor {
 
     if (failure is SessionExpiredFailure) {
       // A late answer to a previous session must not end the new one.
-      final sentWith = err.requestOptions.headers[ApiKey.AUTHORIZATION];
+      final sentWith = err.requestOptions.headers[ApiKey.authorization];
       final token = UserSession.token;
       if (token != null && sentWith == _bearer(token)) {
         await UserSession.clear();
@@ -54,5 +54,5 @@ class ApiInterceptors extends Interceptor {
     handler.next(err);
   }
 
-  static String _bearer(String token) => '${ApiValue.authorizationValue}$token';
+  static String _bearer(String token) => '${ApiValue.bearer}$token';
 }

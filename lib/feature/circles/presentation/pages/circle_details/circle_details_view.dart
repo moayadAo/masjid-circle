@@ -3,13 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
-import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_details_tabs.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_cubit.dart';
 import 'package:masjid/feature/attendance/widgets/add_session_bottom_sheet.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_details_action_button.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_details_app_bar.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_details_body.dart';
+import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_details_tabs.dart';
 import 'package:masjid/routing/app_router.dart';
 
 class CircleDetailsView extends StatefulWidget {

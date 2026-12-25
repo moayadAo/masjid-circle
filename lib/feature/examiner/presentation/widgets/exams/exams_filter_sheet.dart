@@ -1,5 +1,4 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/design_app/app_toast/app_toast.dart';
 
 import '../../cubit/all_juz_exams_cubit.dart';
 
@@ -156,6 +155,7 @@ class _ExamsFilterSheetContentState extends State<_ExamsFilterSheetContent> {
     }
 
     if (_from != null && normalizedPicked.isBefore(_normalize(_from!))) {
+      if (!mounted) return;
       AppToast.warning(context, 'تاريخ "إلى" لا يمكن أن يكون قبل تاريخ "من"');
       return;
     }
@@ -280,29 +280,28 @@ class _ExamsFilterSheetContentState extends State<_ExamsFilterSheetContent> {
               onChanged: (v) => setState(() => _orderBy = v ?? _orderBy),
             ),
             8.sbH,
-            Row(
-              children: [
-                Expanded(
-                  child: RadioListTile<String>(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('الأحدث أولاً'),
-                    value: 'desc',
-                    groupValue: _orderDirection,
-                    onChanged: (v) => setState(() => _orderDirection = v!),
+            RadioGroup<String>(
+              groupValue: _orderDirection,
+              onChanged: (v) => setState(() => _orderDirection = v!),
+              child: const Row(
+                children: [
+                  Expanded(
+                    child: RadioListTile<String>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('الأحدث أولاً'),
+                      value: 'desc',
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: RadioListTile<String>(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('الأقدم أولاً'),
-                    value: 'asc',
-                    groupValue: _orderDirection,
-                    onChanged: (v) => setState(() => _orderDirection = v!),
+                  Expanded(
+                    child: RadioListTile<String>(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('الأقدم أولاً'),
+                      value: 'asc',
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-
             24.sbH,
             SizedBox(
               height: 52.h,

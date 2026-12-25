@@ -1,6 +1,5 @@
 // student_profile_page.dart
 
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
@@ -206,12 +205,12 @@ class _StudentProfileScaffold extends StatelessWidget {
       ],
       body: RefreshIndicator(
         color: AppColor.primary,
-        onRefresh: () async {
-          context.read<StudentInfoCubit>().loadStudent(studentId: studentId);
-          await context.read<StudentRecitationsCubit>().loadRecitations(
+        onRefresh: () => Future.wait([
+          context.read<StudentInfoCubit>().loadStudent(studentId: studentId),
+          context.read<StudentRecitationsCubit>().loadRecitations(
             studentId: studentId,
-          );
-        },
+          ),
+        ]),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(

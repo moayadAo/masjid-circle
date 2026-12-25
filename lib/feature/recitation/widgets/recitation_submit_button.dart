@@ -45,8 +45,11 @@ class RecitationSubmitButton extends StatelessWidget {
                 children: [
                   Text(
                     'إرسال',
-                    style: AppTextStyle.labelLg(context, AppColor.onPrimary, 16.sp)
-                        .copyWith(fontWeight: FontWeight.w700),
+                    style: AppTextStyle.labelLg(
+                      context,
+                      AppColor.onPrimary,
+                      16.sp,
+                    ).copyWith(fontWeight: FontWeight.w700),
                   ),
                   AppSpacing.sm.sbW,
                   Icon(

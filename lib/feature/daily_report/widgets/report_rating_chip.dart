@@ -1,6 +1,5 @@
 // report_rating_chip.dart
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
 
@@ -99,7 +98,6 @@ class ReportRatingChip extends StatelessWidget {
     if (entry.recitationType == 'juz_exam' && entry.juzExams.isNotEmpty) {
       return entry.juzExams
           .map((j) => j.name) // j.nameArabic ?? 'جزء ${j.id}')
-          // j.nameArabic ?? 'جزء ${j.id}')
           .join('، ');
     }
     return '';

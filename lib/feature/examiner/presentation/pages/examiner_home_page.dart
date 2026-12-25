@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/widgets/logout_confirm_dialog.dart';
+import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
 
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
@@ -70,7 +69,7 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         backgroundColor: AppColor.surface,
-        indicatorColor: AppColor.primaryFixed.withOpacity(0.4),
+        indicatorColor: AppColor.primaryFixed.withValues(alpha: 0.4),
         destinations: _pages
             .map(
               (t) => NavigationDestination(icon: Icon(t.icon), label: t.title),

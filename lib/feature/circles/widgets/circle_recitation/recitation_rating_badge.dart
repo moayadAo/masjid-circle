@@ -1,6 +1,5 @@
 // recitation_rating_badge.dart
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
 class RecitationRatingBadge extends StatelessWidget {

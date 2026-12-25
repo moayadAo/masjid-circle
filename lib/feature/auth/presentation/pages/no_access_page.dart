@@ -2,9 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/user_session/user_session.dart';
-import 'package:masjid/core/widgets/logout_confirm_dialog.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
+import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
 

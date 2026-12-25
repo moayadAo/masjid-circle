@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/typography/style_app.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
 import '../../../data/models/juz_exam_model.dart';

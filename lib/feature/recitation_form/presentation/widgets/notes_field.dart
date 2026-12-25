@@ -35,10 +35,9 @@ class NotesField extends StatelessWidget {
             filled: true,
             fillColor: Colors.white,
             hintText: 'أضف ملاحظات حول التسميع...',
-            hintStyle: AppTextStyle.bodyMd(context).copyWith(
-              color: AppColor.outline,
-              fontSize: 14.sp,
-            ),
+            hintStyle: AppTextStyle.bodyMd(
+              context,
+            ).copyWith(color: AppColor.outline, fontSize: 14.sp),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
               borderSide: const BorderSide(color: AppColor.border),

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/loading_indicator.dart';
@@ -46,7 +45,7 @@ class _LogoutConfirmDialog extends StatelessWidget {
               border: Border.all(color: AppColor.outlineVariant),
               boxShadow: [
                 BoxShadow(
-                  color: AppColor.primary.withOpacity(0.12),
+                  color: AppColor.primary.withValues(alpha: 0.12),
                   blurRadius: 30,
                   offset: const Offset(0, 12),
                 ),
@@ -64,7 +63,7 @@ class _LogoutConfirmDialog extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: AppColor.error.withOpacity(0.14),
+                        color: AppColor.error.withValues(alpha: 0.14),
                         blurRadius: 18,
                         offset: const Offset(0, 8),
                       ),
@@ -130,7 +129,7 @@ class _LogoutConfirmDialog extends StatelessWidget {
                                   },
                                   style: ElevatedButton.styleFrom(
                                     alignment: .center,
-                                    padding: .all(0),
+                                    padding: const .all(0),
                                     backgroundColor: AppColor.error,
                                     foregroundColor: AppColor.onError,
                                     minimumSize: const Size.fromHeight(50),

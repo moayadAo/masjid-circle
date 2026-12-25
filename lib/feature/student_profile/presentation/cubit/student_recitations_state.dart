@@ -1,6 +1,7 @@
 // student_recitations_state.dart
 
 import 'package:masjid/feature/student_profile/data_source/model/student_recitation_detail_model.dart';
+import 'package:masjid/shared/models/pagination_model.dart';
 
 abstract class StudentRecitationsState {}
 
@@ -15,7 +16,7 @@ class StudentRecitationsLoadMoreState extends StudentRecitationsState {
 
 class StudentRecitationsSuccessState extends StudentRecitationsState {
   final List<StudentRecitationDetailModel> items;
-  final StudentPaginationModel pagination;
+  final PaginationMeta pagination;
   StudentRecitationsSuccessState({
     required this.items,
     required this.pagination,

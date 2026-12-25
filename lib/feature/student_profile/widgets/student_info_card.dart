@@ -4,7 +4,6 @@
 // Personal Info, Guardian Info, Contact Info.
 // The accent strip on the right edge uses a customisable color.
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
 class StudentInfoCard extends StatelessWidget {
@@ -33,7 +32,7 @@ class StudentInfoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withOpacity(0.04),
+            color: AppColor.primary.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 2),
           ),

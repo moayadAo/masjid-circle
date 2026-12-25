@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 
 class AttendanceRecordRowWidget extends StatelessWidget {
   final AttendanceRecordModel record;
@@ -49,7 +48,7 @@ class AttendanceRecordRowWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withOpacity(0.03),
+            color: AppColor.primary.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -110,7 +109,7 @@ class _Avatar extends StatelessWidget {
     return Container(
       width: 36,
       height: 36,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColor.surfaceContainerLow,
         shape: BoxShape.circle,
       ),
@@ -153,7 +152,7 @@ class _StatusButton extends StatelessWidget {
           color: isSelected ? activeColor : AppColor.surfaceContainerLow,
           border: Border.all(
             color: isSelected
-                ? activeIconColor.withOpacity(0.4)
+                ? activeIconColor.withValues(alpha: 0.4)
                 : Colors.transparent,
             width: 1.5,
           ),

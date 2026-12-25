@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/design_app/app_toast/app_toast.dart';
 import 'package:masjid/core/design_app/spacing_system/icon_sizes.dart';
 import 'package:masjid/core/design_app/spacing_system/radius.dart';
+import 'package:masjid/core/design_app/spacing_system/spacing.dart';
 import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/design_app/typography/style_app.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
@@ -60,7 +60,7 @@ class _LoginPageState extends State<LoginPage> {
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColor.primary.withOpacity(0.05),
+                        color: AppColor.primary.withValues(alpha: 0.05),
                         blurRadius: 20,
                         offset: const Offset(0, 4),
                       ),
@@ -80,7 +80,7 @@ class _LoginPageState extends State<LoginPage> {
                             Container(
                               width: 64,
                               height: 64,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                 color: AppColor.surfaceContainerLow,
                                 shape: BoxShape.circle,
                               ),

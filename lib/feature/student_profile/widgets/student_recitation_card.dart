@@ -1,6 +1,5 @@
 // recitation_card.dart
 
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitation_rating_badge.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/surah_name_lookup.dart';
@@ -35,7 +34,7 @@ class StudentRecitationCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primaryContainer.withOpacity(0.05),
+            color: AppColor.primaryContainer.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -51,12 +50,6 @@ class StudentRecitationCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Text(
-                    //   recitation.student.fullName,
-                    //   style: AppTextStyle.headlineMd(
-                    //     context,
-                    //   ).copyWith(color: AppColor.primary, fontSize: 18.sp),
-                    // ),
                     SizedBox(height: 2.h),
                     Text(
                       'المعلم: ${recitation.teacher.name}',
@@ -104,7 +97,7 @@ class StudentRecitationCard extends StatelessWidget {
             SizedBox(height: 10.h),
             Container(
               padding: EdgeInsets.only(top: 10.h),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 border: Border(
                   top: BorderSide(color: AppColor.surfaceContainer),
                 ),

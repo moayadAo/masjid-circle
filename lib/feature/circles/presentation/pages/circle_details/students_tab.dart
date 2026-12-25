@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
-import 'package:masjid/feature/circles/data_source/model/circle_student_model.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
+import 'package:masjid/feature/circles/data_source/model/circle_student_model.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_state.dart';
 import 'package:masjid/feature/circles/presentation/pages/student_list_item_widget.dart';
@@ -61,12 +60,9 @@ class StudentsTab extends StatelessWidget {
         if (state is GetStudentsSuccessState) {
           if (state.students.isEmpty) {
             return RefreshIndicator(
-              onRefresh: () async {
-                context.read<CirclesCubit>().getCircleStudents(
-                  circleId: circleId,
-                );
-                await Future.delayed(const Duration(milliseconds: 300));
-              },
+              onRefresh: () => context.read<CirclesCubit>().getCircleStudents(
+                circleId: circleId,
+              ),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
@@ -87,17 +83,13 @@ class StudentsTab extends StatelessWidget {
           }
 
           return RefreshIndicator(
-            onRefresh: () async {
-              context.read<CirclesCubit>().getCircleStudents(
-                circleId: circleId,
-              );
-              await Future.delayed(const Duration(milliseconds: 300));
-            },
+            onRefresh: () => context.read<CirclesCubit>().getCircleStudents(
+              circleId: circleId,
+            ),
             child: ListView.separated(
               padding: const EdgeInsets.all(AppSpacing.md),
               itemCount: state.students.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: AppSpacing.sm),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (_, index) => AccessBuilder(
                 builder: (context, access) => StudentListItemWidget(
                   student: state.students[index],

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
 class CircleDetailsAppBar extends StatelessWidget

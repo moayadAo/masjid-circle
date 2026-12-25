@@ -52,8 +52,11 @@ class QrScanCard extends StatelessWidget {
               AppSpacing.md.sbH,
               Text(
                 'مسح رمز الطالب',
-                style: AppTextStyle.labelLg(context, AppColor.secondary, 16.sp)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTextStyle.labelLg(
+                  context,
+                  AppColor.secondary,
+                  16.sp,
+                ).copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -109,25 +112,41 @@ class _ViewfinderBorderPainter extends CustomPainter {
       Path()
         ..moveTo(r, len)
         ..lineTo(r, r)
-        ..arcToPoint(Offset(r + r, r), radius: Radius.circular(r), clockwise: true)
+        ..arcToPoint(
+          Offset(r + r, r),
+          radius: Radius.circular(r),
+          clockwise: true,
+        )
         ..lineTo(len, r),
       // Top-right
       Path()
         ..moveTo(w - len, r)
         ..lineTo(w - r, r)
-        ..arcToPoint(Offset(w - r, r + r), radius: Radius.circular(r), clockwise: true)
+        ..arcToPoint(
+          Offset(w - r, r + r),
+          radius: Radius.circular(r),
+          clockwise: true,
+        )
         ..lineTo(w - r, len),
       // Bottom-left
       Path()
         ..moveTo(len, h - r)
         ..lineTo(r, h - r)
-        ..arcToPoint(Offset(r, h - r - r), radius: Radius.circular(r), clockwise: false)
+        ..arcToPoint(
+          Offset(r, h - r - r),
+          radius: Radius.circular(r),
+          clockwise: false,
+        )
         ..lineTo(r, h - len),
       // Bottom-right
       Path()
         ..moveTo(w - r, h - len)
         ..lineTo(w - r, h - r)
-        ..arcToPoint(Offset(w - r - r, h - r), radius: Radius.circular(r), clockwise: false)
+        ..arcToPoint(
+          Offset(w - r - r, h - r),
+          radius: Radius.circular(r),
+          clockwise: false,
+        )
         ..lineTo(w - len, h - r),
     ];
 
