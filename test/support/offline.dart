@@ -104,6 +104,22 @@ class FakePhone {
     ]);
   }
 
+  /// The usual copy, with a circle the teacher only helps in.
+  static Future<ResponseBody> withHelpedCircle(RequestOptions request) async {
+    if (!request.path.endsWith('/offline/bootstrap')) return applyAll(request);
+    final snapshot = fixture('snapshot');
+    (snapshot['data'] as Map)['helper_circles'] = [
+      {
+        'id': 3,
+        'name': 'حلقة التقوى',
+        'students': [
+          {'id': 5, 'full_name': 'بلال النجار', 'public_code': 'STU-BILA0005'},
+        ],
+      },
+    ];
+    return FakeServer.json(200, snapshot);
+  }
+
   /// Puts the ids of the sent ops on a recorded answer.
   static ResponseBody replay(RequestOptions request, String name) {
     final results = (fixture(name)['data'] as Map)['results'] as List;

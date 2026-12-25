@@ -53,7 +53,7 @@ class RecitationSubmitButton extends StatelessWidget {
                   ),
                   AppSpacing.sm.sbW,
                   Icon(
-                    Icons.arrow_back_rounded,
+                    Icons.arrow_forward_rounded,
                     color: AppColor.onPrimary,
                     size: AppIconSize.sm.sp,
                   ),

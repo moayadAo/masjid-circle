@@ -7,10 +7,14 @@ import 'package:masjid/core/widgets/list_state_view.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
 import 'package:masjid/feature/circles/presentation/pages/student_list_item_widget.dart';
 import 'package:masjid/feature/circles/widgets/student_list_item_shimmer.dart';
+import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/routing/app_router.dart';
 
 class StudentsTab extends StatelessWidget {
-  const StudentsTab({super.key});
+  const StudentsTab({super.key, this.showProfiles = true});
+
+  /// Off in a circle the teacher only helps in.
+  final bool showProfiles;
 
   void _openRecitationForm(
     BuildContext context,
@@ -23,12 +27,12 @@ class StudentsTab extends StatelessWidget {
     }
     context.push(
       Routes.recitationForm,
-      extra: {
-        'studentId': student.id,
-        'studentName': student.fullName,
-        'circleId': student.circleId,
-        'cycleId': cycleId,
-      },
+      extra: RecitationFormArgs(
+        studentId: student.id,
+        studentName: student.fullName,
+        circleId: student.circleId,
+        cycleId: cycleId,
+      ),
     );
   }
 
@@ -44,7 +48,8 @@ class StudentsTab extends StatelessWidget {
         itemBuilder: (_, student) => AccessBuilder(
           builder: (context, access) => StudentListItemWidget(
             student: student,
-            canOpenProfile: access.hasFeature('mobile_student_profile'),
+            canOpenProfile:
+                showProfiles && access.hasFeature('mobile_student_profile'),
             onRecite: access.can('can_create_recitation')
                 ? () => _openRecitationForm(context, student, access.cycleId)
                 : null,

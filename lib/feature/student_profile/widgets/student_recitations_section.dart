@@ -7,6 +7,7 @@ import 'package:masjid/feature/circles/presentation/pages/circle_recitations_tab
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitation_card.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_filter_button.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
+import 'package:masjid/feature/recitation/widgets/recitation_actions.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// The student's recitations, as a part of the profile's scroll.
@@ -87,7 +88,11 @@ class StudentRecitationsSection extends StatelessWidget {
           ),
         ),
       for (final recitation in items) ...[
-        RecitationCard(recitation: recitation, showStudent: false),
+        RecitationCard(
+          recitation: recitation,
+          showStudent: false,
+          actions: RecitationActions(recitation: recitation, cubit: cubit),
+        ),
         const SizedBox(height: AppSpacing.md),
       ],
       if (state.loadingMore) const LoadingIndicator(),

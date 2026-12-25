@@ -101,18 +101,16 @@ class RecitationsRepository {
     final open = await db.openOps();
     if (open.isEmpty) return server;
 
-    final mine = [
+    final mine = {
       for (final r in await _localModels(db, filter, open))
-        if (r.sync != SyncMark.synced) r,
-    ];
-    final byServerId = {for (final r in mine) ?r.serverId: r};
-    final deleted = await _deletedServerIds(db, open);
-    final known = {for (final r in server) r.serverId};
+        if (r.sync != SyncMark.synced) r.localId: r,
+    };
+    final known = {for (final r in server) r.localId};
     return [
-      for (final r in mine)
-        if (!known.contains(r.serverId)) r,
+      for (final r in mine.values)
+        if (!known.contains(r.localId)) r,
       for (final r in server)
-        if (!deleted.contains(r.serverId)) byServerId[r.serverId] ?? r,
+        if (!_isDeleted(open[r.localId])) mine[r.localId] ?? r,
     ];
   }
 
@@ -150,19 +148,14 @@ class RecitationsRepository {
       ops?.any((o) => o.type == OpType.recitationDelete && o.state.isWaiting) ??
       false;
 
-  Future<Set<int?>> _deletedServerIds(
-    AppDatabase db,
-    Map<String, List<OutboxOp>> open,
-  ) async {
-    final ids = {
-      for (final e in open.entries)
-        if (_isDeleted(e.value)) e.key,
-    };
-    if (ids.isEmpty) return const {};
-    final rows = await (db.select(
-      db.recitations,
-    )..where((r) => r.localId.isIn(ids))).get();
-    return {for (final r in rows) ?r.serverId};
+  /// The circles the user teaches, where every recitation is theirs to correct.
+  Future<Set<int>> taughtCircles() async {
+    final db = _db;
+    if (db == null) return const {};
+    final circles = await (db.select(
+      db.circles,
+    )..where((c) => c.isHelper.equals(false))).get();
+    return {for (final c in circles) c.id};
   }
 
   // ── Saving ──────────────────────────────────────────────────────────────
@@ -215,6 +208,101 @@ class RecitationsRepository {
     );
   }
 
+  /// Saves a change to a recitation, whether the server has it yet or not.
+  Future<SaveOutcome> update(
+    RecitationRef ref,
+    RecitationInput input, {
+    String? studentName,
+  }) async {
+    final circleName = await _circleName(input.circleId);
+    LocalRecitation? before;
+    var refused = const <OutboxOp>[];
+    return engine.save(
+      [
+        NewOp(
+          type: OpType.recitationUpdate,
+          entityId: ref.localId,
+          payload: {...ref.toPayload(), ...input.toEditJson()},
+          circleName: circleName,
+          studentName: studentName,
+        ),
+      ],
+      write: (db) async {
+        refused = await _dropRefusedEdits(db, ref.localId);
+        before = await _row(db, ref.localId);
+        await db
+            .into(db.recitations)
+            .insertOnConflictUpdate(
+              RecitationsCompanion.insert(
+                localId: ref.localId,
+                serverId: Value(ref.serverId ?? before?.serverId),
+                circleId: input.circleId,
+                studentId: input.studentId,
+                recitedAt: input.recitedAt,
+                data: {
+                  ...input.toJson(),
+                  'teacher_id': before?.data['teacher_id'] ?? ref.teacherId,
+                  'updated_at': ref.updatedAt,
+                },
+              ),
+            );
+      },
+      undo: (db) async {
+        final now = await _row(db, ref.localId);
+        final old = before;
+        await (db.delete(
+          db.recitations,
+        )..where((r) => r.localId.equals(ref.localId))).go();
+        if (old != null) {
+          // The server may have accepted the recitation itself meanwhile.
+          await db
+              .into(db.recitations)
+              .insert(
+                old.copyWith(serverId: Value(old.serverId ?? now?.serverId)),
+              );
+        }
+        await db.putBack(refused);
+      },
+    );
+  }
+
+  Future<SaveOutcome> delete(RecitationModel recitation) async {
+    final circleName = await _circleName(recitation.circleId);
+    final ref = recitation.ref;
+    var refused = const <OutboxOp>[];
+    return engine.save(
+      [
+        NewOp(
+          type: OpType.recitationDelete,
+          entityId: ref.localId,
+          payload: ref.toPayload(),
+          circleName: circleName,
+          studentName: recitation.studentName,
+        ),
+      ],
+      // The row goes when the server agrees. Until then the lists hide it.
+      write: (db) async => refused = await _dropRefusedEdits(db, ref.localId),
+      undo: (db) => db.putBack(refused),
+    );
+  }
+
+  /// Takes back refused edits of a recitation: a new one replaces them.
+  Future<List<OutboxOp>> _dropRefusedEdits(
+    AppDatabase db,
+    String localId,
+  ) async {
+    final refused = [
+      for (final op in await db.openOpsOf(localId))
+        if (op.state == OpState.rejected && !op.type.creates) op,
+    ];
+    await db.removeOps(refused.map((o) => o.seq));
+    return refused;
+  }
+
+  Future<LocalRecitation?> _row(AppDatabase db, String localId) => (db.select(
+    db.recitations,
+  )..where((r) => r.localId.equals(localId))).getSingleOrNull();
+
   Future<String?> _circleName(int circleId) async {
     final db = _db;
     if (db == null) return null;
@@ -248,8 +336,6 @@ class _Copy {
   Future<void> putBack(AppDatabase db) async {
     final row = this.row;
     if (row != null) await db.into(db.recitations).insert(row);
-    for (final op in ops) {
-      await db.into(db.outbox).insert(op);
-    }
+    await db.putBack(ops);
   }
 }

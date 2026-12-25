@@ -1,4 +1,5 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/shared/ui/student_status_badge.dart';
 
 import '../../../data/models/examiner_student_model.dart';
 
@@ -13,7 +14,6 @@ class StudentCard extends StatelessWidget {
     final active = student.isActive;
 
     return Container(
-      margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         color: AppColor.surfaceContainerLowest,
@@ -51,7 +51,7 @@ class StudentCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      _StatusChip(active: active),
+                      StudentStatusBadge(status: student.status),
                     ],
                   ),
                   6.sbH,
@@ -69,7 +69,7 @@ class StudentCard extends StatelessWidget {
                   SizedBox(
                     height: 40.h,
                     child: ElevatedButton.icon(
-                      onPressed: active ? onTap : null,
+                      onPressed: onTap,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: active
                             ? AppColor.primary
@@ -79,10 +79,10 @@ class StudentCard extends StatelessWidget {
                             : AppColor.onSurfaceVariant,
                       ),
                       icon: Icon(
-                        active ? Icons.quiz_rounded : Icons.block_rounded,
+                        active ? Icons.quiz_rounded : Icons.visibility_outlined,
                         size: 18.sp,
                       ),
-                      label: Text(active ? 'إجراء اختبار' : 'غير متاح'),
+                      label: Text(active ? 'فتح ملف الطالب' : 'عرض فقط'),
                     ),
                   ),
                 ],
@@ -112,30 +112,6 @@ class _Avatar extends StatelessWidget {
       child: Text(
         student.initials,
         style: AppTextStyle.labelLg(context, AppColor.primary, 18),
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  final bool active;
-  const _StatusChip({required this.active});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-      decoration: BoxDecoration(
-        color: active ? AppColor.secondaryContainer : AppColor.surfaceVariant,
-        borderRadius: BorderRadius.circular(999.r),
-      ),
-      child: Text(
-        active ? 'نشط' : 'غير نشط',
-        style: AppTextStyle.labelLg(
-          context,
-          active ? AppColor.onSecondaryContainer : AppColor.onSurfaceVariant,
-          12,
-        ),
       ),
     );
   }

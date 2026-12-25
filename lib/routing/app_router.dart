@@ -5,11 +5,13 @@ import 'package:masjid/feature/attendance/presentation/pages/attendance_session_
 import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
 import 'package:masjid/feature/auth/presentation/pages/no_access_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details_page.dart';
+import 'package:masjid/feature/circles/presentation/pages/helper_circle_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/my_circles_page.dart';
 import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
 import 'package:masjid/feature/examiner/presentation/pages/examiner_home_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/juz_exam_form_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/student_juz_exams_page.dart';
+import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/splash/presentation/pages/splash_page.dart';
 import 'package:masjid/feature/student_profile/presentation/pages/student_profile_page.dart';
@@ -112,6 +114,17 @@ class AppRouter {
         ],
       ),
       GoRoute(
+        path: Routes.helperCircle,
+        name: Routes.helperCircle,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          HelperCirclePage(
+            circleId: int.parse(state.pathParameters['circleId']!),
+            circleName: state.extra as String? ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
         path: Routes.attendanceSession,
         name: Routes.attendanceSession,
         pageBuilder: (ctx, state) {
@@ -137,18 +150,8 @@ class AppRouter {
         path: Routes.recitationForm,
         name: Routes.recitationForm,
         pageBuilder: (context, state) {
-          final data = state.extra as Map<String, dynamic>;
-          return _fade(
-            state,
-            RecitationFormPage(
-              studentId: data['studentId'],
-              studentName: data['studentName'],
-              circleId: data['circleId'],
-              cycleId: data['cycleId'],
-              initial: data['initial'],
-              replaces: data['replaces'],
-            ),
-          );
+          final args = state.extra as RecitationFormArgs;
+          return _fade(state, RecitationFormPage(args: args));
         },
       ),
     ],

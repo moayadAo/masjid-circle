@@ -11,21 +11,15 @@ import '../../data/models/juz_exam_model.dart';
 abstract class ExaminerService {
   /// GET /teacher/students
   Future<Either<Failure, PaginatedResult<ExaminerStudentModel>>> getStudents({
-    String? search,
-    String? status,
-    String? schoolGrade,
-    int? circleId,
-    bool? studentWithoutCircle,
+    String search = '',
+    bool includeInactive = false,
     int page = 1,
-    int perPage = 10,
-    String? orderBy,
-    String? orderDirection,
-    bool unlimited = false,
   });
 
   /// GET /teacher/students/by-barcode
   Future<Either<Failure, ExaminerStudentModel>> getStudentByBarcode({
     required String publicCode,
+    bool includeInactive = false,
   });
 
   /// GET /teacher/students/{student}/juz-exams
@@ -81,33 +75,23 @@ class ExaminerServiceImpl implements ExaminerService {
 
   @override
   Future<Either<Failure, PaginatedResult<ExaminerStudentModel>>> getStudents({
-    String? search,
-    String? status,
-    String? schoolGrade,
-    int? circleId,
-    bool? studentWithoutCircle,
+    String search = '',
+    bool includeInactive = false,
     int page = 1,
-    int perPage = 10,
-    String? orderBy,
-    String? orderDirection,
-    bool unlimited = false,
   }) async {
     try {
-      final cycleId = UserSession.cycleId;
       final response = await apiConsumer.get(
         EndPoint.examinerStudents,
         queryParameter: {
-          if (search != null && search.isNotEmpty) 'search': search,
-          // if (status != null) 'status': status,
-          // if (schoolGrade != null) 'school_grade': schoolGrade,
-          // if (circleId != null) 'circle_id': circleId,
-          'cycle_id': ?cycleId,
-
+          if (search.isNotEmpty) 'search': search,
+          // An archived student is in no circle of this cycle.
+          if (includeInactive)
+            'include_inactive': 1
+          else
+            'cycle_id': ?UserSession.cycleId,
           'page': page,
-          'per_page': perPage,
-          // if (orderBy != null) 'order_by': orderBy,
-          // if (orderDirection != null) 'order_direction': orderDirection,
-          // if (unlimited) 'unlimited': true,
+          'per_page': 15,
+          'order_by': 'full_name',
         },
       );
       final items = (response['data'] as List)
@@ -123,11 +107,15 @@ class ExaminerServiceImpl implements ExaminerService {
   @override
   Future<Either<Failure, ExaminerStudentModel>> getStudentByBarcode({
     required String publicCode,
+    bool includeInactive = false,
   }) async {
     try {
       final response = await apiConsumer.get(
         EndPoint.studentByBarcode,
-        queryParameter: {'public_code': publicCode},
+        queryParameter: {
+          'public_code': publicCode,
+          if (includeInactive) 'include_inactive': 1,
+        },
       );
       return Right(
         ExaminerStudentModel.fromJson(response['data'] as Map<String, dynamic>),

@@ -11,10 +11,14 @@ class RecitationCard extends StatelessWidget {
   /// Off where the whole list is about one student.
   final bool showStudent;
 
+  /// What can be done with it, beside the rating.
+  final Widget? actions;
+
   const RecitationCard({
     super.key,
     required this.recitation,
     this.showStudent = true,
+    this.actions,
   });
 
   String get _typeLabel => switch (recitation.recitationType) {
@@ -84,6 +88,7 @@ class RecitationCard extends StatelessWidget {
                 ),
               ),
               RecitationRatingBadge(rating: recitation.rating),
+              ?actions,
             ],
           ),
           SizedBox(height: 10.h),

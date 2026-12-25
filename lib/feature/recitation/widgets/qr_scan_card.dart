@@ -6,27 +6,16 @@ import 'package:masjid/core/design_app/theme/app_colors.dart';
 import '../../../core/design_app/spacing_system/radius.dart';
 import '../../../core/design_app/spacing_system/spacing.dart';
 import '../../../core/design_app/typography/style_app.dart';
-import '../presentation/pages/qr_scanner_page.dart';
 
 class QrScanCard extends StatelessWidget {
-  final ValueChanged<String> onCodeScanned;
+  final VoidCallback onTap;
 
-  const QrScanCard({super.key, required this.onCodeScanned});
-
-  Future<void> _openScanner(BuildContext context) async {
-    final code = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const QrScannerPage()),
-    );
-    if (code != null && code.isNotEmpty) {
-      onCodeScanned(code);
-    }
-  }
+  const QrScanCard({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => _openScanner(context),
+      onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg.r),
       child: CustomPaint(
         painter: _ViewfinderBorderPainter(

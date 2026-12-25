@@ -1,62 +1,92 @@
-// pages_recitation_tab.dart
-import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
-import 'package:masjid/feature/recitation_form/presentation/widgets/page_counter_field.dart';
-
-import '../../../../core/design_app/spacing_system/spacing.dart';
+import 'package:masjid/feature/recitation_form/presentation/widgets/counter_field.dart';
+import 'package:masjid/feature/recitation_form/presentation/widgets/half_page_control.dart';
+import 'package:masjid/feature/recitation_form/presentation/widgets/range_summary.dart';
+import 'package:masjid/shared/quran/page_range.dart';
 
 class PagesRecitationTab extends StatelessWidget {
-  final int fromPage;
-  final int toPage;
-  final VoidCallback onFromIncrement;
-  final VoidCallback onFromDecrement;
-  final VoidCallback onToIncrement;
-  final VoidCallback onToDecrement;
-  final ValueChanged<int> onFromManualChanged;
-  final ValueChanged<int> onToManualChanged;
-
-  final String? fromError;
-  final String? toError;
-
   const PagesRecitationTab({
     super.key,
-    required this.fromPage,
-    required this.toPage,
-    required this.onFromIncrement,
-    required this.onFromDecrement,
-    required this.onToIncrement,
-    required this.onToDecrement,
-    required this.onFromManualChanged,
-    required this.onToManualChanged,
-    this.fromError,
-    this.toError,
+    required this.range,
+    required this.onChanged,
+    this.errors = const {},
   });
+
+  final PageRange range;
+  final ValueChanged<PageRange> onChanged;
+  final Map<String, String> errors;
+
+  /// One page has one question: all of it, or which half. Two pages have one
+  /// question each, about where to start and where to stop.
+  Widget _halfOfOnePage() => HalfPageControl(
+    options: const {
+      null: 'كاملة',
+      PageHalf.first: 'النصف الأول',
+      PageHalf.second: 'النصف الثاني',
+    },
+    selected: range.onlyHalf,
+    onChanged: (half) => onChanged(range.withOnlyHalf(half)),
+  );
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FieldErrorSlot(
-          error: fromError,
-          child: PageCounterField(
+          error: errors['from_page'],
+          child: CounterField(
             label: 'من صفحة',
-            value: fromPage,
-            onIncrement: onFromIncrement,
-            onDecrement: onFromDecrement,
-            onManualChanged: onFromManualChanged,
+            value: range.from,
+            max: PageRange.lastPage,
+            onChanged: (page) => onChanged(range.withPages(from: page)),
           ),
         ),
+        if (!range.isOnePage && PageRange.allowsHalf(range.from))
+          FieldErrorSlot(
+            error: errors['from_half'],
+            child: HalfPageControl(
+              options: const {
+                null: 'من أول الصفحة',
+                PageHalf.second: 'من النصف الثاني',
+              },
+              selected: range.fromHalf,
+              onChanged: (half) =>
+                  onChanged(range.withHalves(from: half, to: range.toHalf)),
+            ),
+          ),
         AppSpacing.md.sbH,
         FieldErrorSlot(
-          error: toError,
-          child: PageCounterField(
+          error: errors['to_page'],
+          child: CounterField(
             label: 'إلى صفحة',
-            value: toPage,
-            onIncrement: onToIncrement,
-            onDecrement: onToDecrement,
-            onManualChanged: onToManualChanged,
+            value: range.to,
+            max: PageRange.lastPage,
+            onChanged: (page) => onChanged(range.withPages(to: page)),
           ),
+        ),
+        if (PageRange.allowsHalf(range.to))
+          FieldErrorSlot(
+            error:
+                errors['to_half'] ??
+                (range.isOnePage ? errors['from_half'] : null),
+            child: range.isOnePage
+                ? _halfOfOnePage()
+                : HalfPageControl(
+                    options: const {
+                      null: 'حتى آخر الصفحة',
+                      PageHalf.first: 'حتى النصف الأول',
+                    },
+                    selected: range.toHalf,
+                    onChanged: (half) => onChanged(
+                      range.withHalves(from: range.fromHalf, to: half),
+                    ),
+                  ),
+          ),
+        RangeSummary(
+          text: range.isValid ? 'المقدار: ${range.countLabel}' : null,
+          problem: 'صفحة النهاية قبل صفحة البداية',
         ),
       ],
     );

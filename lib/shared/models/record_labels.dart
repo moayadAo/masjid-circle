@@ -9,9 +9,7 @@ extension RecitationLabels on RecitationModel {
         ? null
         : 'سورة ${SurahNameLookup.nameOf(surahId)}';
     return switch (recitationType) {
-      'pages' when fromPage == null => null,
-      'pages' when fromPage == toPage => 'صفحة $fromPage',
-      'pages' => 'من صفحة $fromPage إلى $toPage',
+      'pages' => pages?.label,
       'ayah_range' => '$surah، الآيات $fromAyah إلى $toAyah',
       _ => surah,
     };

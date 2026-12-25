@@ -2,15 +2,9 @@
 import 'package:flutter/material.dart';
 
 class FontApp {
-  /// English
-  /// - Android: Roboto (default material font)
-  /// - iOS: SF Pro (optional if you add it in assets)
-  static const String fontFamilyEnglishAndroid = 'Roboto';
-  static const String fontFamilyEnglishIOS = 'SF Pro';
-
-  /// Arabic (as per design: SF Arabic / Noto Sans Arabic)
-  /// Here we use Noto Sans Arabic.
-  static const String fontFamilyArabic = 'NotoSansArabic';
+  /// The app's font, by the name it has in `pubspec.yaml`. Under any other name
+  /// the phone silently shows its own font instead.
+  static const family = 'IBM Plex Sans Arabic';
 }
 
 class FontWeightApp {

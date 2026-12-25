@@ -5,6 +5,12 @@ import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/design_app/typography/style_app.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+/// Opens the camera. Null when the user went back without a code.
+Future<String?> scanStudentCode(BuildContext context) => Navigator.push<String>(
+  context,
+  MaterialPageRoute(builder: (_) => const QrScannerPage()),
+);
+
 /// Simple full-screen QR scanner.
 /// Pops with the scanned `public_code` once a valid code is detected.
 class QrScannerPage extends StatefulWidget {

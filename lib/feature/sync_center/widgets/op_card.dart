@@ -3,11 +3,13 @@ import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/widgets/confirm_dialog.dart';
+import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_input.dart';
 import 'package:masjid/feature/sync_center/presentation/cubit/sync_center_cubit.dart';
 import 'package:masjid/feature/sync_center/widgets/conflict_values.dart';
 import 'package:masjid/feature/sync_center/widgets/op_labels.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/shared/models/recitation_model.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// One save, with what can still be done about it.
@@ -34,14 +36,17 @@ class OpCard extends StatelessWidget {
     final input = RecitationInput.fromJson(op.payload);
     context.push(
       Routes.recitationForm,
-      extra: {
-        'studentId': input.studentId,
-        'studentName': op.studentName ?? '',
-        'circleId': input.circleId,
-        'cycleId': input.cycleId,
-        'initial': input,
-        'replaces': op.entityId,
-      },
+      extra: op.type == OpType.recitationUpdate
+          ? RecitationFormArgs.edit(
+              input,
+              studentName: op.studentName ?? '',
+              edits: RecitationRef.fromPayload(op.entityId, op.payload),
+            )
+          : RecitationFormArgs.correct(
+              input,
+              studentName: op.studentName ?? '',
+              replaces: op.entityId,
+            ),
     );
   }
 
@@ -67,7 +72,9 @@ class OpCard extends StatelessWidget {
             onPressed: () => cubit.retry(op),
             child: const Text('إعادة المحاولة'),
           ),
-        if (reason.canEdit && op.type == OpType.recitationCreate)
+        if (reason.canEdit &&
+            (op.type == OpType.recitationCreate ||
+                op.type == OpType.recitationUpdate))
           FilledButton(
             onPressed: () => _edit(context),
             child: const Text('تعديل'),

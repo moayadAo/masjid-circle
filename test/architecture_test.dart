@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid/core/design_app/typography/font_app.dart';
 
 /// Keeps the rules of docs/STANDARDS.md true without relying on reviewers.
 void main() {
@@ -66,6 +67,14 @@ void main() {
       ),
       isEmpty,
     );
+  });
+
+  test('the font on screen is the one in the app', () {
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      contains('- family: ${FontApp.family}\n'),
+    );
+    expect(find(RegExp('''fontFamily: ['"]''')), isEmpty);
   });
 
   test('screens read permissions, never role names', () {

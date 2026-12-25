@@ -16,7 +16,11 @@ Future<void> storeSnapshot(
   required DateTime now,
   Set<String> changedMeanwhile = const {},
 }) => db.transaction(() async {
-  await _replaceCircles(db, _maps(data['circles']));
+  await _replaceCircles(
+    db,
+    own: _maps(data['circles']),
+    helped: _maps(data['helper_circles']),
+  );
   final unsynced = {...await db.unsyncedEntities(), ...changedMeanwhile};
   await _replaceSessions(db, _maps(data['recent_sessions']), unsynced);
   await _replaceRecitations(db, _maps(data['recent_recitations']), unsynced);
@@ -40,13 +44,14 @@ List<Map<String, dynamic>> _maps(Object? value) =>
     value is List ? value.cast<Map<String, dynamic>>() : const [];
 
 Future<void> _replaceCircles(
-  AppDatabase db,
-  List<Map<String, dynamic>> circles,
-) async {
+  AppDatabase db, {
+  required List<Map<String, dynamic>> own,
+  required List<Map<String, dynamic>> helped,
+}) async {
   await db.delete(db.circles).go();
   await db.delete(db.students).go();
   await db.batch((batch) {
-    for (final (position, circle) in circles.indexed) {
+    for (final (position, circle) in [...own, ...helped].indexed) {
       final circleId = circle['id'] as int;
       batch
         ..insert(
@@ -55,6 +60,7 @@ Future<void> _replaceCircles(
             id: Value(circleId),
             name: circle['name'] as String,
             teacherRole: Value(circle['teacher_role'] as String?),
+            isHelper: Value(position >= own.length),
             schedules: _maps(circle['schedules']),
             position: position,
           ),

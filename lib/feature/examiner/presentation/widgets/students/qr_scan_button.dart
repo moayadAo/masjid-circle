@@ -1,8 +1,5 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 
-/// Big primary action to launch the QR scanner.
-/// Wire [onTap] to your scanner package of choice (e.g. mobile_scanner),
-/// then feed the decoded string into ExaminerStudentsCubit.lookupByBarcode.
 class QrScanButton extends StatelessWidget {
   final VoidCallback onTap;
 
@@ -43,7 +40,7 @@ class QrScanButton extends StatelessWidget {
               ),
               4.sbH,
               Text(
-                'امسح بطاقة الطالب لبدء الاختبار فوراً',
+                'امسح بطاقة الطالب للاختبار أو التسميع',
                 style: AppTextStyle.labelLg(
                   context,
                   AppColor.onPrimary.withValues(alpha: 0.8),

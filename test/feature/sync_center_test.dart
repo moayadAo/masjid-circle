@@ -8,6 +8,7 @@ import 'package:masjid/feature/recitation/data/recitations_repository.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_input.dart';
 import 'package:masjid/feature/sync_center/data/sync_center_repository.dart';
 import 'package:masjid/feature/sync_center/presentation/pages/sync_center_page.dart';
+import 'package:masjid/shared/quran/page_range.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';
@@ -27,15 +28,13 @@ void main() {
   Future<void> refusedRecitation() async {
     phone.offline = true;
     await getIt<RecitationsRepository>().create(
-      const RecitationInput(
+      RecitationInput(
         cycleId: 2,
         circleId: 1,
         studentId: 1,
-        recitationType: 'pages',
+        part: RecitedPages(PageRange(6, 7)),
         rating: 'good',
         recitedAt: '2026-12-24',
-        fromPage: 6,
-        toPage: 7,
       ),
       clientUuid: 'refused-1',
       studentName: 'أنس الخطيب',

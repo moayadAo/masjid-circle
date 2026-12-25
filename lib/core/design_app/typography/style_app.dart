@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masjid/core/design_app/typography/font_app.dart';
 
 class AppTextStyle {
   static TextStyle _baseStyle({
@@ -8,7 +9,7 @@ class AppTextStyle {
     String? family,
   }) {
     return TextStyle(
-      fontFamily: family ?? 'IBM Plex Sans Arabic',
+      fontFamily: family ?? FontApp.family,
       fontSize: size,
       fontWeight: weight,
       color: color ?? const Color(0xFF1B1C1B),

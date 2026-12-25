@@ -1,46 +1,62 @@
+import 'package:flutter/foundation.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
+import 'package:masjid/feature/recitation_form/data/models/recitation_input.dart';
+import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
+import 'package:masjid/shared/quran/page_range.dart';
 
-import '../../data/models/surah_model.dart';
+enum RecitationFormTab {
+  surah('سور'),
+  ayahs('آيات'),
+  pages('صفحات');
 
-/// Which tab of the recitation form is active.
-enum RecitationFormTab { pages, surah }
+  const RecitationFormTab(this.label);
+  final String label;
 
-/// The available ratings a teacher can give.
-enum RecitationRating { good, veryGood, excellent, failed }
-
-extension RecitationRatingApi on RecitationRating {
-  String get apiValue {
-    switch (this) {
-      case RecitationRating.good:
-        return 'good';
-      case RecitationRating.veryGood:
-        return 'very_good';
-      case RecitationRating.excellent:
-        return 'excellent';
-      case RecitationRating.failed:
-        return 'failed';
-    }
-  }
+  /// The inputs of this tab, as the server names them.
+  Set<String> get fields => switch (this) {
+    surah => const {'surah_id'},
+    ayahs => const {'surah_id', 'from_ayah', 'to_ayah'},
+    pages => const {'from_page', 'from_half', 'to_page', 'to_half'},
+  };
 }
 
-/// Status of the "create recitation" submission.
+enum RecitationRating {
+  good('good'),
+  veryGood('very_good'),
+  excellent('excellent'),
+  failed('failed');
+
+  const RecitationRating(this.apiValue);
+  final String apiValue;
+}
+
 enum RecitationSubmissionStatus { idle, loading, success, failure }
 
+@immutable
 class RecitationFormState {
+  RecitationFormState({
+    this.selectedTab = RecitationFormTab.pages,
+    PageRange? pages,
+    this.surah,
+    this.fromAyah = 1,
+    this.toAyah = 1,
+    this.rating,
+    this.submissionStatus = RecitationSubmissionStatus.idle,
+    this.failure,
+    this.fieldErrors = const {},
+    this.outcome,
+  }) : pages = pages ?? PageRange(1, 1);
+
   final RecitationFormTab selectedTab;
+  final PageRange pages;
 
-  // Pages tab
-  final int fromPage;
-  final int toPage;
-
-  // Surah tab
-  final SurahModel? selectedSurah;
-
-  // Rating
+  /// Shared by the two tabs that need one.
+  final SurahModel? surah;
+  final int fromAyah;
+  final int toAyah;
   final RecitationRating? rating;
 
-  // Submission
   final RecitationSubmissionStatus submissionStatus;
 
   /// Why the last submit failed.
@@ -52,82 +68,67 @@ class RecitationFormState {
   /// What became of the save, once it is done.
   final SaveOutcome? outcome;
 
-  const RecitationFormState({
-    this.selectedTab = RecitationFormTab.pages,
-    this.fromPage = 1,
-    this.toPage = 1,
-    this.selectedSurah,
-    this.rating,
-    this.submissionStatus = RecitationSubmissionStatus.idle,
-    this.failure,
-    this.fieldErrors = const {},
-    this.outcome,
-  });
+  bool get isSaving => submissionStatus == RecitationSubmissionStatus.loading;
 
   /// Inputs on screen now. Errors about anything else go to the banner.
   Set<String> get visibleFields => {
-    if (selectedTab == RecitationFormTab.pages) ...{
-      'from_page',
-      'to_page',
-    } else
-      'surah_id',
+    ...selectedTab.fields,
     'rating',
     'recited_at',
     'notes',
   };
 
-  bool get canSubmit {
-    final hasContent = selectedTab == RecitationFormTab.pages
-        ? toPage >= fromPage
-        : selectedSurah != null;
+  /// What the open tab says was recited, or null while it is not complete.
+  RecitedPart? get part => switch (selectedTab) {
+    RecitationFormTab.pages => pages.isValid ? RecitedPages(pages) : null,
+    RecitationFormTab.surah => surah == null ? null : RecitedSurah(surah!.id),
+    RecitationFormTab.ayahs =>
+      surah == null || fromAyah > toAyah
+          ? null
+          : RecitedAyahs(surah!.id, fromAyah, toAyah),
+  };
 
-    return hasContent &&
-        rating != null &&
-        submissionStatus != RecitationSubmissionStatus.loading;
-  }
+  bool get canSubmit => part != null && rating != null && !isSaving;
 
   /// A change made by the user. [edited] lists the fields whose old error no
-  /// longer applies.
+  /// longer applies. It also ends the previous attempt, so its failure is not
+  /// announced again.
   RecitationFormState copyWith({
     RecitationFormTab? selectedTab,
-    int? fromPage,
-    int? toPage,
-    SurahModel? selectedSurah,
+    PageRange? pages,
+    SurahModel? surah,
+    int? fromAyah,
+    int? toAyah,
     RecitationRating? rating,
     Set<String> edited = const {},
-  }) {
-    return RecitationFormState(
-      selectedTab: selectedTab ?? this.selectedTab,
-      fromPage: fromPage ?? this.fromPage,
-      toPage: toPage ?? this.toPage,
-      selectedSurah: selectedSurah ?? this.selectedSurah,
-      rating: rating ?? this.rating,
-      fieldErrors: {
-        for (final e in fieldErrors.entries)
-          if (!edited.contains(e.key)) e.key: e.value,
-      },
-      // Any interaction ends the previous attempt, so its failure is not
-      // announced again.
-    );
-  }
+  }) => RecitationFormState(
+    selectedTab: selectedTab ?? this.selectedTab,
+    pages: pages ?? this.pages,
+    surah: surah ?? this.surah,
+    fromAyah: fromAyah ?? this.fromAyah,
+    toAyah: toAyah ?? this.toAyah,
+    rating: rating ?? this.rating,
+    fieldErrors: {
+      for (final e in fieldErrors.entries)
+        if (!edited.contains(e.key)) e.key: e.value,
+    },
+  );
 
-  /// Returns a copy with the submission status updated, keeping all
-  /// form fields as they are.
+  /// The same inputs with a new submission status.
   RecitationFormState withStatus({
     required RecitationSubmissionStatus status,
     Failure? failure,
     SaveOutcome? outcome,
-  }) {
-    return RecitationFormState(
-      selectedTab: selectedTab,
-      fromPage: fromPage,
-      toPage: toPage,
-      selectedSurah: selectedSurah,
-      rating: rating,
-      submissionStatus: status,
-      failure: failure,
-      fieldErrors: failure?.fieldErrors ?? const {},
-      outcome: outcome,
-    );
-  }
+  }) => RecitationFormState(
+    selectedTab: selectedTab,
+    pages: pages,
+    surah: surah,
+    fromAyah: fromAyah,
+    toAyah: toAyah,
+    rating: rating,
+    submissionStatus: status,
+    failure: failure,
+    fieldErrors: failure?.fieldErrors ?? const {},
+    outcome: outcome,
+  );
 }
