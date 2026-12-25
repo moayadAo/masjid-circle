@@ -84,6 +84,27 @@ void main() {
     await cubit.close();
   });
 
+  test(
+    'a failed refresh keeps what is on screen, unless told not to',
+    () async {
+      final cubit = _Numbers()..server = (_) async => _page([1, 2], more: true);
+      await cubit.load();
+      cubit.server = (_) async => const Left(OfflineFailure());
+      await cubit.refresh();
+      expect(cubit.state.items, [1, 2]);
+      expect(cubit.state.failure, isA<OfflineFailure>());
+      // And the reader can go on from there.
+      cubit.server = (page) async => _page([page]);
+      await cubit.loadMore();
+      expect(cubit.state.items, [1, 2, 2]);
+
+      cubit.server = (_) async => const Left(OfflineFailure());
+      await cubit.refresh(keep: false);
+      expect(cubit.state.items, isNull);
+      await cubit.close();
+    },
+  );
+
   test('more pages are added; a failed one can be asked for again', () async {
     final cubit = _Numbers()..server = (_) async => _page([1, 2], more: true);
     await cubit.load();

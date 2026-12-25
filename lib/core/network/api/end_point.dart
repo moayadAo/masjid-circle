@@ -52,8 +52,9 @@ class EndPoint {
   static const _examiner = '$_v1/teacher';
   static const examinerStudents = '$_examiner/students';
   static const studentByBarcode = '$examinerStudents/by-barcode';
-  static String studentJuzExams(int studentId) =>
-      '$examinerStudents/$studentId/juz-exams';
-  static const juzExams = '$_examiner/juz-exams';
-  static String juzExam(int id) => '$juzExams/$id';
+
+  // Exams. A teacher reads those of their own circles, an examiner the mosque's.
+  static const circleExams = '$_v1/juz-exams';
+  static const mosqueExams = '$_examiner/juz-exams';
+  static String mosqueExam(int id) => '$mosqueExams/$id';
 }

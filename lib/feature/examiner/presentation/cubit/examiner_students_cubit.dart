@@ -33,13 +33,13 @@ class ExaminerStudentsCubit extends PagedListCubit<ExaminerStudentModel> {
       if (isClosed || search == _search) return;
       _search = search;
       // The old names stay until the answer, so the search box keeps its place.
-      unawaited(refresh());
+      unawaited(refresh(keep: false));
     });
   }
 
   Future<void> showInactive({required bool show}) {
     _includeInactive = show;
-    return refresh();
+    return refresh(keep: false);
   }
 
   @override

@@ -24,6 +24,9 @@ class Routes {
   static const studentProfile = '/student/:studentId';
   static String studentProfilePath(int studentId) => '/student/$studentId';
 
+  static const studentExams = '/student/:studentId/exams';
+  static String studentExamsPath(int studentId) => '/student/$studentId/exams';
+
   // Points
   static const pointsLedger = '/student/:studentId/points';
   static String pointsLedgerPath(int studentId) => '/student/$studentId/points';
@@ -36,5 +39,5 @@ class Routes {
   // Examiner
   static const examinerHome = '/examiner-home';
   static const studentJuzExams = '/examiner-students/:studentId/juz-exams';
-  static const juzExamForm = '/juz-exam-form';
+  static const examForm = '/exam-form';
 }

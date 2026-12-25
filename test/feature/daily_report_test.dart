@@ -36,4 +36,27 @@ void main() {
     expect(find.text('ص 570–571'), findsOneWidget);
     expect(find.byType(Icon), findsNothing);
   });
+
+  testWidgets('T4: an Awqaf exam counts as having recited that day', (
+    tester,
+  ) async {
+    DailyReportStudentModel student(List<Object> exams) =>
+        DailyReportStudentModel.fromJson({
+          'student_id': 1,
+          'recitations_by_rating': {'excellent': <Object>[]},
+          'awqaf_exams': exams,
+        });
+    expect(student([]).didNotReciteToday, isTrue);
+    final taken = student([
+      {
+        'range_label': 'الأجزاء 28–30',
+        'score': 92,
+        'max_score': 100,
+        'rating': 'excellent',
+      },
+    ]);
+    expect(taken.didNotReciteToday, isFalse);
+    await show(tester, taken.recitationsByRating.excellent.single);
+    expect(find.text('أوقاف، الأجزاء 28–30، 92 / 100'), findsOneWidget);
+  });
 }

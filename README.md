@@ -22,6 +22,18 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 # Release Notes
 
+## Version 1.10.0
+
+Needs the V1.2 server.
+
+* اختبارات الأوقاف: مجموعة أجزاء بدرجة واسم المختبِر، وتُحفظ دون إنترنت مثل اختبار الجزء
+* الأستاذ يرى اختبارات طلابه: تبويب في الحلقة، وقسم في ملف الطالب
+* المختبر: تعديل الاختبار وحذفه في الدورة الحالية لمن له الصلاحية، وتصحيح اختبار رفضه الخادم
+* تصفية الاختبارات حسب النوع والتقييم والجزء والفترة والترتيب
+* اختبارات الأوقاف تظهر في التقرير اليومي
+* A failed refresh keeps the list that is on screen
+* Errors are shown in full, also with large text
+
 ## Version 1.9.0
 
 Needs the V1.2 server.

@@ -3,11 +3,13 @@ import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details/attendance_sessions_tab.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details/students_tab.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_recitations_tab.dart';
+import 'package:masjid/feature/exams/widgets/circle_exams_tab.dart';
 
 enum CircleTab {
   sessions('جلسات الحضور'),
   students('الطلاب'),
-  recitations('تسميع');
+  recitations('تسميع'),
+  exams('الاختبارات');
 
   const CircleTab(this.label);
   final String label;
@@ -17,6 +19,7 @@ enum CircleTab {
       sessions,
     students,
     if (access.can('can_view_recitations')) recitations,
+    if (access.hasPermission('index juz exams')) exams,
   ];
 }
 
@@ -43,6 +46,9 @@ class CircleDetailsTabs extends StatelessWidget {
             color: AppColor.surfaceContainerLowest,
             child: TabBar(
               controller: tabController,
+              // Four names do not fit beside each other on a small phone.
+              isScrollable: tabs.length > 3,
+              tabAlignment: tabs.length > 3 ? TabAlignment.start : null,
               labelColor: AppColor.primary,
               unselectedLabelColor: AppColor.outline,
               indicatorColor: AppColor.primaryContainer,
@@ -63,6 +69,7 @@ class CircleDetailsTabs extends StatelessWidget {
                       circleId: circleId,
                       circleName: circleName,
                     ),
+                    CircleTab.exams => CircleExamsTab(circleId: circleId),
                   },
               ],
             ),

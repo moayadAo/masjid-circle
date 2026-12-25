@@ -3,6 +3,8 @@ import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/widgets/confirm_dialog.dart';
+import 'package:masjid/feature/exams/data/model/exam_form_args.dart';
+import 'package:masjid/feature/exams/data/model/exam_input.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_input.dart';
 import 'package:masjid/feature/sync_center/presentation/cubit/sync_center_cubit.dart';
@@ -17,6 +19,12 @@ class OpCard extends StatelessWidget {
   const OpCard({super.key, required this.op});
 
   final OutboxOp op;
+
+  static const _editable = {
+    OpType.recitationCreate,
+    OpType.recitationUpdate,
+    OpType.juzExamCreate,
+  };
 
   Future<void> _discard(BuildContext context) async {
     final cubit = context.read<SyncCenterCubit>();
@@ -33,6 +41,18 @@ class OpCard extends StatelessWidget {
   }
 
   void _edit(BuildContext context) {
+    if (op.type == OpType.juzExamCreate) {
+      context.push(
+        Routes.examForm,
+        extra: ExamFormArgs.correct(
+          ExamInput.fromJson(op.payload),
+          studentName: op.studentName ?? '',
+          circleName: op.circleName,
+          replaces: op.entityId,
+        ),
+      );
+      return;
+    }
     final input = RecitationInput.fromJson(op.payload);
     context.push(
       Routes.recitationForm,
@@ -72,9 +92,7 @@ class OpCard extends StatelessWidget {
             onPressed: () => cubit.retry(op),
             child: const Text('إعادة المحاولة'),
           ),
-        if (reason.canEdit &&
-            (op.type == OpType.recitationCreate ||
-                op.type == OpType.recitationUpdate))
+        if (reason.canEdit && _editable.contains(op.type))
           FilledButton(
             onPressed: () => _edit(context),
             child: const Text('تعديل'),

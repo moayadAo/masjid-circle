@@ -103,7 +103,7 @@ class ReportRatingChip extends StatelessWidget {
           .map((j) => j.name) // j.nameArabic ?? 'جزء ${j.id}')
           .join('، ');
     }
-    return '';
+    return entry.awqafExams.join('، ');
   }
 
   @override

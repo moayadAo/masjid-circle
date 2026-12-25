@@ -40,12 +40,20 @@ class RouteAccess {
         a.can('can_create_recitation') || a.can('can_update_recitation'),
     Routes.helperCircle: hasHelperCircles,
     Routes.studentProfile: (a) => a.hasFeature('mobile_student_profile'),
+    Routes.studentExams: (a) =>
+        a.hasFeature('mobile_student_profile') &&
+        a.hasPermission('index juz exams'),
     Routes.pointsLedger: (a) => a.hasFeature('mobile_student_profile'),
     Routes.rewardGrants: (a) => a.can('can_grant_rewards'),
     Routes.examinerHome: hasExaminerArea,
     Routes.studentJuzExams: hasExaminerArea,
     Routes.syncCenter: (a) => homeFor(a) != Routes.noAccess,
-    Routes.juzExamForm: (a) => a.can('can_create_juz_exam'),
+    Routes.examForm: (a) => const [
+      'can_create_juz_exam',
+      'can_update_juz_exam',
+      'can_create_awqaf_exam',
+      'can_update_awqaf_exam',
+    ].any(a.can),
   };
 
   static bool allows(String? routePattern, AccessContext access) =>

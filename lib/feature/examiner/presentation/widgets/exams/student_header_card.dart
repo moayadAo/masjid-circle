@@ -11,7 +11,7 @@ class StudentHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.all(16.w),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: AppColor.surfaceContainerLowest,
@@ -49,7 +49,10 @@ class StudentHeaderCard extends StatelessWidget {
                   StudentStatusBadge(status: student.status),
                 ],
                 6.sbH,
-                Row(
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (student.circle != null)
                       Container(
@@ -70,7 +73,6 @@ class StudentHeaderCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    8.sbW,
                     Text(
                       '#${student.publicCode}',
                       style: AppTextStyle.labelLg(

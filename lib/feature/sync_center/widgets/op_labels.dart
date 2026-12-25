@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/sync_op.dart';
+import 'package:masjid/feature/exams/data/model/exam.dart';
+import 'package:masjid/feature/exams/data/model/exam_input.dart';
 import 'package:masjid/shared/models/recitation_model.dart';
 import 'package:masjid/shared/models/record_labels.dart';
 
@@ -12,7 +14,7 @@ extension OpLabels on OutboxOp {
     OpType.recitationCreate => 'تسميع',
     OpType.recitationUpdate => 'تعديل تسميع',
     OpType.recitationDelete => 'حذف تسميع',
-    OpType.juzExamCreate => 'اختبار جزء',
+    OpType.juzExamCreate => ExamType.parse(payload['exam_type']).label,
   };
 
   IconData get icon => switch (type) {
@@ -41,8 +43,7 @@ extension OpLabels on OutboxOp {
     OpType.recitationCreate ||
     OpType.recitationUpdate => recitationContent(payload),
     OpType.recitationDelete => null,
-    OpType.juzExamCreate =>
-      'الجزء ${payload['juz_number']}، ${ratingLabel('${payload['rating']}')}',
+    OpType.juzExamCreate => _examContent(payload),
   };
 
   /// Why the server refused it, and what to do about it.
@@ -64,6 +65,17 @@ extension OpLabels on OutboxOp {
     if (state == OpState.rejected) 'السبب: $refusalText',
     'رقم العملية: $opId',
   ].join('\n');
+}
+
+String _examContent(Map<String, dynamic> payload) {
+  final exam = ExamInput.fromJson(payload);
+  final from = exam.fromJuz ?? exam.toJuz;
+  return [
+    if (from == exam.toJuz) 'الجزء $from' else 'الأجزاء $from–${exam.toJuz}',
+    ?exam.rating?.label,
+    ?scoreLabel(exam.score, exam.maxScore),
+    exam.passedAt,
+  ].join('، ');
 }
 
 /// Both sides of a conflict: the payload here, and the record there.

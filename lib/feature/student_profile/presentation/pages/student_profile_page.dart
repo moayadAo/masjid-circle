@@ -1,9 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/access/access_builder.dart';
+import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/remote/remote_cubit.dart';
+import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
 import 'package:masjid/core/widgets/page_app_bar.dart';
+import 'package:masjid/feature/exams/data/model/exam_filter.dart';
+import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
+import 'package:masjid/feature/exams/widgets/student_exams_section.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_detail_model.dart';
 import 'package:masjid/feature/student_profile/data_source/remote/student_profile_service.dart';
@@ -16,6 +22,7 @@ import 'package:masjid/feature/student_profile/widgets/student_profile_header.da
 import 'package:masjid/feature/student_profile/widgets/student_profile_shimmer.dart';
 import 'package:masjid/feature/student_profile/widgets/student_recitations_section.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
 
 typedef _StudentCubit = RemoteCubit<StudentDetailModel>;
 
@@ -40,6 +47,11 @@ class StudentProfilePage extends StatelessWidget {
             repository: getIt(),
             studentId: studentId,
           )..load(),
+        ),
+        BlocProvider(
+          create: (_) =>
+              ExamsCubit(repository: getIt(), scope: OwnStudentExams(studentId))
+                ..load(),
         ),
       ],
       child: const _StudentProfileView(),
@@ -144,6 +156,9 @@ class _ErrorScaffold extends StatelessWidget {
   }
 }
 
+bool _seesExams(AccessContext access) =>
+    RouteAccess.allows(Routes.studentExams, access);
+
 class _StudentProfileScaffold extends StatelessWidget {
   final StudentDetailModel student;
   final ScrollController scrollController;
@@ -181,6 +196,8 @@ class _StudentProfileScaffold extends StatelessWidget {
         onRefresh: () => Future.wait([
           context.read<_StudentCubit>().load(),
           context.read<RecitationsCubit>().refresh(),
+          if (_seesExams(UserSession.access))
+            context.read<ExamsCubit>().refresh(),
         ]),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -218,6 +235,18 @@ class _StudentProfileScaffold extends StatelessWidget {
               // ── Contact card ──────────────────────────────
               _ContactCard(student: student),
               const SizedBox(height: AppSpacing.lg),
+
+              AccessBuilder(
+                builder: (_, access) => _seesExams(access)
+                    ? Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        child: StudentExamsSection(
+                          studentId: student.id,
+                          studentName: student.fullName,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
 
               // ── Recitations section ───────────────────────
               const StudentRecitationsSection(),

@@ -1,10 +1,11 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/shared/models/record_labels.dart';
 
-class RecitationRatingBadge extends StatelessWidget {
-  final String rating; // good | very_good | excellent
+class RatingBadge extends StatelessWidget {
+  /// `excellent`, `very_good`, `good` or `failed`.
+  final String rating;
 
-  const RecitationRatingBadge({super.key, required this.rating});
+  const RatingBadge({super.key, required this.rating});
 
   Color get _background {
     switch (rating) {
