@@ -1,9 +1,9 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/circles/data_source/model/circle_student_model.dart';
+import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/routing/app_router.dart';
 
 class StudentListItemWidget extends StatelessWidget {
-  final CircleStudentModel student;
+  final LocalStudent student;
   final bool canOpenProfile;
 
   /// Opens the recitation form. Null hides the button.
@@ -39,7 +39,7 @@ class StudentListItemWidget extends StatelessWidget {
           children: [
             // Avatar
             _StudentAvatar(
-              letter: student.avatarLetter,
+              letter: student.fullName.characters.firstOrNull ?? '؟',
               status: student.status,
             ),
             const SizedBox(width: AppSpacing.md),

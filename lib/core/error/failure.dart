@@ -12,6 +12,9 @@ sealed class Failure implements Exception {
   final String message;
   final String? errorCode;
 
+  /// The server did not hear us, or we did not hear it.
+  bool get isUnreachable => this is OfflineFailure || this is TimeoutFailure;
+
   /// Turns anything caught around an API call into a [Failure].
   factory Failure.from(Object error, [StackTrace? stackTrace]) {
     if (error is Failure) return error;

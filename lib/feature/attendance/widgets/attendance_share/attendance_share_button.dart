@@ -1,7 +1,7 @@
 // attendance_share_button.dart
 
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import './attendance_share_controller.dart';
 
 class AttendanceShareButton extends StatefulWidget {

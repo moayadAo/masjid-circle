@@ -1,7 +1,7 @@
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
-
+import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
 
@@ -27,10 +27,6 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
     ),
     _NavTab(title: 'اختبارات الأجزاء', icon: Icons.quiz_rounded),
   ];
-  Future<void> _handleLogoutPressed() async {
-    final shouldLogout = await showLogoutConfirmDialog(context);
-    if (!mounted || !shouldLogout) return;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +36,7 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
           ? AppBar(
               title: const Text('طلاب المسجد'),
               actions: [
+                const SyncBadge(color: AppColor.background),
                 AccessBuilder(
                   builder: (context, access) =>
                       RouteAccess.hasCirclesArea(access)
@@ -55,7 +52,8 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.logout, color: AppColor.background),
-                  onPressed: _handleLogoutPressed,
+                  tooltip: 'تسجيل الخروج',
+                  onPressed: () => showLogoutConfirmDialog(context),
                 ),
               ],
             )

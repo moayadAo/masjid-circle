@@ -35,10 +35,8 @@ class LogoutLoadingState extends AuthState {}
 
 class LogoutSuccessState extends AuthState {}
 
-class LogoutFailureState extends AuthState {
-  final String errMessage;
-  LogoutFailureState({required this.errMessage});
-}
+/// Still signed in: some saves could not be sent.
+class LogoutUnsentState extends AuthState {}
 
 // ─── Password Visibility ─────────────────────────────────
 class TogglePasswordVisibilityState extends AuthState {

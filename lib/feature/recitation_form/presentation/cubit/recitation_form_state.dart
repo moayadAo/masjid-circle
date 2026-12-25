@@ -1,8 +1,6 @@
-// recitation_form_state.dart
-
 import 'package:masjid/core/error/failure.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
 
-import '../../data/models/recitation_model.dart';
 import '../../data/models/surah_model.dart';
 
 /// Which tab of the recitation form is active.
@@ -12,7 +10,6 @@ enum RecitationFormTab { pages, surah }
 enum RecitationRating { good, veryGood, excellent, failed }
 
 extension RecitationRatingApi on RecitationRating {
-  /// Value expected by the API (`good` | `very_good` | `excellent`).
   String get apiValue {
     switch (this) {
       case RecitationRating.good:
@@ -52,9 +49,8 @@ class RecitationFormState {
   /// Server messages by field name, until the field is edited.
   final Map<String, String> fieldErrors;
 
-  /// The server asked us to wait before trying again.
-  final bool coolingDown;
-  final RecitationModel? result;
+  /// What became of the save, once it is done.
+  final SaveOutcome? outcome;
 
   const RecitationFormState({
     this.selectedTab = RecitationFormTab.pages,
@@ -65,8 +61,7 @@ class RecitationFormState {
     this.submissionStatus = RecitationSubmissionStatus.idle,
     this.failure,
     this.fieldErrors = const {},
-    this.coolingDown = false,
-    this.result,
+    this.outcome,
   });
 
   /// Inputs on screen now. Errors about anything else go to the banner.
@@ -88,7 +83,6 @@ class RecitationFormState {
 
     return hasContent &&
         rating != null &&
-        !coolingDown &&
         submissionStatus != RecitationSubmissionStatus.loading;
   }
 
@@ -100,7 +94,6 @@ class RecitationFormState {
     int? toPage,
     SurahModel? selectedSurah,
     RecitationRating? rating,
-    bool? coolingDown,
     Set<String> edited = const {},
   }) {
     return RecitationFormState(
@@ -109,7 +102,6 @@ class RecitationFormState {
       toPage: toPage ?? this.toPage,
       selectedSurah: selectedSurah ?? this.selectedSurah,
       rating: rating ?? this.rating,
-      coolingDown: coolingDown ?? this.coolingDown,
       fieldErrors: {
         for (final e in fieldErrors.entries)
           if (!edited.contains(e.key)) e.key: e.value,
@@ -124,8 +116,7 @@ class RecitationFormState {
   RecitationFormState withStatus({
     required RecitationSubmissionStatus status,
     Failure? failure,
-    bool coolingDown = false,
-    RecitationModel? result,
+    SaveOutcome? outcome,
   }) {
     return RecitationFormState(
       selectedTab: selectedTab,
@@ -136,8 +127,7 @@ class RecitationFormState {
       submissionStatus: status,
       failure: failure,
       fieldErrors: failure?.fieldErrors ?? const {},
-      coolingDown: coolingDown,
-      result: result,
+      outcome: outcome,
     );
   }
 }

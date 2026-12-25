@@ -2,18 +2,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/error/submit_cooldown.dart';
+import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final AuthService authService;
+  final SyncEngine engine;
+  static const _idlePatience = Duration(seconds: 5);
+
   final SubmitCooldown _cooldown = SubmitCooldown();
 
   bool _isPasswordVisible = false;
   bool get isPasswordVisible => _isPasswordVisible;
 
-  AuthCubit({required this.authService}) : super(AuthInitialState());
+  AuthCubit({required this.authService, required this.engine})
+    : super(AuthInitialState());
 
   // ─── Login ───────────────────────────────────────────────
   Future<void> login({
@@ -78,26 +83,31 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   // ─── Logout ──────────────────────────────────────────────
-  Future<void> logout() async {
+  /// Ends the session on this phone, with or without the server: a teacher
+  /// handing the phone over has to be able to leave without a connection.
+  ///
+  /// With [syncFirst] it stays signed in when something could not be sent.
+  Future<void> logout({bool syncFirst = false}) async {
+    if (state is LogoutLoadingState) return;
     emit(LogoutLoadingState());
 
-    final result = await authService.logout();
+    if (syncFirst) {
+      await engine.sync();
+      final unsent = await engine.unsent();
+      if (unsent > 0) {
+        emit(LogoutUnsentState());
+        return;
+      }
+    }
 
-    await result.fold(
-      (failure) async {
-        // The server already forgot this session: nothing left to end.
-        if (failure is SessionExpiredFailure) {
-          await UserSession.clear();
-          emit(LogoutSuccessState());
-        } else {
-          emit(LogoutFailureState(errMessage: failure.message));
-        }
-      },
-      (_) async {
-        await UserSession.clear();
-        emit(LogoutSuccessState());
-      },
-    );
+    // Asked now: a session the server already ended is cleared by its answer.
+    final userId = UserSession.userId;
+    await authService.logout();
+    // An answer still on its way would write to the database being deleted.
+    await engine.idle().timeout(_idlePatience, onTimeout: () {});
+    await UserSession.clear();
+    if (userId != null) await engine.store.wipe(userId);
+    emit(LogoutSuccessState());
   }
 
   // ─── UI Helpers ──────────────────────────────────────────

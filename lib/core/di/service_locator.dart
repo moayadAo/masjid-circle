@@ -5,8 +5,8 @@ import 'package:masjid/core/di/register_services.dart';
 
 final getIt = GetIt.instance;
 
-Future<void> initServiceLocator() async {
-  await registerCore(getIt);
+void initServiceLocator() {
+  registerCore(getIt);
   registerServices(getIt);
   registerBlocs(getIt);
 }

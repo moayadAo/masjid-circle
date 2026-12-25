@@ -41,5 +41,5 @@ extension FormFailure on Failure {
   };
 
   /// Whether sending the same data again can succeed.
-  bool get canRetry => this is OfflineFailure || this is TimeoutFailure;
+  bool get canRetry => isUnreachable;
 }

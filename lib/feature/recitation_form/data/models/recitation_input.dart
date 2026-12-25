@@ -20,6 +20,23 @@ class RecitationInput {
     this.notes,
   });
 
+  /// The other way round of [toJson].
+  factory RecitationInput.fromJson(Map<String, dynamic> json) =>
+      RecitationInput(
+        cycleId: json['cycle_id'] as int,
+        circleId: json['circle_id'] as int,
+        studentId: json['student_id'] as int,
+        recitationType: json['recitation_type'] as String,
+        rating: json['rating'] as String,
+        recitedAt: json['recited_at'] as String,
+        fromPage: json['from_page'] as int?,
+        toPage: json['to_page'] as int?,
+        surahId: json['surah_id'] as int?,
+        fromAyah: json['from_ayah'] as int?,
+        toAyah: json['to_ayah'] as int?,
+        notes: json['notes'] as String?,
+      );
+
   final int cycleId;
   final int circleId;
   final int studentId;

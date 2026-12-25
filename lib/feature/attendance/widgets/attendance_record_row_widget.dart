@@ -1,5 +1,6 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/shared/models/record_labels.dart';
 
 class AttendanceRecordRowWidget extends StatelessWidget {
   final AttendanceRecordModel record;
@@ -61,11 +62,13 @@ class AttendanceRecordRowWidget extends StatelessWidget {
             flex: 4,
             child: Row(
               children: [
-                _Avatar(letter: record.student.avatarLetter),
+                _Avatar(
+                  letter: record.studentName.characters.firstOrNull ?? '؟',
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    record.student.fullName,
+                    record.studentName,
                     style: AppTextStyle.bodyMd(
                       context,
                     ).copyWith(color: AppColor.onSurface),
@@ -85,6 +88,7 @@ class AttendanceRecordRowWidget extends StatelessWidget {
                 final s = _statuses[i];
                 final isSelected = record.status == s;
                 return _StatusButton(
+                  label: '${record.studentName}، ${attendanceLabel(s)}',
                   icon: _icons[i],
                   isSelected: isSelected,
                   activeColor: _activeColor(s),
@@ -125,6 +129,8 @@ class _Avatar extends StatelessWidget {
 }
 
 class _StatusButton extends StatelessWidget {
+  /// Read aloud: four icons in a row say nothing to a screen reader.
+  final String label;
   final IconData icon;
   final bool isSelected;
   final Color activeColor;
@@ -132,6 +138,7 @@ class _StatusButton extends StatelessWidget {
   final VoidCallback onTap;
 
   const _StatusButton({
+    required this.label,
     required this.icon,
     required this.isSelected,
     required this.activeColor,
@@ -141,26 +148,32 @@ class _StatusButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isSelected ? activeColor : AppColor.surfaceContainerLow,
-          border: Border.all(
-            color: isSelected
-                ? activeIconColor.withValues(alpha: 0.4)
-                : Colors.transparent,
-            width: 1.5,
+    return Semantics(
+      container: true,
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isSelected ? activeColor : AppColor.surfaceContainerLow,
+            border: Border.all(
+              color: isSelected
+                  ? activeIconColor.withValues(alpha: 0.4)
+                  : Colors.transparent,
+              width: 1.5,
+            ),
           ),
-        ),
-        child: Icon(
-          icon,
-          size: AppIconSize.sm,
-          color: isSelected ? activeIconColor : AppColor.outline,
+          child: Icon(
+            icon,
+            size: AppIconSize.sm,
+            color: isSelected ? activeIconColor : AppColor.outline,
+          ),
         ),
       ),
     );

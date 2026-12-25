@@ -9,6 +9,10 @@ class EndPoint {
   static const me = '$_v1/auth/me';
   static const logout = '$_v1/auth/logout';
 
+  // Working offline
+  static const snapshot = '$_v1/offline/bootstrap';
+  static const sync = '$_v1/sync';
+
   // Circles and students
   static const myCircles = '$_v1/my-circles';
   static String circleStudents(int circleId) =>

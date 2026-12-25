@@ -2,11 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/app_info/app_info.dart';
+import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/network/submission_key.dart';
-import 'package:masjid/core/storage/hive_key.dart';
+import 'package:masjid/core/storage/token_store.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
 import 'package:masjid/feature/auth/session/session_coordinator.dart';
@@ -17,10 +18,9 @@ import '../support/harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late FakeHive hive;
 
   setUp(() async {
-    hive = useFakeSession();
+    useFakeSession();
     await UserSession.clear();
   });
 
@@ -52,7 +52,8 @@ void main() {
 
     await expectLater(net.api.get('/x'), throwsA(isA<SessionExpiredFailure>()));
     expect(await event, isA<SessionExpired>());
-    expect(hive.values.containsKey(HiveKey.token), isFalse);
+    expect(UserSession.token, isNull);
+    expect(await getIt<TokenStore>().read(), isNull);
     expect(UserSession.isSignedIn, isFalse);
   });
 
@@ -65,7 +66,7 @@ void main() {
 
     await expectLater(net.api.get('/x'), throwsA(isA<ForbiddenFailure>()));
     expect(await event, isA<AccessDenied>());
-    expect(hive.values[HiveKey.token], 'tok');
+    expect(UserSession.token, 'tok');
   });
 
   test(

@@ -1,214 +1,252 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/core/widgets/confirm_dialog.dart';
+import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/core/widgets/offline_notice.dart';
+import 'package:masjid/core/widgets/save_feedback.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_cubit.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_state.dart';
-import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_cubit.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_header_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_record_row_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_session_page_shimmer.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_share/attendance_share_button.dart';
 import 'package:masjid/routing/app_router.dart';
 
-class AttendanceSessionPage extends StatefulWidget {
-  final int sessionId;
+/// Marking the attendance of one session.
+class AttendanceSessionPage extends StatelessWidget {
+  const AttendanceSessionPage({super.key, required this.localId});
 
-  /// When navigating from create — pass session directly to skip fetch
-  final AttendanceSessionModel? preloadedSession;
-
-  const AttendanceSessionPage({
-    super.key,
-    required this.sessionId,
-    this.preloadedSession,
-  });
+  final String localId;
 
   @override
-  State<AttendanceSessionPage> createState() => _AttendanceSessionPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          AttendanceDetailCubit(repository: getIt(), localId: localId)..load(),
+      child: const _AttendanceView(),
+    );
+  }
 }
 
-class _AttendanceSessionPageState extends State<AttendanceSessionPage> {
-  @override
-  void initState() {
-    super.initState();
-    final cubit = context.read<AttendanceDetailCubit>();
-    if (widget.preloadedSession != null) {
-      cubit.loadFromSession(widget.preloadedSession!);
-    } else {
-      cubit.loadSession(sessionId: widget.sessionId);
+class _AttendanceView extends StatelessWidget {
+  const _AttendanceView();
+
+  void _onState(BuildContext context, AttendanceDetailState state) {
+    final outcome = state.outcome;
+    if (outcome != null) {
+      showSaveOutcome(context, outcome, saved: 'تم حفظ سجل الحضور');
+      if (state.step == AttendanceStep.ready) {
+        final message = outcome.refusalMessage;
+        if (message != null) AppToast.error(context, message);
+      }
+    }
+    if (state.step == AttendanceStep.saved ||
+        state.step == AttendanceStep.discarded) {
+      context.pop();
     }
   }
 
-  void _onSubmit() {
-    context.read<AttendanceDetailCubit>().submitAllRecords();
+  Future<void> _leave(BuildContext context) async {
+    final leave = await confirm(
+      context,
+      title: 'لديك تعديلات لم تُحفظ',
+      message: 'إذا خرجت الآن فستضيع التعديلات التي أجريتها على الحضور.',
+      yes: 'خروج دون حفظ',
+      no: 'متابعة التعديل',
+    );
+    if (leave && context.mounted) context.pop();
+  }
+
+  Future<void> _discard(BuildContext context) async {
+    final cubit = context.read<AttendanceDetailCubit>();
+    final discard = await confirm(
+      context,
+      title: 'حذف هذه الجلسة؟',
+      message: 'لم تُحفظ هذه الجلسة بعد. سيُحذف ما سجّلته من حضور فيها.',
+      yes: 'حذف',
+      no: 'إلغاء',
+    );
+    if (discard) await cubit.discardDraft();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: AppColor.background,
-        appBar: AppBar(
-          backgroundColor: AppColor.surfaceContainerLowest,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColor.primary),
-            onPressed: () => context.pop(),
-          ),
-          title: Text(
-            'تسجيل الحضور',
-            style: AppTextStyle.headlineMd(
-              context,
-            ).copyWith(color: AppColor.primary),
-          ),
-          actions: [
-            // ── Share full attendance table as image ──────────
-            BlocBuilder<AttendanceDetailCubit, AttendanceDetailState>(
-              buildWhen: (_, state) =>
-                  state is LoadSessionSuccessState ||
-                  state is RecordStatusChangedState ||
-                  state is SubmitRecordsSuccessState,
-              builder: (context, state) {
-                final session = context.read<AttendanceDetailCubit>().session;
-                if (session == null) return const SizedBox.shrink();
-
-                return Padding(
-                  padding: const EdgeInsets.only(left: AppSpacing.md),
-                  child: AttendanceShareButton(session: session),
-                );
-              },
-            ),
-          ],
-        ),
-        body: BlocConsumer<AttendanceDetailCubit, AttendanceDetailState>(
-          listener: (context, state) {
-            if (state is SubmitRecordsSuccessState) {
-              AppToast.success(context, 'تم حفظ سجل الحضور بنجاح');
-              context
-                  .pop(); // Navigate back to the previous page after successful submission
-              context
-                  .read<
-                    AttendanceSessionsCubit
-                  >(); // Refresh the sessions list on the previous page
-            }
-            if (state is SubmitRecordsFailureState) {
-              AppToast.error(context, state.errMessage);
-            }
+    return BlocConsumer<AttendanceDetailCubit, AttendanceDetailState>(
+      listener: _onState,
+      builder: (context, state) {
+        final cubit = context.read<AttendanceDetailCubit>();
+        final session = state.session;
+        return PopScope(
+          canPop:
+              state.step != AttendanceStep.ready || !cubit.hasUnsavedChanges,
+          onPopInvokedWithResult: (popped, _) {
+            if (!popped) _leave(context);
           },
-          builder: (context, state) {
-            if (state is LoadSessionLoadingState) {
-              return const AttendanceSessionPageShimmer();
-            }
-            if (state is LoadSessionFailureState) {
-              return AppErrorWidget(
-                message: state.errMessage,
-                onRetry: () => context
-                    .read<AttendanceDetailCubit>()
-                    .loadSession(sessionId: widget.sessionId),
-              );
-            }
-
-            final session = state is LoadSessionSuccessState
-                ? state.session
-                : state is RecordStatusChangedState
-                ? state.session
-                : state is SubmitRecordsSuccessState
-                ? state.session
-                : context.read<AttendanceDetailCubit>().session;
-
-            if (session == null) return const SizedBox.shrink();
-            final records = session.sortedRecords;
-
-            return Column(
-              children: [
-                // ── Session info header ───────────────────
-                AttendanceHeaderWidget(session: session),
-
-                // ── Column labels row ─────────────────────
-                _ColumnLabelsRow(),
-
-                // ── Students list ─────────────────────────
-                Expanded(
-                  child: ListView.separated(
-                    padding: EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      AppSpacing.sm,
-                      AppSpacing.md,
-                      MediaQuery.of(context).padding.bottom + 72,
-                    ),
-                    itemCount: records.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (_, i) => AccessBuilder(
-                      builder: (context, access) => IgnorePointer(
-                        ignoring: !access.can('can_take_attendance'),
-                        child: AttendanceRecordRowWidget(
-                          record: records[i],
-                          onStatusChanged: (newStatus) {
-                            context
-                                .read<AttendanceDetailCubit>()
-                                .changeRecordStatus(
-                                  studentId: records[i].studentId,
-                                  newStatus: newStatus,
-                                );
-                          },
-                        ),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              backgroundColor: AppColor.background,
+              appBar: AppBar(
+                backgroundColor: AppColor.surfaceContainerLowest,
+                elevation: 0,
+                leading: const BackButton(color: AppColor.primary),
+                title: Text(
+                  'تسجيل الحضور',
+                  style: AppTextStyle.headlineMd(
+                    context,
+                  ).copyWith(color: AppColor.primary),
+                ),
+                actions: [
+                  if (session != null && session.isDraft)
+                    IconButton(
+                      onPressed: () => _discard(context),
+                      tooltip: 'حذف الجلسة',
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: AppColor.primary,
                       ),
                     ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-        floatingActionButton: AccessBuilder(
-          builder: (context, access) {
-            if (!access.can('can_take_attendance')) {
-              return const SizedBox.shrink();
-            }
-            return BlocBuilder<AttendanceDetailCubit, AttendanceDetailState>(
-              buildWhen: (_, state) =>
-                  state is RecordStatusChangedState ||
-                  state is SubmitRecordsLoadingState ||
-                  state is SubmitRecordsSuccessState ||
-                  state is SubmitRecordsFailureState ||
-                  state is LoadSessionSuccessState,
-              builder: (context, state) {
-                final isLoading = state is SubmitRecordsLoadingState;
-                final coolingDown =
-                    state is SubmitRecordsFailureState && state.coolingDown;
-                return FloatingActionButton.extended(
-                  onPressed: isLoading || coolingDown ? null : _onSubmit,
-                  backgroundColor: AppColor.primaryContainer,
-                  foregroundColor: AppColor.onPrimary,
-                  icon: isLoading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            color: AppColor.onPrimary,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : const Icon(Icons.save_outlined),
-                  label: Text(
-                    'حفظ سجل الحضور',
-                    style: AppTextStyle.labelLg(
-                      context,
-                      AppColor.onPrimary,
-                      null,
+                  if (session != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: AppSpacing.md,
+                      ),
+                      child: AttendanceShareButton(session: session),
                     ),
-                  ),
-                );
+                ],
+              ),
+              body: switch ((session, state.loadFailure)) {
+                (final session?, _) => _Marks(session: session),
+                (null, final failure?) => AppErrorWidget(
+                  message: failure.message,
+                  onRetry: cubit.load,
+                ),
+                _ => const AttendanceSessionPageShimmer(),
               },
-            );
-          },
-        ),
+              floatingActionButton: AccessBuilder(
+                builder: (context, access) =>
+                    session == null ||
+                        !session.canEdit ||
+                        !access.can('can_take_attendance')
+                    ? const SizedBox.shrink()
+                    : _SaveButton(
+                        saving: state.step == AttendanceStep.saving,
+                        onPressed: cubit.save,
+                      ),
+              ),
+              floatingActionButtonLocation:
+                  FloatingActionButtonLocation.endFloat,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
 
-        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+class _SaveButton extends StatelessWidget {
+  const _SaveButton({required this.saving, required this.onPressed});
+
+  final bool saving;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FloatingActionButton.extended(
+      onPressed: saving ? null : onPressed,
+      backgroundColor: AppColor.primaryContainer,
+      foregroundColor: AppColor.onPrimary,
+      icon: saving
+          ? const LoadingIndicator(
+              width: 20,
+              height: 20,
+              color: AppColor.onPrimary,
+            )
+          : const Icon(Icons.save_outlined),
+      label: Text(
+        'حفظ سجل الحضور',
+        style: AppTextStyle.labelLg(context, AppColor.onPrimary, null),
       ),
+    );
+  }
+}
+
+class _Marks extends StatelessWidget {
+  const _Marks({required this.session});
+
+  final AttendanceSessionModel session;
+
+  Widget? _notice(BuildContext context) {
+    if (session.isLocked) {
+      return const NoticeStrip(
+        icon: Icons.lock_outline,
+        text: 'هذه الجلسة مقفلة، ولا يمكن تعديلها.',
+      );
+    }
+    return switch (session.sync) {
+      SyncMark.synced => null,
+      SyncMark.waiting => const NoticeStrip(
+        icon: Icons.schedule_rounded,
+        text: 'محفوظة على هذا الجهاز، وستُرسل عند عودة الاتصال.',
+      ),
+      SyncMark.refused => NoticeStrip(
+        icon: Icons.error_outline_rounded,
+        text: 'لم يقبل الخادم آخر حفظ لهذه الجلسة.',
+        action: 'السبب',
+        onAction: () => context.push(Routes.syncCenter),
+      ),
+      SyncMark.conflict => NoticeStrip(
+        icon: Icons.compare_arrows_rounded,
+        text: 'عدّل شخص آخر حضور بعض الطلاب. اختر القيمة الصحيحة أولًا.',
+        action: 'اختيار',
+        onAction: () => context.push(Routes.syncCenter),
+      ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final records = session.sortedRecords;
+    final notice = _notice(context);
+    return Column(
+      children: [
+        AttendanceHeaderWidget(session: session),
+        if (notice != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: notice,
+          ),
+        _ColumnLabelsRow(),
+        Expanded(
+          child: AccessBuilder(
+            builder: (context, access) => IgnorePointer(
+              ignoring: !session.canEdit || !access.can('can_take_attendance'),
+              child: ListView.separated(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  MediaQuery.of(context).padding.bottom + 72,
+                ),
+                itemCount: records.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.sm),
+                itemBuilder: (context, i) => AttendanceRecordRowWidget(
+                  record: records[i],
+                  onStatusChanged: (status) => context
+                      .read<AttendanceDetailCubit>()
+                      .mark(records[i].studentId, status),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

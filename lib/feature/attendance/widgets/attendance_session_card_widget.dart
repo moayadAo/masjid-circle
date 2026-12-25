@@ -1,5 +1,6 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/core/widgets/sync_mark_chip.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 
 class AttendanceSessionCardWidget extends StatelessWidget {
   final AttendanceSessionModel session;
@@ -28,12 +29,12 @@ class AttendanceSessionCardWidget extends StatelessWidget {
         AppColor.secondary,
       ),
       'draft' => (
-        'مسودة',
+        session.isDraft ? 'لم تُحفظ بعد' : 'مسودة',
         AppColor.tertiaryContainer,
         AppColor.onTertiaryContainer,
       ),
       'locked' => ('مقفلة', AppColor.surfaceVariant, AppColor.outline),
-      _ => (session.statusLabel, AppColor.surfaceVariant, AppColor.outline),
+      _ => (session.status, AppColor.surfaceVariant, AppColor.outline),
     };
   }
 
@@ -64,25 +65,13 @@ class AttendanceSessionCardWidget extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      '#${session.id}',
-                      style: AppTextStyle.labelLg(
-                        context,
-                        AppColor.primary,
-                        null,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      session.date,
-                      style: AppTextStyle.headlineMd(
-                        context,
-                      ).copyWith(color: AppColor.primary, fontSize: 16),
-                    ),
-                  ],
+                Text(
+                  session.date,
+                  style: AppTextStyle.headlineMd(
+                    context,
+                  ).copyWith(color: AppColor.primary, fontSize: 16),
                 ),
+
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
@@ -102,19 +91,11 @@ class AttendanceSessionCardWidget extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: AppSpacing.sm),
-
-            // ── Meta row ─────────────────────────────────────
-            Row(
-              children: [
-                Expanded(
-                  child: _MetaItem(
-                    icon: Icons.person_outline,
-                    text: session.openedBy.name,
-                  ),
-                ),
-              ],
-            ),
+            if (session.openedBy != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _MetaItem(icon: Icons.person_outline, text: session.openedBy!),
+            ],
+            SyncMarkChip(mark: session.sync),
 
             // ── Notes ─────────────────────────────────────────
             if (session.notes != null && session.notes!.isNotEmpty) ...[

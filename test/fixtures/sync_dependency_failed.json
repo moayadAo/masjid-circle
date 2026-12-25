@@ -1,0 +1,23 @@
+{
+  "data": {
+    "results": [
+      {
+        "op_id": "00000000-0000-4000-8000-000000000106",
+        "status": "rejected",
+        "reason": "circle_access_denied",
+        "message": "لا تملك صلاحية على هذه الحلقة"
+      },
+      {
+        "op_id": "00000000-0000-4000-8000-000000000107",
+        "status": "rejected",
+        "reason": "dependency_failed",
+        "message": "لم تُحفظ لأن العملية التي تعتمد عليها (فتح الجلسة) رُفضت."
+      }
+    ],
+    "server_time": "2026-12-24T14:00:00+00:00"
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

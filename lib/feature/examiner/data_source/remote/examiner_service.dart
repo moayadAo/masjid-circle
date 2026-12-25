@@ -6,7 +6,6 @@ import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/shared/models/pagination_model.dart';
 
 import '../../data/models/examiner_student_model.dart';
-import '../../data/models/juz_exam_input.dart';
 import '../../data/models/juz_exam_model.dart';
 
 abstract class ExaminerService {
@@ -57,13 +56,6 @@ abstract class ExaminerService {
     int perPage = 15,
     String? orderBy,
     String? orderDirection,
-  });
-
-  /// POST /teacher/juz-exams. Calling again with the same [clientUuid]
-  /// returns the saved exam instead of adding a second.
-  Future<Either<Failure, JuzExamModel>> createJuzExam(
-    JuzExamInput input, {
-    required String clientUuid,
   });
 
   /// GET /teacher/juz-exams/{id}
@@ -223,25 +215,6 @@ class ExaminerServiceImpl implements ExaminerService {
           .toList();
       final meta = PaginationMeta.of(response as Map<String, dynamic>);
       return Right(PaginatedResult(items: items, meta: meta));
-    } catch (e, stackTrace) {
-      return Left(Failure.from(e, stackTrace));
-    }
-  }
-
-  @override
-  Future<Either<Failure, JuzExamModel>> createJuzExam(
-    JuzExamInput input, {
-    required String clientUuid,
-  }) async {
-    try {
-      final response = await apiConsumer.post(
-        EndPoint.juzExams,
-        data: {...input.toJson(), 'client_uuid': clientUuid},
-        idempotencyKey: clientUuid,
-      );
-      return Right(
-        JuzExamModel.fromJson(response['data'] as Map<String, dynamic>),
-      );
     } catch (e, stackTrace) {
       return Left(Failure.from(e, stackTrace));
     }

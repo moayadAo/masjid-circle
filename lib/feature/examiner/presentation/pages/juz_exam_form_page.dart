@@ -3,6 +3,7 @@ import 'package:masjid/core/constant/export_theme_files.dart';
 
 import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
+import 'package:masjid/core/widgets/save_feedback.dart';
 
 import '../../data/models/examiner_student_model.dart';
 import '../cubit/juz_exam_form_cubit.dart';
@@ -47,7 +48,11 @@ class _JuzExamFormPageState extends State<JuzExamFormPage> {
               if (toast != null) AppToast.error(context, toast);
             } else if (state is JuzExamFormSuccessState) {
               context.read<JuzExamFormCubit>().resetForm();
-              AppToast.success(context, 'تم حفظ الاختبار بنجاح');
+              showSaveOutcome(
+                context,
+                state.outcome,
+                saved: 'تم حفظ الاختبار بنجاح',
+              );
               Navigator.of(context).pop(true);
             }
           },
@@ -59,6 +64,8 @@ class _JuzExamFormPageState extends State<JuzExamFormPage> {
             void submit() => cubit.submit(
               studentId: widget.student.id,
               circleId: widget.student.circle?.id,
+              studentName: widget.student.fullName,
+              circleName: widget.student.circle?.name,
             );
 
             return SingleChildScrollView(
@@ -115,9 +122,7 @@ class _JuzExamFormPageState extends State<JuzExamFormPage> {
                         SizedBox(
                           height: 56.h,
                           child: ElevatedButton.icon(
-                            onPressed: submitting || cubit.coolingDown
-                                ? null
-                                : submit,
+                            onPressed: submitting ? null : submit,
                             icon: submitting
                                 ? SizedBox(
                                     width: 18.w,

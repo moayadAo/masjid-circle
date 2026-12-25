@@ -1,0 +1,111 @@
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:masjid/core/error/failure.dart';
+import 'package:masjid/core/local_db/app_database.dart';
+import 'package:masjid/core/sync/snapshot.dart';
+import 'package:masjid/core/sync/sync_engine.dart';
+
+@immutable
+class CircleSummary {
+  const CircleSummary({
+    required this.id,
+    required this.name,
+    required this.studentsCount,
+    required this.lessons,
+  });
+
+  final int id;
+  final String name;
+  final int studentsCount;
+  final List<Lesson> lessons;
+}
+
+/// A weekly lesson time.
+@immutable
+class Lesson {
+  const Lesson({required this.day, required this.start});
+
+  factory Lesson.fromJson(Map<String, dynamic> json) => Lesson(
+    day: json['day_of_week'] as String? ?? '',
+    start: json['start_time'] as String? ?? '',
+  );
+
+  static const _days = {
+    'saturday': 'السبت',
+    'sunday': 'الأحد',
+    'monday': 'الاثنين',
+    'tuesday': 'الثلاثاء',
+    'wednesday': 'الأربعاء',
+    'thursday': 'الخميس',
+    'friday': 'الجمعة',
+  };
+
+  final String day;
+
+  /// `HH:mm`, sometimes with seconds.
+  final String start;
+
+  String get label =>
+      '${_days[day] ?? day} ${start.length >= 5 ? start.substring(0, 5) : start}'
+          .trim();
+}
+
+/// The user's circles and their students. They live on the phone, so both
+/// lists open at once and without a connection.
+class CirclesRepository {
+  CirclesRepository({required this.engine});
+
+  final SyncEngine engine;
+
+  AppDatabase? get _db => engine.store.db;
+
+  Future<Failure?> refresh() => engine.refresh();
+
+  /// Null until the first copy has arrived.
+  Stream<List<CircleSummary>?> watchCircles() {
+    final db = _db;
+    if (db == null) return const Stream.empty();
+    final count = db.students.id.count();
+    final query =
+        db.select(db.circles).join([
+            leftOuterJoin(
+              db.students,
+              db.students.circleId.equalsExp(db.circles.id),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([count])
+          ..groupBy([db.circles.id])
+          ..orderBy([OrderingTerm.asc(db.circles.position)]);
+    return query.watch().asyncMap(
+      (rows) => _onceCopied(db, [
+        for (final row in rows)
+          _summary(row.readTable(db.circles), row.read(count)),
+      ]),
+    );
+  }
+
+  Stream<List<LocalStudent>?> watchStudents(int circleId) {
+    final db = _db;
+    if (db == null) return const Stream.empty();
+    return (db.select(db.students)
+          ..where((s) => s.circleId.equals(circleId))
+          ..orderBy([(s) => OrderingTerm.asc(s.rowId)]))
+        .watch()
+        .asyncMap((students) => _onceCopied(db, students));
+  }
+
+  static CircleSummary _summary(LocalCircle circle, int? students) =>
+      CircleSummary(
+        id: circle.id,
+        name: circle.name,
+        studentsCount: students ?? 0,
+        lessons: [for (final s in circle.schedules) Lesson.fromJson(s)],
+      );
+
+  /// An empty table before the first copy means "not known", not "none".
+  static Future<List<T>?> _onceCopied<T>(AppDatabase db, List<T> items) async =>
+      items.isNotEmpty || await db.readMeta(SnapshotMeta.updatedAt) != null
+      ? items
+      : null;
+}

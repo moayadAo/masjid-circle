@@ -43,6 +43,16 @@ void main() {
     );
   });
 
+  test('saves leave the phone through the sync engine only', () {
+    expect(
+      find(
+        RegExp(r'\.enqueue\(|EndPoint\.sync\b'),
+        allowed: ['lib/core/sync/', 'lib/feature/sync_center/data/'],
+      ),
+      isEmpty,
+    );
+  });
+
   test('nothing prints: logs of a phone can hold students\' data', () {
     expect(
       find(

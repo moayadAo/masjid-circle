@@ -1,26 +1,10 @@
-// recitation_rating_badge.dart
-
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/shared/models/record_labels.dart';
 
 class RecitationRatingBadge extends StatelessWidget {
   final String rating; // good | very_good | excellent
 
   const RecitationRatingBadge({super.key, required this.rating});
-
-  String get _label {
-    switch (rating) {
-      case 'excellent':
-        return 'ممتاز';
-      case 'very_good':
-        return 'جيد جداً';
-      case 'good':
-        return 'جيد';
-      case 'failed':
-        return 'لم ينجح';
-      default:
-        return 'غير محدد';
-    }
-  }
 
   Color get _background {
     switch (rating) {
@@ -61,7 +45,7 @@ class RecitationRatingBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(999.r),
       ),
       child: Text(
-        _label,
+        ratingLabel(rating),
         style: AppTextStyle.labelLg(context, _foreground, null),
       ),
     );

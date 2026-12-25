@@ -15,11 +15,14 @@ class Routes {
   // Helpers
   static String circleDetailsPath(int circleId) => '/my-circles/$circleId';
 
-  static String attendanceSessionPath(int sessionId) =>
-      '/attendance-session/$sessionId';
+  static String attendanceSessionPath(String localId) =>
+      '/attendance-session/$localId';
 
   static const studentProfile = '/student/:studentId';
   static String studentProfilePath(int studentId) => '/student/$studentId';
+
+  // Saves on their way to the server
+  static const syncCenter = '/sync-center';
 
   // Examiner
   static const examinerHome = '/examiner-home';

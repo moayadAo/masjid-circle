@@ -2,7 +2,7 @@
 
 ```bash
 flutter analyze     # zero issues
-flutter test        # all tests, about 15 seconds
+flutter test        # all tests, under a minute
 flutter test test/feature/recitation_form_test.dart
 ```
 
@@ -26,6 +26,7 @@ Both run on every pull request. A pull request with a failing check is not revie
 2. The normal path **and** these, where they apply:
    - no connection, and a timeout after the server already saved
    - 401, 403, 422 on a field, 429
+   - refused by the server after the form was closed, and changed by someone else meanwhile
    - no active cycle, empty list, inactive student
    - missing permission: the button is hidden and the route is closed
    - tapping save twice
@@ -38,6 +39,9 @@ Both run on every pull request. A pull request with a failing check is not revie
 - Fixtures are copied from the server's API collection, never invented. When the API changes, copy them again.
 - The clock, random ids and waiting times are passed in, so a test never waits and never depends on today.
 - Fakes by hand from `test/support/harness.dart`. No mocking package.
+- For anything that is saved or listed, use `FakePhone` from `test/support/offline.dart`: a phone with its own database, a server, and `offline = true` to cut the connection.
+- In a widget test, wait for database or network work with `during(tester, ...)`, not `tester.runAsync`: work a screen has started never finishes inside `runAsync`.
+- A test that hangs is stopped after 30 seconds (`dart_test.yaml`).
 - No real network, no order between tests, no `skip`.
 
 ## What tests cannot show

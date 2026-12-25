@@ -1,15 +1,27 @@
-// recitation_card.dart
-
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/circles/data_source/model/circle_recitation_model.dart';
-import 'package:masjid/feature/circles/widgets/circle_recitation/surah_name_lookup.dart';
+import 'package:masjid/core/widgets/sync_mark_chip.dart';
+import 'package:masjid/shared/models/recitation_model.dart';
+import 'package:masjid/shared/models/record_labels.dart';
 
 import 'recitation_rating_badge.dart';
 
 class RecitationCard extends StatelessWidget {
-  final CircleRecitationModel recitation;
+  final RecitationModel recitation;
 
-  const RecitationCard({super.key, required this.recitation});
+  /// Off where the whole list is about one student.
+  final bool showStudent;
+
+  const RecitationCard({
+    super.key,
+    required this.recitation,
+    this.showStudent = true,
+  });
+
+  String get _typeLabel => switch (recitation.recitationType) {
+    'pages' => 'تسميع صفحات',
+    'ayah_range' => 'تسميع آيات',
+    _ => 'تسميع سورة',
+  };
 
   Color get _borderColor {
     switch (recitation.rating) {
@@ -25,7 +37,6 @@ class RecitationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: AppColor.surfaceContainerLowest,
@@ -51,20 +62,24 @@ class RecitationCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      recitation.student.fullName,
-                      style: AppTextStyle.headlineMd(
-                        context,
-                      ).copyWith(color: AppColor.primary, fontSize: 18.sp),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'المعلم: ${recitation.teacher.name}',
-                      style: AppTextStyle.bodyMd(context).copyWith(
-                        color: AppColor.onSurfaceVariant,
-                        fontSize: 13.sp,
+                    if (showStudent)
+                      Text(
+                        recitation.studentName ?? 'طالب لم يعد في الحلقة',
+                        style: AppTextStyle.headlineMd(
+                          context,
+                        ).copyWith(color: AppColor.primary, fontSize: 18.sp),
                       ),
-                    ),
+                    if (recitation.teacherName != null) ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        'المعلم: ${recitation.teacherName}',
+                        style: AppTextStyle.bodyMd(context).copyWith(
+                          color: AppColor.onSurfaceVariant,
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ],
+                    SyncMarkChip(mark: recitation.sync),
                   ],
                 ),
               ),
@@ -80,18 +95,12 @@ class RecitationCard extends StatelessWidget {
                 icon: recitation.isPages
                     ? Icons.menu_book_rounded
                     : Icons.auto_stories_rounded,
-                label: recitation.isPages ? 'تسميع صفحات' : 'تسميع سورة',
+                label: _typeLabel,
               ),
-              if (recitation.isPages)
+              if (recitation.rangeLabel case final range?)
                 _InfoChip(
                   icon: Icons.format_list_numbered_rounded,
-                  label:
-                      'من صفحة ${recitation.fromPage} إلى ${recitation.toPage}',
-                ),
-              if (recitation.isSurah)
-                _InfoChip(
-                  icon: Icons.description_outlined,
-                  label: 'سورة ${SurahNameLookup.nameOf(recitation.surahId)}',
+                  label: range,
                 ),
               _InfoChip(
                 icon: Icons.calendar_today_rounded,

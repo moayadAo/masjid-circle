@@ -10,10 +10,10 @@ import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart'
 import 'package:masjid/feature/examiner/presentation/pages/examiner_home_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/juz_exam_form_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/student_juz_exams_page.dart';
-import 'package:masjid/feature/recitation/presentation/pages/recitation_page_main_nav.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/splash/presentation/pages/splash_page.dart';
 import 'package:masjid/feature/student_profile/presentation/pages/student_profile_page.dart';
+import 'package:masjid/feature/sync_center/presentation/pages/sync_center_page.dart';
 import 'package:masjid/routing/export_route_files.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/shared/ui/error_page.dart';
@@ -83,6 +83,12 @@ class AppRouter {
         },
       ),
 
+      GoRoute(
+        path: Routes.syncCenter,
+        name: Routes.syncCenter,
+        pageBuilder: (ctx, state) => _slide(state, const SyncCenterPage()),
+      ),
+
       // ── Main Teacher ─────────────────────────────────────────
       GoRoute(
         path: Routes.myCircles,
@@ -109,8 +115,8 @@ class AppRouter {
         path: Routes.attendanceSession,
         name: Routes.attendanceSession,
         pageBuilder: (ctx, state) {
-          final sessionId = int.parse(state.pathParameters['sessionId']!);
-          return _slide(state, AttendanceSessionPage(sessionId: sessionId));
+          final localId = state.pathParameters['sessionId']!;
+          return _slide(state, AttendanceSessionPage(localId: localId));
         },
       ),
 
@@ -125,7 +131,7 @@ class AppRouter {
         path: Routes.generalRecitationMain,
         name: Routes.generalRecitationMain,
         pageBuilder: (context, state) =>
-            fadeScaleTransitionPage(state, const RecitationPageMainNav()),
+            fadeScaleTransitionPage(state, const RecitationPage()),
       ),
       GoRoute(
         path: Routes.recitationForm,
@@ -139,6 +145,8 @@ class AppRouter {
               studentName: data['studentName'],
               circleId: data['circleId'],
               cycleId: data['cycleId'],
+              initial: data['initial'],
+              replaces: data['replaces'],
             ),
           );
         },

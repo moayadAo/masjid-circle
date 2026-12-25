@@ -1,249 +1,257 @@
-import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/error/failure.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
+import 'package:masjid/core/sync/sync_op.dart';
+import 'package:masjid/core/sync/sync_status.dart';
+import 'package:masjid/feature/recitation/data/recitations_repository.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_input.dart';
-import 'package:masjid/feature/recitation_form/data/models/recitation_model.dart';
-import 'package:masjid/feature/recitation_form/data/remote/recitation_form_service.dart';
+import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
 import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_form_cubit.dart';
 import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_form_state.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/recitation_confirm_button.dart';
 
 import '../support/harness.dart';
+import '../support/offline.dart';
 
-typedef _Answer = Either<Failure, RecitationModel>;
-
-class _Service implements RecitationFormService {
-  _Service(this.answers);
-  final List<_Answer> answers;
-  final List<(RecitationInput, String)> calls = [];
-  Duration delay = Duration.zero;
-
-  @override
-  Future<_Answer> createRecitation(
-    RecitationInput input, {
-    required String clientUuid,
-  }) async {
-    calls.add((input, clientUuid));
-    if (delay > Duration.zero) await Future<void>.delayed(delay);
-    return answers[calls.length - 1];
-  }
-}
-
-final _saved = RecitationModel.fromJson(
-  fixture('recitation_created')['data'] as Map<String, dynamic>,
-);
-
-const _overlap = ValidationFailure('مسجلة', {
-  'from_page': ['الصفحات مسجلة مسبقًا'],
-}, 'overlapping_page_range');
-
-Future<void> _submit(RecitationFormCubit cubit) => cubit.submit(
-  cycleId: 2,
-  circleId: 1,
-  studentId: 1,
-  recitedAt: '2026-12-24',
-);
-
-RecitationFormCubit _filled(RecitationFormService service) =>
-    RecitationFormCubit(recitationService: service)
-      ..updateToPage(7)
-      ..updateFromPage(6)
-      ..selectRating(RecitationRating.excellent);
+const _filter = RecitationsFilter.student(1);
 
 void main() {
-  test('422 shows the field error and keeps every input', () async {
-    final cubit = _filled(_Service([const Left(_overlap)]));
-    await _submit(cubit);
-    final s = cubit.state;
-    expect(s.fieldErrors, {'from_page': 'الصفحات مسجلة مسبقًا'});
-    expect(
-      (s.fromPage, s.toPage, s.rating),
-      (6, 7, RecitationRating.excellent),
-    );
-    expect(s.canSubmit, isTrue);
+  late FakePhone phone;
+  RecitationsRepository repository() => getIt<RecitationsRepository>();
 
-    cubit.selectRating(RecitationRating.good);
-    expect(cubit.state.fieldErrors, isNotEmpty);
-    cubit.updateToPage(8);
-    expect(cubit.state.fieldErrors, isEmpty);
-    await cubit.close();
+  setUp(() async {
+    await getIt.reset();
+    useFakeSession();
+    await signIn();
+    phone = FakePhone()..install();
   });
 
-  test('a retry reuses the key; new data and a new save do not', () async {
-    final service = _Service([
-      const Left(TimeoutFailure()),
-      const Left(TimeoutFailure()),
-      const Left(TimeoutFailure()),
-      Right(_saved),
-      Right(_saved),
-    ]);
-    final cubit = _filled(service);
-    await _submit(cubit);
-    await _submit(cubit);
-    cubit.updateToPage(9);
-    await _submit(cubit);
-    await _submit(cubit);
-    await _submit(cubit);
+  Future<void> submit(RecitationFormCubit cubit) => cubit.submit(
+    cycleId: 2,
+    circleId: 1,
+    studentId: 1,
+    recitedAt: '2026-12-24',
+    studentName: 'أنس الخطيب',
+  );
 
-    final keys = service.calls.map((c) => c.$2).toList();
-    expect(keys[1], keys[0]);
-    expect(keys[2], isNot(keys[0]));
-    expect(keys[3], keys[2]);
-    expect(keys[4], isNot(keys[3]));
-    await cubit.close();
-  });
+  RecitationFormCubit filled({String? replaces}) =>
+      RecitationFormCubit(repository: repository(), replaces: replaces)
+        ..updateToPage(7)
+        ..updateFromPage(6)
+        ..selectRating(RecitationRating.excellent);
 
-  test('pressing save twice sends one request', () async {
-    final service = _Service([Right(_saved)])
-      ..delay = const Duration(milliseconds: 10);
-    final cubit = _filled(service);
-    await Future.wait([_submit(cubit), _submit(cubit)]);
-    expect(service.calls, hasLength(1));
-    await cubit.close();
-  });
+  Future<ResponseBody> refuse(RequestOptions request) async =>
+      FakePhone.replay(request, 'sync_overlap');
 
-  testWidgets('429 turns the button off for as long as asked', (tester) async {
-    final cubit = _filled(_Service([Left(RateLimitedFailure(null, 5))]));
-    await _submit(cubit);
-    expect(cubit.state.canSubmit, isFalse);
-    cubit.updateToPage(10);
-    expect(cubit.state.canSubmit, isFalse, reason: 'editing does not skip it');
-    await tester.pump(const Duration(seconds: 5));
-    expect(cubit.state.canSubmit, isTrue);
-    expect(cubit.state.toPage, 10);
-    await cubit.close();
-  });
+  group('saving', () {
+    tearDown(() => phone.dispose());
 
-  test('closing the form while saving does not break', () async {
-    final service = _Service([Right(_saved)])
-      ..delay = const Duration(milliseconds: 5);
-    final cubit = _filled(service);
-    final saving = _submit(cubit);
-    await cubit.close();
-    await saving;
-  });
+    test('the request matches what the server expects', () async {
+      final cubit = filled();
+      await submit(cubit);
+      expect(cubit.state.outcome, isA<SaveApplied>());
+      final op = phone.sent.single.single;
+      expect(op['type'], 'recitation.create');
+      final payload = {...op['payload'] as Map}..remove('client_uuid');
+      expect(payload, {
+        'cycle_id': 2,
+        'circle_id': 1,
+        'student_id': 1,
+        'recitation_type': 'pages',
+        'from_page': 6,
+        'to_page': 7,
+        'rating': 'excellent',
+        'recited_at': '2026-12-24',
+      });
+      await cubit.close();
+    });
 
-  test('the request matches what the server expects', () async {
-    await _signInFor();
-    final net = fakeApi(
-      (_) async => FakeServer.json(201, fixture('recitation_created')),
-    );
-    final result = await RecitationFormServiceImpl(apiConsumer: net.api)
-        .createRecitation(
-          const RecitationInput(
-            cycleId: 2,
-            circleId: 1,
-            studentId: 1,
-            recitationType: 'pages',
-            rating: 'excellent',
-            recitedAt: '2026-12-24',
-            fromPage: 6,
-            toPage: 7,
+    test('a refusal shows the field error and keeps every input', () async {
+      phone.answer = refuse;
+      final cubit = filled();
+      await submit(cubit);
+      final s = cubit.state;
+      expect(s.fieldErrors.keys, ['from_page']);
+      expect(
+        (s.fromPage, s.toPage, s.rating),
+        (6, 7, RecitationRating.excellent),
+      );
+      expect(s.canSubmit, isTrue);
+      expect(await phone.ops(), isEmpty);
+
+      cubit.selectRating(RecitationRating.good);
+      expect(cubit.state.fieldErrors, isNotEmpty);
+      cubit.updateToPage(8);
+      expect(cubit.state.fieldErrors, isEmpty);
+      await cubit.close();
+    });
+
+    test('pressing save twice saves once', () async {
+      final cubit = filled();
+      await Future.wait([submit(cubit), submit(cubit)]);
+      expect(await phone.ops(), hasLength(1));
+      await cubit.close();
+    });
+
+    test('closing the form while saving does not break or lose it', () async {
+      final cubit = filled();
+      final saving = submit(cubit);
+      await cubit.close();
+      await saving;
+      expect((await phone.ops()).single.state, OpState.applied);
+    });
+
+    test('T8: offline it is in the lists at once, marked as waiting', () async {
+      await phone.engine.refresh();
+      phone.offline = true;
+      final cubit = filled();
+      await submit(cubit);
+      expect(cubit.state.outcome, isA<SaveQueued>());
+
+      final list = (await repository().local(_filter))!;
+      final mine = list.singleWhere((r) => r.sync == SyncMark.waiting);
+      expect((mine.fromPage, mine.toPage), (6, 7));
+      expect(mine.studentName, 'أنس الخطيب');
+      expect((await repository().withUnsent([], _filter)).single.fromPage, 6);
+
+      phone.offline = false;
+      await phone.engine.sync();
+      expect(await repository().withUnsent([], _filter), isEmpty);
+      await cubit.close();
+    });
+
+    test('a correction takes the refused one\'s place', () async {
+      phone.offline = true;
+      final first = filled();
+      await submit(first);
+      phone
+        ..offline = false
+        ..answer = refuse;
+      await phone.engine.sync();
+      final refused = (await phone.ops()).single;
+      expect(refused.state, OpState.rejected);
+
+      final correction = RecitationFormCubit(
+        repository: repository(),
+        replaces: refused.entityId,
+      );
+      await correction.startFrom(
+        RecitationInput.fromJson(refused.payload),
+        surahs: () async => [],
+      );
+      expect((correction.state.fromPage, correction.state.toPage), (6, 7));
+
+      await submit(correction);
+      expect(correction.state.fieldErrors, isNotEmpty);
+      expect(
+        (await phone.ops()).single.entityId,
+        refused.entityId,
+        reason: 'refused again: the first one is still there',
+      );
+
+      phone.answer = FakePhone.applyAll;
+      correction.updateToPage(9);
+      await submit(correction);
+      final left = (await phone.ops()).single;
+      expect(left.state, OpState.applied);
+      expect(left.entityId, isNot(refused.entityId));
+      await first.close();
+      await correction.close();
+    });
+
+    test('a refused surah comes back with its name', () async {
+      final cubit = RecitationFormCubit(repository: repository());
+      await cubit.startFrom(
+        const RecitationInput(
+          cycleId: 2,
+          circleId: 1,
+          studentId: 1,
+          recitationType: 'surah',
+          rating: 'good',
+          recitedAt: '2026-12-24',
+          surahId: 1,
+        ),
+        surahs: () async => const [
+          SurahModel(
+            id: 1,
+            nameAr: 'الفاتحة',
+            revelationType: 'meccan',
+            versesCount: 7,
+            startPage: 1,
+            endPage: 1,
           ),
-          clientUuid: 'u1',
-        );
-    expect(result.isRight(), isTrue);
-    final request = net.server.requests.single;
-    expect(request.headers['Idempotency-Key'], 'u1');
-    expect(request.data, {
-      'cycle_id': 2,
-      'circle_id': 1,
-      'student_id': 1,
-      'recitation_type': 'pages',
-      'from_page': 6,
-      'to_page': 7,
-      'rating': 'excellent',
-      'recited_at': '2026-12-24',
-      'client_uuid': 'u1',
+        ],
+      );
+      expect(cubit.state.selectedTab, RecitationFormTab.surah);
+      expect(cubit.state.selectedSurah?.nameAr, 'الفاتحة');
+      expect(cubit.state.rating, RecitationRating.good);
+      await cubit.close();
     });
   });
 
   group('screen', () {
-    Future<_Service> open(WidgetTester tester, List<_Answer> answers) async {
-      final service = _Service(answers);
-      if (getIt.isRegistered<RecitationFormService>()) {
-        getIt.unregister<RecitationFormService>();
-      }
-      getIt.registerSingleton<RecitationFormService>(service);
-      await pumpScreen(
-        tester,
-        const RecitationFormPage(
-          studentId: 1,
-          studentName: 'أنس',
-          circleId: 1,
-          cycleId: 2,
+    Future<void> open(WidgetTester tester) => pumpScreen(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => const RecitationFormPage(
+                studentId: 1,
+                studentName: 'أنس',
+                circleId: 1,
+                cycleId: 2,
+              ),
+            ),
+          ),
+          child: const Text('open'),
         ),
-      );
-      return service;
-    }
+      ),
+    );
 
     Future<void> save(WidgetTester tester) async {
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'أحسنت');
       await tester.ensureVisible(find.text('ممتاز'));
       await tester.tap(find.text('ممتاز'));
       await tester.pump();
       await tester.ensureVisible(find.byType(RecitationConfirmButton));
       await tester.tap(find.byType(RecitationConfirmButton));
-      await tester.pump();
+      await settle(tester);
+    }
+
+    Future<void> stop(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10)); // toast and patience
+      await during(tester, phone.dispose);
       await tester.pump();
     }
 
     testWidgets('shows the error under the page field', (tester) async {
-      await open(tester, [const Left(_overlap)]);
+      phone.answer = refuse;
+      await open(tester);
       await save(tester);
-      final error = find.text('الصفحات مسجلة مسبقًا');
+      final error = find.textContaining('تم تسجيله مسبقا');
       expect(error, findsOneWidget);
-      expect(
-        tester.getTopLeft(error).dy,
-        greaterThan(tester.getTopLeft(find.text('من صفحة')).dy),
-      );
-      expect(
-        tester.getTopLeft(error).dy,
-        lessThan(tester.getTopLeft(find.text('إلى صفحة')).dy),
-      );
-    });
-
-    testWidgets('offline: notes stay and retry sends the same key', (
-      tester,
-    ) async {
-      final service = await open(tester, [
-        const Left(OfflineFailure()),
-        const Left(OfflineFailure()),
-      ]);
-      await tester.enterText(find.byType(TextField).last, 'أحسنت');
-      await save(tester);
       expect(find.text('أحسنت'), findsOneWidget);
-
-      final retry = find.text('إعادة المحاولة');
-      await tester.ensureVisible(retry);
-      await tester.tap(retry);
-      await tester.pump();
-      await tester.pump();
-      expect(service.calls, hasLength(2));
-      expect(service.calls[1].$2, service.calls[0].$2);
-      expect(service.calls[1].$1.notes, 'أحسنت');
+      double top(Finder f) => tester.getTopLeft(f).dy;
+      expect(top(error), greaterThan(top(find.text('من صفحة'))));
+      expect(top(error), lessThan(top(find.text('إلى صفحة'))));
+      await stop(tester);
     });
 
-    testWidgets('an error about the student goes to the banner', (
-      tester,
-    ) async {
-      await open(tester, [
-        const Left(
-          ValidationFailure('م', {
-            'student_id': ['الطالب غير نشط'],
-          }),
-        ),
-      ]);
+    testWidgets('offline it closes and says where the save is', (tester) async {
+      phone.offline = true;
+      await open(tester);
       await save(tester);
-      expect(find.text('الطالب غير نشط'), findsOneWidget);
-      expect(find.text('إعادة المحاولة'), findsNothing);
+      expect(find.byType(RecitationFormPage), findsNothing);
+      expect(find.textContaining('حُفظ على الجهاز'), findsOneWidget);
+      await stop(tester);
     });
   });
-}
-
-Future<void> _signInFor() async {
-  useFakeSession();
-  await signIn();
 }
