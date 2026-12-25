@@ -33,7 +33,13 @@ class SubmitRecordsSuccessState extends AttendanceDetailState {
 
 class SubmitRecordsFailureState extends AttendanceDetailState {
   final String errMessage;
-  SubmitRecordsFailureState({required this.errMessage});
+
+  /// The server asked us to wait before trying again.
+  final bool coolingDown;
+  SubmitRecordsFailureState({
+    required this.errMessage,
+    this.coolingDown = false,
+  });
 }
 
 // ── Update single record ──────────────────────────────────

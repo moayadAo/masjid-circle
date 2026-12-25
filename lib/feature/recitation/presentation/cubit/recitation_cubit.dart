@@ -25,7 +25,7 @@ class RecitationCubit extends Cubit<RecitationState> {
     );
 
     response.fold(
-      (errMessage) => emit(RecitationFailure(errMessage: errMessage)),
+      (failure) => emit(RecitationFailure(errMessage: failure.message)),
       (data) => emit(RecitationSuccess(data: data)),
     );
   }

@@ -1,6 +1,8 @@
 // recitation_form_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/error/form_failure.dart';
+import 'package:masjid/core/widgets/form_errors.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
 import 'package:masjid/core/design_app/theme/app_colors.dart';
@@ -126,7 +128,9 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
       return;
     }
 
+    if (!context.mounted) return;
     setState(() => _selectedDate = picked);
+    context.read<RecitationFormCubit>().fieldEdited('recited_at');
   }
 
   Future<void> _openSurahPicker(BuildContext context) async {
@@ -168,7 +172,8 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
               listener: (context, state) {
                 if (state.submissionStatus ==
                     RecitationSubmissionStatus.failure) {
-                  AppToast.error(context, state.errorMessage ?? '');
+                  final toast = state.failure?.toast;
+                  if (toast != null) AppToast.error(context, toast);
                 } else if (state.submissionStatus ==
                     RecitationSubmissionStatus.success) {
                   AppToast.success(context, 'تم تسجيل التسميع بنجاح');
@@ -180,6 +185,15 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
                 final isLoading =
                     state.submissionStatus ==
                     RecitationSubmissionStatus.loading;
+                final errors = state.fieldErrors;
+
+                void submit() => cubit.submit(
+                  cycleId: widget.cycleId,
+                  circleId: widget.circleId,
+                  studentId: widget.studentId,
+                  recitedAt: _selectedIsoDate,
+                  notes: _notesController.text,
+                );
 
                 return Column(
                   mainAxisSize: MainAxisSize.min,
@@ -200,6 +214,11 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
                               onClose: () => Navigator.pop(context),
                             ),
                             AppSpacing.lg.sbH,
+                            FormFailureBanner(
+                              failure: state.failure,
+                              visibleFields: state.visibleFields,
+                              onRetry: submit,
+                            ),
                             RecitationTypeTabBar(
                               selectedTab: state.selectedTab,
                               onChanged: cubit.changeTab,
@@ -215,65 +234,74 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
                                 onToDecrement: cubit.decrementToPage,
                                 onFromManualChanged: cubit.updateFromPage,
                                 onToManualChanged: cubit.updateToPage,
+                                fromError: errors['from_page'],
+                                toError: errors['to_page'],
                               )
                             else
-                              SurahRecitationTab(
-                                selectedSurah: state.selectedSurah,
-                                onTap: () => _openSurahPicker(context),
+                              FieldErrorSlot(
+                                error: errors['surah_id'],
+                                child: SurahRecitationTab(
+                                  selectedSurah: state.selectedSurah,
+                                  onTap: () => _openSurahPicker(context),
+                                ),
                               ),
                             AppSpacing.lg.sbH,
-                            InkWell(
-                              onTap: () => _pickDate(context),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.md.r,
-                              ),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.md.w,
-                                  vertical: AppSpacing.md.h,
+                            FieldErrorSlot(
+                              error: errors['recited_at'],
+                              child: InkWell(
+                                onTap: () => _pickDate(context),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.md.r,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: AppColor.surfaceContainerLow,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.md.r,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.md.w,
+                                    vertical: AppSpacing.md.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColor.surfaceContainerLow,
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.md.r,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_today_rounded,
+                                        color: AppColor.onSurfaceVariant,
+                                      ),
+                                      AppSpacing.sm.sbW,
+                                      Expanded(
+                                        child: Text(
+                                          'تاريخ التسميع: ${_selectedIsoDate}',
+                                          style: AppTextStyle.bodyLg(context),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.calendar_today_rounded,
-                                      color: AppColor.onSurfaceVariant,
-                                    ),
-                                    AppSpacing.sm.sbW,
-                                    Expanded(
-                                      child: Text(
-                                        'تاريخ التسميع: ${_selectedIsoDate}',
-                                        style: AppTextStyle.bodyLg(context),
-                                      ),
-                                    ),
-                                  ],
-                                ),
                               ),
                             ),
                             AppSpacing.lg.sbH,
-                            RatingSelector(
-                              selected: state.rating,
-                              onChanged: cubit.selectRating,
+                            FieldErrorSlot(
+                              error: errors['rating'],
+                              child: RatingSelector(
+                                selected: state.rating,
+                                onChanged: cubit.selectRating,
+                              ),
                             ),
                             AppSpacing.lg.sbH,
-                            NotesField(controller: _notesController),
+                            FieldErrorSlot(
+                              error: errors['notes'],
+                              child: NotesField(
+                                controller: _notesController,
+                                onChanged: (_) => cubit.fieldEdited('notes'),
+                              ),
+                            ),
                             AppSpacing.lg.sbH,
                             RecitationConfirmButton(
                               isLoading: isLoading,
-                              onPressed: state.canSubmit
-                                  ? () => cubit.submit(
-                                      cycleId: widget.cycleId,
-                                      circleId: widget.circleId,
-                                      studentId: widget.studentId,
-                                      recitedAt: _selectedIsoDate,
-                                      notes: _notesController.text,
-                                    )
-                                  : null,
+                              onPressed: state.canSubmit ? submit : null,
                             ),
                           ],
                         ),

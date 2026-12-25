@@ -1,8 +1,3 @@
-class BodyParameters {
-  static String STATUSCODE = 'statusCode';
-  static String ERRORMESSAGE = 'message';
-}
-
 class ApiKey {
   ///*************************** Header *******************************************
 
@@ -11,6 +6,9 @@ class ApiKey {
   static String AUTHORIZATION = 'Authorization';
   static String ACCESSTOKEN = 'access_token';
   static String TOKENTYPE = 'token_type';
+  static String APP_VERSION = 'X-App-Version';
+  static String PLATFORM = 'X-Platform';
+  static String IDEMPOTENCY_KEY = 'Idempotency-Key';
 }
 
 class ApiValue {

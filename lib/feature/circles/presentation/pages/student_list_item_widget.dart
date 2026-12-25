@@ -5,14 +5,24 @@ import 'package:masjid/routing/app_router.dart';
 
 class StudentListItemWidget extends StatelessWidget {
   final CircleStudentModel student;
-  final VoidCallback? onTap;
+  final bool canOpenProfile;
 
-  const StudentListItemWidget({super.key, required this.student, this.onTap});
+  /// Opens the recitation form. Null hides the button.
+  final VoidCallback? onRecite;
+
+  const StudentListItemWidget({
+    super.key,
+    required this.student,
+    this.canOpenProfile = true,
+    this.onRecite,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => context.push(Routes.studentProfilePath(student.id)),
+      onTap: canOpenProfile
+          ? () => context.push(Routes.studentProfilePath(student.id))
+          : null,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
@@ -58,16 +68,16 @@ class StudentListItemWidget extends StatelessWidget {
 
             // Status badge
             _StudentStatusBadge(status: student.status),
-            const SizedBox(width: AppSpacing.md),
-            // Chevron
-            InkWell(
-              onTap: onTap ?? () {},
-              child: const Icon(
-                Icons.chrome_reader_mode_outlined,
-                color: AppColor.inverseSurface,
-                size: AppIconSize.md,
+            if (onRecite != null)
+              IconButton(
+                onPressed: onRecite,
+                tooltip: 'تسجيل تسميع',
+                icon: const Icon(
+                  Icons.chrome_reader_mode_outlined,
+                  color: AppColor.inverseSurface,
+                  size: AppIconSize.md,
+                ),
               ),
-            ),
           ],
         ),
       ),

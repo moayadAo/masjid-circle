@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
 import 'package:masjid/core/widgets/logout_confirm_dialog.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
@@ -70,7 +71,9 @@ class _MyCirclesPageState extends State<MyCirclesPage> {
               if (state.circles.isEmpty) {
                 return Center(
                   child: Text(
-                    'لا توجد حلقات مسندة إليك',
+                    UserSession.access.hasActiveCycle
+                        ? 'لا توجد حلقات مسندة إليك'
+                        : 'لا توجد دورة فعّالة حاليًا',
                     style: AppTextStyle.bodyLg(
                       context,
                     ).copyWith(color: AppColor.outline),

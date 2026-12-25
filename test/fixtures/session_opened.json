@@ -1,0 +1,71 @@
+{
+  "data": {
+    "id": 3,
+    "circle_id": 1,
+    "schedule_id": null,
+    "date": "2026-12-24",
+    "opened_by": {
+      "id": 2,
+      "name": "الأستاذ أحمد"
+    },
+    "status": "submitted",
+    "notes": "درس بعد العصر",
+    "source": "app",
+    "source_label": "تطبيق",
+    "exception_reason": null,
+    "exception_reason_label": null,
+    "exception_note": null,
+    "created_at": "2026-12-24T14:00:00+00:00",
+    "records": [
+      {
+        "id": 9,
+        "attendance_session_id": 3,
+        "student_id": 1,
+        "student": {
+          "id": 1,
+          "full_name": "أنس الخطيب",
+          "public_code": "STU-ANAS0001"
+        },
+        "status": "absent",
+        "check_in_time": null,
+        "check_out_time": null,
+        "note": null,
+        "points_awarded": 0
+      },
+      {
+        "id": 11,
+        "attendance_session_id": 3,
+        "student_id": 3,
+        "student": {
+          "id": 3,
+          "full_name": "زيد المصري",
+          "public_code": "STU-ZAID0003"
+        },
+        "status": "absent",
+        "check_in_time": null,
+        "check_out_time": null,
+        "note": null,
+        "points_awarded": 0
+      },
+      {
+        "id": 10,
+        "attendance_session_id": 3,
+        "student_id": 2,
+        "student": {
+          "id": 2,
+          "full_name": "عمر الحلبي",
+          "public_code": "STU-OMAR0002"
+        },
+        "status": "absent",
+        "check_in_time": null,
+        "check_out_time": null,
+        "note": null,
+        "points_awarded": 0
+      }
+    ]
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 201,
+  "meta": []
+}

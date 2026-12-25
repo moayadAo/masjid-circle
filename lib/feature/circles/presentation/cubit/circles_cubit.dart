@@ -11,7 +11,7 @@ class CirclesCubit extends Cubit<CirclesState> {
     emit(GetCirclesLoadingState());
     final result = await circlesService.getMyCircles();
     result.fold(
-      (err) => emit(GetCirclesFailureState(errMessage: err)),
+      (failure) => emit(GetCirclesFailureState(errMessage: failure.message)),
       (circles) => emit(GetCirclesSuccessState(circles: circles)),
     );
   }
@@ -20,7 +20,7 @@ class CirclesCubit extends Cubit<CirclesState> {
     emit(GetStudentsLoadingState());
     final result = await circlesService.getCircleStudents(circleId: circleId);
     result.fold(
-      (err) => emit(GetStudentsFailureState(errMessage: err)),
+      (failure) => emit(GetStudentsFailureState(errMessage: failure.message)),
       (students) => emit(GetStudentsSuccessState(students: students)),
     );
   }

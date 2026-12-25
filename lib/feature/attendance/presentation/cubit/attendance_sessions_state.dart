@@ -1,3 +1,4 @@
+import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/shared/models/pagination_model.dart';
 
@@ -32,6 +33,20 @@ class OpenSessionSuccessState extends AttendanceSessionsState {
 }
 
 class OpenSessionFailureState extends AttendanceSessionsState {
-  final String errMessage;
-  OpenSessionFailureState({required this.errMessage});
+  final Failure failure;
+
+  /// The server asked us to wait before trying again.
+  final bool coolingDown;
+
+  /// The session already open for that day, when it is in the loaded list.
+  final AttendanceSessionModel? existingSession;
+
+  OpenSessionFailureState({
+    required this.failure,
+    this.coolingDown = false,
+    this.existingSession,
+  });
 }
+
+/// The wait the server asked for is over.
+class OpenSessionReadyState extends AttendanceSessionsState {}

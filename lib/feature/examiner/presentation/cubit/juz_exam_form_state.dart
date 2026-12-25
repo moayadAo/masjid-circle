@@ -1,3 +1,5 @@
+import 'package:masjid/core/error/failure.dart';
+
 import '../../data/models/juz_exam_model.dart';
 
 abstract class JuzExamFormState {}
@@ -12,8 +14,8 @@ class JuzExamFormSuccessState extends JuzExamFormState {
 }
 
 class JuzExamFormFailureState extends JuzExamFormState {
-  final String errMessage;
-  JuzExamFormFailureState({required this.errMessage});
+  final Failure failure;
+  JuzExamFormFailureState({required this.failure});
 }
 
 class JuzExamFormValidationState extends JuzExamFormState {

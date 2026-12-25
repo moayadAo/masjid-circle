@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/routing/export_route_files.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
@@ -62,10 +63,14 @@ class _StudentJuzExamsPageState extends State<StudentJuzExamsPage> {
     return Scaffold(
       backgroundColor: AppColor.background,
       appBar: AppBar(title: Text(widget.student.fullName)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _goCreateExam,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('اختبار'),
+      floatingActionButton: AccessBuilder(
+        builder: (context, access) => access.can('can_create_juz_exam')
+            ? FloatingActionButton.extended(
+                onPressed: _goCreateExam,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('اختبار'),
+              )
+            : const SizedBox.shrink(),
       ),
       body: Column(
         children: [

@@ -1,18 +1,16 @@
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
-import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/error/error_parser.dart';
-import 'package:masjid/core/error/exception/exception.dart';
+import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
-import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
+import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/shared/models/pagination_model.dart';
 
 import '../../data/models/examiner_student_model.dart';
+import '../../data/models/juz_exam_input.dart';
 import '../../data/models/juz_exam_model.dart';
 
 abstract class ExaminerService {
   /// GET /teacher/students
-  Future<Either<String, PaginatedResult<ExaminerStudentModel>>> getStudents({
+  Future<Either<Failure, PaginatedResult<ExaminerStudentModel>>> getStudents({
     String? search,
     String? status,
     String? schoolGrade,
@@ -26,12 +24,12 @@ abstract class ExaminerService {
   });
 
   /// GET /teacher/students/by-barcode
-  Future<Either<String, ExaminerStudentModel>> getStudentByBarcode({
+  Future<Either<Failure, ExaminerStudentModel>> getStudentByBarcode({
     required String publicCode,
   });
 
   /// GET /teacher/students/{student}/juz-exams
-  Future<Either<String, PaginatedResult<JuzExamModel>>> getStudentJuzExams({
+  Future<Either<Failure, PaginatedResult<JuzExamModel>>> getStudentJuzExams({
     required int studentId,
     int? juzNumber,
     String? rating,
@@ -45,7 +43,7 @@ abstract class ExaminerService {
   });
 
   /// GET /teacher/juz-exams (mosque-wide)
-  Future<Either<String, PaginatedResult<JuzExamModel>>> getAllJuzExams({
+  Future<Either<Failure, PaginatedResult<JuzExamModel>>> getAllJuzExams({
     int? studentId,
     int? circleId,
     int? teacherId,
@@ -60,21 +58,18 @@ abstract class ExaminerService {
     String? orderDirection,
   });
 
-  /// POST /teacher/juz-exams
-  Future<Either<String, JuzExamModel>> createJuzExam({
-    required int circleId,
-    required int studentId,
-    required int juzNumber,
-    required String rating,
-    required String passedAt,
-    String? notes,
+  /// POST /teacher/juz-exams. Calling again with the same [clientUuid]
+  /// returns the saved exam instead of adding a second.
+  Future<Either<Failure, JuzExamModel>> createJuzExam(
+    JuzExamInput input, {
+    required String clientUuid,
   });
 
   /// GET /teacher/juz-exams/{id}
-  Future<Either<String, JuzExamModel>> getJuzExam({required int examId});
+  Future<Either<Failure, JuzExamModel>> getJuzExam({required int examId});
 
   /// PATCH /teacher/juz-exams/{id}
-  Future<Either<String, JuzExamModel>> updateJuzExam({
+  Future<Either<Failure, JuzExamModel>> updateJuzExam({
     required int examId,
     int? juzNumber,
     String? rating,
@@ -83,7 +78,7 @@ abstract class ExaminerService {
   });
 
   /// DELETE /teacher/juz-exams/{id}
-  Future<Either<String, bool>> deleteJuzExam({required int examId});
+  Future<Either<Failure, bool>> deleteJuzExam({required int examId});
 }
 
 class ExaminerServiceImpl implements ExaminerService {
@@ -100,7 +95,7 @@ class ExaminerServiceImpl implements ExaminerService {
   static String _juzExam(int id) => '$_base/juz-exams/$id';
 
   @override
-  Future<Either<String, PaginatedResult<ExaminerStudentModel>>> getStudents({
+  Future<Either<Failure, PaginatedResult<ExaminerStudentModel>>> getStudents({
     String? search,
     String? status,
     String? schoolGrade,
@@ -113,7 +108,7 @@ class ExaminerServiceImpl implements ExaminerService {
     bool unlimited = false,
   }) async {
     try {
-      int cycleId = await getIt<AuthCubit>().cycleId;
+      final cycleId = UserSession.cycleId;
       final response = await apiConsumer.get(
         _students,
         queryParameter: {
@@ -121,7 +116,7 @@ class ExaminerServiceImpl implements ExaminerService {
           // if (status != null) 'status': status,
           // if (schoolGrade != null) 'school_grade': schoolGrade,
           // if (circleId != null) 'circle_id': circleId,
-          'cycle_id': cycleId,
+          'cycle_id': ?cycleId,
 
           // if (studentWithoutCircle != null)
           //   'student_without_circle': studentWithoutCircle,
@@ -139,15 +134,13 @@ class ExaminerServiceImpl implements ExaminerService {
         response['meta']['pagination'] as Map<String, dynamic>,
       );
       return Right(PaginatedResult(items: items, meta: meta));
-    } on DioException catch (e) {
-      return _handleDioError(e);
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, ExaminerStudentModel>> getStudentByBarcode({
+  Future<Either<Failure, ExaminerStudentModel>> getStudentByBarcode({
     required String publicCode,
   }) async {
     try {
@@ -158,15 +151,13 @@ class ExaminerServiceImpl implements ExaminerService {
       return Right(
         ExaminerStudentModel.fromJson(response['data'] as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      return _handleDioError(e);
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, PaginatedResult<JuzExamModel>>> getStudentJuzExams({
+  Future<Either<Failure, PaginatedResult<JuzExamModel>>> getStudentJuzExams({
     required int studentId,
     int? juzNumber,
     String? rating,
@@ -200,15 +191,13 @@ class ExaminerServiceImpl implements ExaminerService {
         response['meta'] as Map<String, dynamic>,
       );
       return Right(PaginatedResult(items: items, meta: meta));
-    } on DioException catch (e) {
-      return _handleDioError(e);
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, PaginatedResult<JuzExamModel>>> getAllJuzExams({
+  Future<Either<Failure, PaginatedResult<JuzExamModel>>> getAllJuzExams({
     int? studentId,
     int? circleId,
     int? teacherId,
@@ -223,13 +212,13 @@ class ExaminerServiceImpl implements ExaminerService {
     String? orderDirection,
   }) async {
     try {
-      int cycleId = await getIt<AuthCubit>().cycleId;
+      final cycleId = UserSession.cycleId;
       final response = await apiConsumer.get(
         _juzExams,
         queryParameter: {
           // if (studentId != null) 'student_id': studentId,
           // if (circleId != null) 'circle_id': circleId,
-          'cycle_id': cycleId,
+          'cycle_id': ?cycleId,
           // if (teacherId != null) 'teacher_id': teacherId,
           if (juzNumber != null) 'juz_number': juzNumber,
           if (rating != null) 'rating': rating,
@@ -249,62 +238,46 @@ class ExaminerServiceImpl implements ExaminerService {
         response['meta']['pagination'] as Map<String, dynamic>,
       );
       return Right(PaginatedResult(items: items, meta: meta));
-    } on DioException catch (e) {
-      return _handleDioError(e);
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, JuzExamModel>> createJuzExam({
-    required int circleId,
-    required int studentId,
-    required int juzNumber,
-    required String rating,
-    required String passedAt,
-    String? notes,
+  Future<Either<Failure, JuzExamModel>> createJuzExam(
+    JuzExamInput input, {
+    required String clientUuid,
   }) async {
     try {
-      int cycleId = await getIt<AuthCubit>().cycleId;
       final response = await apiConsumer.post(
         _juzExams,
-        data: {
-          'cycle_id': cycleId,
-          'circle_id': circleId,
-          'student_id': studentId,
-          'juz_number': juzNumber,
-          'rating': rating,
-          'passed_at': passedAt,
-          if (notes != null) 'notes': notes,
-        },
+        data: {...input.toJson(), 'client_uuid': clientUuid},
+        idempotencyKey: clientUuid,
       );
       return Right(
         JuzExamModel.fromJson(response['data'] as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      return _handleDioError(e);
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, JuzExamModel>> getJuzExam({required int examId}) async {
+  Future<Either<Failure, JuzExamModel>> getJuzExam({
+    required int examId,
+  }) async {
     try {
       final response = await apiConsumer.get(_juzExam(examId));
       return Right(
         JuzExamModel.fromJson(response['data'] as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      return _handleDioError(e);
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, JuzExamModel>> updateJuzExam({
+  Future<Either<Failure, JuzExamModel>> updateJuzExam({
     required int examId,
     int? juzNumber,
     String? rating,
@@ -324,33 +297,18 @@ class ExaminerServiceImpl implements ExaminerService {
       return Right(
         JuzExamModel.fromJson(response['data'] as Map<String, dynamic>),
       );
-    } on DioException catch (e) {
-      return _handleDioError(e);
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, bool>> deleteJuzExam({required int examId}) async {
+  Future<Either<Failure, bool>> deleteJuzExam({required int examId}) async {
     try {
       await apiConsumer.delete(_juzExam(examId));
       return const Right(true);
-    } on DioException catch (e) {
-      return _handleDioError(e);
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
-    }
-  }
-
-  /// Shared Dio error -> Either<String,...> mapping, matching the pattern
-  /// already used across AttendanceService / AuthService.
-  Either<String, T> _handleDioError<T>(DioException e) {
-    try {
-      handleDioException(e);
-      return const Left('حدث خطأ غير متوقع');
-    } catch (c) {
-      return Left(ErrorParser.parseError(c));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 }

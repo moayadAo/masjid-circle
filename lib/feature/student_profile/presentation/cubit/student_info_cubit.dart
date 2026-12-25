@@ -14,7 +14,7 @@ class StudentInfoCubit extends Cubit<StudentInfoState> {
     emit(StudentInfoLoadingState());
     final result = await service.getStudentDetail(studentId: studentId);
     result.fold(
-      (err) => emit(StudentInfoFailureState(errMessage: err)),
+      (failure) => emit(StudentInfoFailureState(errMessage: failure.message)),
       (student) => emit(StudentInfoSuccessState(student: student)),
     );
   }

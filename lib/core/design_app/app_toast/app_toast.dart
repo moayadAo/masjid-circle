@@ -25,18 +25,20 @@ class AppToast {
   static void info(BuildContext context, String message) =>
       _show(context, message, AppToastType.info);
 
+  /// For code that has no screen context, like the session coordinator.
+  static void warningOn(OverlayState overlay, String message) =>
+      _showOn(overlay, message, AppToastType.warning);
+
   // ── Core ──────────────────────────────────────────────────────────────────────
 
-  static void _show(
-    BuildContext context,
-    String message,
-    AppToastType type, {
-    Duration duration = const Duration(seconds: 3),
-  }) {
+  static void _show(BuildContext context, String message, AppToastType type) =>
+      _showOn(Overlay.of(context), message, type);
+
+  static void _showOn(OverlayState overlay, String message, AppToastType type) {
     // إزالة التنبيه السابق إن وجد
     _currentEntry?.remove();
 
-    _currentEntry = OverlayEntry(
+    final entry = _currentEntry = OverlayEntry(
       builder: (context) => Positioned(
         top: 50.h, // سيظهر من الأعلى ليكون مرئياً فوق الـ Bottom Sheet
         left: 20.w,
@@ -49,10 +51,12 @@ class AppToast {
     );
 
     // استخدام Overlay.of(context) لضمان الظهور فوق الـ Modal
-    Overlay.of(context).insert(_currentEntry!);
+    overlay.insert(entry);
 
     Future.delayed(const Duration(seconds: 3), () {
-      _currentEntry?.remove();
+      // A newer toast may have replaced this one already.
+      if (_currentEntry != entry) return;
+      entry.remove();
       _currentEntry = null;
     });
 

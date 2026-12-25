@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 
+import 'package:masjid/core/error/form_failure.dart';
+import 'package:masjid/core/widgets/form_errors.dart';
+
 import '../../data/models/examiner_student_model.dart';
 import '../cubit/juz_exam_form_cubit.dart';
 import '../cubit/juz_exam_form_state.dart';
@@ -41,7 +44,8 @@ class _JuzExamFormPageState extends State<JuzExamFormPage> {
             if (state is JuzExamFormValidationState) {
               AppToast.warning(context, state.errMessage);
             } else if (state is JuzExamFormFailureState) {
-              AppToast.error(context, state.errMessage);
+              final toast = state.failure.toast;
+              if (toast != null) AppToast.error(context, toast);
             } else if (state is JuzExamFormSuccessState) {
               context.read<JuzExamFormCubit>().resetForm();
               AppToast.success(context, 'تم حفظ الاختبار بنجاح');
@@ -51,6 +55,12 @@ class _JuzExamFormPageState extends State<JuzExamFormPage> {
           builder: (context, state) {
             final cubit = context.read<JuzExamFormCubit>();
             final submitting = state is JuzExamFormSubmittingState;
+            final errors = cubit.fieldErrors;
+
+            void submit() => cubit.submit(
+              studentId: widget.student.id,
+              circleId: widget.student.circle?.id,
+            );
 
             return SingleChildScrollView(
               child: Column(
@@ -62,41 +72,53 @@ class _JuzExamFormPageState extends State<JuzExamFormPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        JuzSelectorField(
-                          value: cubit.juzNumber,
-                          onChanged: (v) {
-                            if (v != null) cubit.selectJuz(v);
-                          },
+                        FormFailureBanner(
+                          failure: state is JuzExamFormFailureState
+                              ? state.failure
+                              : null,
+                          visibleFields: JuzExamFormCubit.fields,
+                          onRetry: submit,
+                        ),
+                        FieldErrorSlot(
+                          error: errors['juz_number'],
+                          child: JuzSelectorField(
+                            value: cubit.juzNumber,
+                            onChanged: (v) {
+                              if (v != null) cubit.selectJuz(v);
+                            },
+                          ),
                         ),
                         20.sbH,
-                        ExamDateField(
-                          value: cubit.passedAt,
-                          onChanged: cubit.selectDate,
+                        FieldErrorSlot(
+                          error: errors['passed_at'],
+                          child: ExamDateField(
+                            value: cubit.passedAt,
+                            onChanged: cubit.selectDate,
+                          ),
                         ),
                         20.sbH,
-                        RatingSelectorGrid(
-                          selected: cubit.rating,
-                          onSelected: cubit.selectRating,
+                        FieldErrorSlot(
+                          error: errors['rating'],
+                          child: RatingSelectorGrid(
+                            selected: cubit.rating,
+                            onSelected: cubit.selectRating,
+                          ),
                         ),
                         20.sbH,
-                        ExamNotesField(
-                          required: cubit.isNotesRequired,
-                          onChanged: cubit.updateNotes,
+                        FieldErrorSlot(
+                          error: errors['notes'],
+                          child: ExamNotesField(
+                            required: cubit.isNotesRequired,
+                            onChanged: cubit.updateNotes,
+                          ),
                         ),
                         24.sbH,
                         SizedBox(
                           height: 56.h,
                           child: ElevatedButton.icon(
-                            onPressed: submitting
+                            onPressed: submitting || cubit.coolingDown
                                 ? null
-                                : () => cubit.submit(
-                                    studentId: widget.student.id,
-                                    circleId: widget.student.circle?.id ?? 0,
-                                    // TODO: replace with the examiner's active
-                                    // cycle id from session/context once the
-                                    // cycles endpoint/selection is wired.
-                                    cycleId: 1,
-                                  ),
+                                : submit,
                             icon: submitting
                                 ? SizedBox(
                                     width: 18.w,

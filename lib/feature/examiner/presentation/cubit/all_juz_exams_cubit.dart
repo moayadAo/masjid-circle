@@ -91,11 +91,11 @@ class AllJuzExamsCubit extends Cubit<AllJuzExamsState> {
       orderDirection: orderDirection,
     );
 
-    result.fold((err) {
+    result.fold((failure) {
       if (isLoadMore) {
         _page = _page > 1 ? _page - 1 : 1;
       }
-      emit(AllJuzExamsFailureState(errMessage: err));
+      emit(AllJuzExamsFailureState(errMessage: failure.message));
     }, (paginated) {
       _accumulated.addAll(paginated.items);
       _hasMore = paginated.meta.hasNextPage;

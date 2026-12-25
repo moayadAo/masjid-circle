@@ -119,18 +119,23 @@ class _LoginFormWidgetState extends State<LoginFormWidget> {
             buildWhen: (_, state) =>
                 state is LoginLoadingState ||
                 state is LoginSuccessState ||
-                state is LoginFailureState,
+                state is LoginFailureState ||
+                state is LoginReadyState,
             builder: (context, state) {
+              final coolingDown =
+                  state is LoginFailureState && state.coolingDown;
               return LoginButton(
                 isLoading: state is LoginLoadingState,
-                onPressed: () {
-                  if (widget.formKey.currentState?.validate() ?? false) {
-                    context.read<AuthCubit>().login(
-                      username: widget.usernameController.text.trim(),
-                      password: widget.passwordController.text,
-                    );
-                  }
-                },
+                onPressed: coolingDown
+                    ? null
+                    : () {
+                        if (widget.formKey.currentState?.validate() ?? false) {
+                          context.read<AuthCubit>().login(
+                            username: widget.usernameController.text.trim(),
+                            password: widget.passwordController.text,
+                          );
+                        }
+                      },
               );
             },
           ),

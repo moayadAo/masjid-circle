@@ -1,44 +1,44 @@
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
-import 'package:masjid/core/error/error_parser.dart';
-import 'package:masjid/core/error/exception/exception.dart';
+import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/shared/models/pagination_model.dart';
 
 abstract class AttendanceService {
   /// GET /circles/{circleId}/attendance-sessions (paginated)
-  Future<Either<String, PaginatedResult<AttendanceSessionModel>>>
+  Future<Either<Failure, PaginatedResult<AttendanceSessionModel>>>
   getCircleSessions({required int circleId, int page = 1, int perPage = 15});
 
   /// POST /attendance-sessions — create + get pre-filled records
-  Future<Either<String, AttendanceSessionModel>> openSession({
+  Future<Either<Failure, AttendanceSessionModel>> openSession({
     required int circleId,
     required String date,
     int? scheduleId,
     String? notes,
+    required String clientUuid,
   });
 
   /// GET /attendance-sessions/{sessionId}
-  Future<Either<String, AttendanceSessionModel>> getSession({
+  Future<Either<Failure, AttendanceSessionModel>> getSession({
     required int sessionId,
   });
 
   /// POST /attendance-sessions/{sessionId}/records — bulk submit
-  Future<Either<String, AttendanceSessionModel>> submitRecords({
+  Future<Either<Failure, AttendanceSessionModel>> submitRecords({
     required int sessionId,
     required List<AttendanceRecordModel> records,
+    required String idempotencyKey,
   });
 
   /// PATCH /attendance-records/{recordId} — update single record
-  Future<Either<String, AttendanceRecordModel>> updateSingleRecord({
+  Future<Either<Failure, AttendanceRecordModel>> updateSingleRecord({
     required int recordId,
     required String status,
     String? note,
   });
 
   /// PATCH /attendance-sessions/{sessionId} — bulk update + session info
-  Future<Either<String, AttendanceSessionModel>> updateSession({
+  Future<Either<Failure, AttendanceSessionModel>> updateSession({
     required int sessionId,
     String? date,
     String? notes,
@@ -63,7 +63,7 @@ class AttendanceServiceImpl implements AttendanceService {
       'api/mobile/v1/attendance-sessions/$sessionId';
 
   @override
-  Future<Either<String, PaginatedResult<AttendanceSessionModel>>>
+  Future<Either<Failure, PaginatedResult<AttendanceSessionModel>>>
   getCircleSessions({
     required int circleId,
     int page = 1,
@@ -83,24 +83,18 @@ class AttendanceServiceImpl implements AttendanceService {
         response['meta']['pagination'] as Map<String, dynamic>,
       );
       return Right(PaginatedResult(items: items, meta: meta));
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (c) {
-        return Left(ErrorParser.parseError(c));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, AttendanceSessionModel>> openSession({
+  Future<Either<Failure, AttendanceSessionModel>> openSession({
     required int circleId,
     required String date,
     int? scheduleId,
     String? notes,
+    required String clientUuid,
   }) async {
     try {
       final response = await apiConsumer.post(
@@ -110,27 +104,22 @@ class AttendanceServiceImpl implements AttendanceService {
           'date': date,
           if (scheduleId != null) 'schedule_id': scheduleId,
           if (notes != null) 'notes': notes,
+          'client_uuid': clientUuid,
         },
+        idempotencyKey: clientUuid,
       );
       return Right(
         AttendanceSessionModel.fromJson(
           response['data'] as Map<String, dynamic>,
         ),
       );
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (c) {
-        return Left(ErrorParser.parseError(c));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, AttendanceSessionModel>> getSession({
+  Future<Either<Failure, AttendanceSessionModel>> getSession({
     required int sessionId,
   }) async {
     try {
@@ -140,47 +129,35 @@ class AttendanceServiceImpl implements AttendanceService {
           response['data'] as Map<String, dynamic>,
         ),
       );
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (c) {
-        return Left(ErrorParser.parseError(c));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, AttendanceSessionModel>> submitRecords({
+  Future<Either<Failure, AttendanceSessionModel>> submitRecords({
     required int sessionId,
     required List<AttendanceRecordModel> records,
+    required String idempotencyKey,
   }) async {
     try {
       final response = await apiConsumer.post(
         _submitRecords(sessionId),
         data: {'records': records.map((r) => r.toRequestJson()).toList()},
+        idempotencyKey: idempotencyKey,
       );
       return Right(
         AttendanceSessionModel.fromJson(
           response['data'] as Map<String, dynamic>,
         ),
       );
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (c) {
-        return Left(ErrorParser.parseError(c));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, AttendanceRecordModel>> updateSingleRecord({
+  Future<Either<Failure, AttendanceRecordModel>> updateSingleRecord({
     required int recordId,
     required String status,
     String? note,
@@ -195,20 +172,13 @@ class AttendanceServiceImpl implements AttendanceService {
           response['data'] as Map<String, dynamic>,
         ),
       );
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (c) {
-        return Left(ErrorParser.parseError(c));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, AttendanceSessionModel>> updateSession({
+  Future<Either<Failure, AttendanceSessionModel>> updateSession({
     required int sessionId,
     String? date,
     String? notes,
@@ -230,15 +200,8 @@ class AttendanceServiceImpl implements AttendanceService {
           response['data'] as Map<String, dynamic>,
         ),
       );
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (c) {
-        return Left(ErrorParser.parseError(c));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 }

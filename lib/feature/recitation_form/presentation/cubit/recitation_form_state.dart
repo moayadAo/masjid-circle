@@ -1,5 +1,7 @@
 // recitation_form_state.dart
 
+import 'package:masjid/core/error/failure.dart';
+
 import '../../data/models/recitation_model.dart';
 import '../../data/models/surah_model.dart';
 
@@ -43,7 +45,15 @@ class RecitationFormState {
 
   // Submission
   final RecitationSubmissionStatus submissionStatus;
-  final String? errorMessage;
+
+  /// Why the last submit failed.
+  final Failure? failure;
+
+  /// Server messages by field name, until the field is edited.
+  final Map<String, String> fieldErrors;
+
+  /// The server asked us to wait before trying again.
+  final bool coolingDown;
   final RecitationModel? result;
 
   const RecitationFormState({
@@ -53,9 +63,23 @@ class RecitationFormState {
     this.selectedSurah,
     this.rating,
     this.submissionStatus = RecitationSubmissionStatus.idle,
-    this.errorMessage,
+    this.failure,
+    this.fieldErrors = const {},
+    this.coolingDown = false,
     this.result,
   });
+
+  /// Inputs on screen now. Errors about anything else go to the banner.
+  Set<String> get visibleFields => {
+    if (selectedTab == RecitationFormTab.pages) ...{
+      'from_page',
+      'to_page',
+    } else
+      'surah_id',
+    'rating',
+    'recited_at',
+    'notes',
+  };
 
   bool get canSubmit {
     final hasContent = selectedTab == RecitationFormTab.pages
@@ -64,15 +88,20 @@ class RecitationFormState {
 
     return hasContent &&
         rating != null &&
+        !coolingDown &&
         submissionStatus != RecitationSubmissionStatus.loading;
   }
 
+  /// A change made by the user. [edited] lists the fields whose old error no
+  /// longer applies.
   RecitationFormState copyWith({
     RecitationFormTab? selectedTab,
     int? fromPage,
     int? toPage,
     SurahModel? selectedSurah,
     RecitationRating? rating,
+    bool? coolingDown,
+    Set<String> edited = const {},
   }) {
     return RecitationFormState(
       selectedTab: selectedTab ?? this.selectedTab,
@@ -80,15 +109,13 @@ class RecitationFormState {
       toPage: toPage ?? this.toPage,
       selectedSurah: selectedSurah ?? this.selectedSurah,
       rating: rating ?? this.rating,
-      // ✅ Always reset on any form interaction —
-      //    prevents stale failure state from re-triggering the listener.
-      submissionStatus: RecitationSubmissionStatus.idle,
-      errorMessage: null,
-      result: null,
-
-      // submissionStatus: submissionStatus,
-      // errorMessage: errorMessage,
-      // result: result,
+      coolingDown: coolingDown ?? this.coolingDown,
+      fieldErrors: {
+        for (final e in fieldErrors.entries)
+          if (!edited.contains(e.key)) e.key: e.value,
+      },
+      // Any interaction ends the previous attempt, so its failure is not
+      // announced again.
     );
   }
 
@@ -96,7 +123,8 @@ class RecitationFormState {
   /// form fields as they are.
   RecitationFormState withStatus({
     required RecitationSubmissionStatus status,
-    String? errorMessage,
+    Failure? failure,
+    bool coolingDown = false,
     RecitationModel? result,
   }) {
     return RecitationFormState(
@@ -106,7 +134,9 @@ class RecitationFormState {
       selectedSurah: selectedSurah,
       rating: rating,
       submissionStatus: status,
-      errorMessage: errorMessage,
+      failure: failure,
+      fieldErrors: failure?.fieldErrors ?? const {},
+      coolingDown: coolingDown,
       result: result,
     );
   }

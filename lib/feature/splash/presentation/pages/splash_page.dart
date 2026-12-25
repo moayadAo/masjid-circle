@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:masjid/core/error/failure.dart';
+import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -50,35 +53,28 @@ class _SplashPageState extends State<SplashPage>
 
   Future<void> _checkSession() async {
     if (!mounted) return;
-    context.read<AuthCubit>().getMe();
+    if (!UserSession.isSignedIn) {
+      context.go(Routes.login);
+      return;
+    }
+    await context.read<AuthCubit>().getMe();
   }
 
   void _handleAuthState(BuildContext context, AuthState state) {
     if (state is GetMeSuccessState) {
-      final route = AppRouter.homeByRoleFromRoles(state.meData.roles);
-      if (!mounted) return;
-      context.go(route);
+      context.go(RouteAccess.homeFor(UserSession.access));
       return;
     }
 
-    if (state is GetMeFailureState) {
-      final isSessionExpired =
-          state.errMessage.contains('تسجيل الدخول') ||
-          state.errMessage.contains('غير مصرح') ||
-          state.errMessage.contains('انتهت الجلسة') ||
-          state.errMessage.contains('جلسة') ||
-          state.errMessage.toLowerCase().contains('unauthorized');
-
-      if (isSessionExpired) {
-        if (!mounted) return;
-        context.go(Routes.login);
-        return;
-      }
-
-      setState(() {
-        _errorMessage = state.errMessage;
-      });
+    if (state is! GetMeFailureState) return;
+    final failure = state.failure;
+    // The session coordinator takes the user to login.
+    if (failure is SessionExpiredFailure) return;
+    if (failure is ForbiddenFailure && failure.blocksApp) {
+      context.go(Routes.noAccess, extra: failure.message);
+      return;
     }
+    setState(() => _errorMessage = failure.message);
   }
 
   Future<void> _retryCheck() async {

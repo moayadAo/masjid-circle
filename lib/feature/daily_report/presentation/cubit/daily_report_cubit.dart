@@ -29,7 +29,7 @@ class DailyReportCubit extends Cubit<DailyReportState> {
     );
 
     result.fold(
-      (err) => emit(DailyReportFailureState(errMessage: err)),
+      (failure) => emit(DailyReportFailureState(errMessage: failure.message)),
       (students) => emit(
         DailyReportSuccessState(students: students, reportDate: reportDate),
       ),

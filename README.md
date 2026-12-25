@@ -22,6 +22,18 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 # Release Notes
 
+## Version 1.6.0
+
+Needs a server that sends `abilities` and `features` with `mobile_examiner` on login. Publish the server first.
+
+* رسائل أخطاء أوضح: كل خطأ يظهر تحت حقله، ولا يُمسح النموذج عند الفشل
+* Screens and buttons follow the permissions set by the management, not the role name
+* A refused action (403) no longer signs the user out; an expired session (401) goes to login
+* Retrying a save after a lost connection never stores it twice
+* Signing in works when there is no active cycle
+* If the day's attendance session is already open, the app offers to open it
+
+
 ## Version 1.3.0
 
 * Added new examiner role flow for QR-based student lookup and Juz exam management
@@ -369,3 +381,23 @@ Key design principles:
 The application should feel calm, trustworthy, and easy to use, even for users with limited technical experience.
 
 The most important UX objective is reducing the number of taps and decisions required to complete attendance and recitation tasks.
+
+---
+
+# Development
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+```
+
+| What | Where |
+| --- | --- |
+| Every request failure, as one type | `lib/core/error/failure.dart` |
+| Reaction to 401 and 403 | `lib/core/network/session_coordinator.dart` |
+| What the user may do | `UserSession.access`, `AccessBuilder` |
+| Which screen needs which permission | `lib/routing/route_access.dart` |
+| No duplicate saves | `lib/core/network/submission_key.dart` |
+
+Services return `Either<Failure, T>`. Test fixtures in `test/fixtures/` are real answers copied from the server's API collection.

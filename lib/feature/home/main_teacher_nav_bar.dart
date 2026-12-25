@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
 
 class MainTeacherNavBar extends StatelessWidget {
   final int currentIndex;
@@ -9,6 +11,46 @@ class MainTeacherNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return AccessBuilder(
+      builder: (context, access) {
+        final items = [
+          if (RouteAccess.hasCirclesArea(access))
+            _NavItem(
+              icon: Icons.groups_outlined,
+              activeIcon: Icons.groups,
+              label: 'الحلقات',
+              isActive: currentIndex == 0,
+              onTap: () => _open(context, 0, Routes.myCircles),
+            ),
+          if (RouteAccess.hasRecitationArea(access))
+            _NavItem(
+              icon: Icons.menu_book_outlined,
+              activeIcon: Icons.menu_book,
+              label: 'التسميع',
+              isActive: currentIndex == 1,
+              onTap: () => _open(context, 1, Routes.generalRecitationMain),
+            ),
+          if (RouteAccess.hasExaminerArea(access))
+            _NavItem(
+              icon: Icons.quiz_outlined,
+              activeIcon: Icons.quiz,
+              label: 'الاختبارات',
+              isActive: false,
+              onTap: () => _open(context, 2, Routes.examinerHome),
+            ),
+        ];
+        // One destination is no choice.
+        if (items.length < 2) return const SizedBox.shrink();
+        return _bar(items);
+      },
+    );
+  }
+
+  void _open(BuildContext context, int index, String route) {
+    if (currentIndex != index) context.go(route);
+  }
+
+  Widget _bar(List<Widget> items) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Container(
@@ -31,28 +73,7 @@ class MainTeacherNavBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _NavItem(
-                  icon: Icons.groups_outlined,
-                  activeIcon: Icons.groups,
-                  label: 'الحلقات',
-                  isActive: currentIndex == 0,
-                  onTap: () {
-                    if (currentIndex != 0) {
-                      context.go(Routes.myCircles);
-                    }
-                  },
-                ),
-                _NavItem(
-                  icon: Icons.menu_book_outlined,
-                  activeIcon: Icons.menu_book,
-                  label: 'التسميع',
-                  isActive: currentIndex == 1,
-                  onTap: () {
-                    context.go(Routes.generalRecitationMain);
-                  },
-                ),
-              ],
+              children: items,
             ),
           ),
         ),

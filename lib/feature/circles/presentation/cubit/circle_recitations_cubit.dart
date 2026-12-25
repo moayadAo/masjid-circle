@@ -144,21 +144,23 @@ class CircleRecitationsCubit extends Cubit<CircleRecitationsState> {
       toDate: _toDate,
     );
 
-    result.fold((err) => emit(CircleRecitationsFailureState(errMessage: err)), (
-      data,
-    ) {
-      _items.addAll(data.items);
-      debugPrint('Loaded ${data.items.length} recitations');
-      debugPrint('Loaded ${data.pagination.lastPage} lastPage');
+    result.fold(
+      (failure) =>
+          emit(CircleRecitationsFailureState(errMessage: failure.message)),
+      (data) {
+        _items.addAll(data.items);
+        debugPrint('Loaded ${data.items.length} recitations');
+        debugPrint('Loaded ${data.pagination.lastPage} lastPage');
 
-      _hasNextPage = data.pagination.hasNextPage;
-      emit(
-        CircleRecitationsSuccessState(
-          items: List.from(_items),
-          pagination: data.pagination,
-        ),
-      );
-    });
+        _hasNextPage = data.pagination.hasNextPage;
+        emit(
+          CircleRecitationsSuccessState(
+            items: List.from(_items),
+            pagination: data.pagination,
+          ),
+        );
+      },
+    );
   }
 
   // ── Load next page ───────────────────────────────────────
@@ -182,9 +184,9 @@ class CircleRecitationsCubit extends Cubit<CircleRecitationsState> {
     );
 
     result.fold(
-      (err) {
+      (failure) {
         _currentPage--; // rollback
-        emit(CircleRecitationsFailureState(errMessage: err));
+        emit(CircleRecitationsFailureState(errMessage: failure.message));
       },
       (data) {
         _items.addAll(data.items);
