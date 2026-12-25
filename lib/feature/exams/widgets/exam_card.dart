@@ -70,12 +70,8 @@ class ExamCard extends StatelessWidget {
             children: [
               if (exam.isAwqaf) const _AwqafTag(),
               if (score != null)
-                Text.rich(
-                  TextSpan(
-                    text: 'الدرجة ',
-                    // Keeps the mark on the left of its maximum.
-                    children: [TextSpan(text: '\u2066$score\u2069')],
-                  ),
+                Text(
+                  'الدرجة $score',
                   style: small.copyWith(
                     color: AppColor.onSurface,
                     fontWeight: FontWeight.w600,

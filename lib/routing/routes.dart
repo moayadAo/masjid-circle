@@ -33,6 +33,11 @@ class Routes {
   static const rewardGrants = '/circles/:circleId/rewards';
   static String rewardGrantsPath(int circleId) => '/circles/$circleId/rewards';
 
+  // Reports
+  static const studentReport = '/circles/:circleId/students/:studentId/report';
+  static String studentReportPath(int circleId, int studentId) =>
+      '/circles/$circleId/students/$studentId/report';
+
   // Saves on their way to the server
   static const syncCenter = '/sync-center';
 

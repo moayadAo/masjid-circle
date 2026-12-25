@@ -22,6 +22,16 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 # Release Notes
 
+## Version 1.11.0
+
+Needs the V1.2 server.
+
+* تقارير الحلقة: الحضور والتسميع والاختبارات والنقاط لليوم أو الأسبوع أو الشهر أو الدورة أو فترة يختارها الأستاذ
+* ترتيب الطلاب حسب النقاط أو الحضور أو الصفحات، ومعرفة من لم يسمّع بلمسة واحدة
+* تقرير كل طالب عن الفترة نفسها
+* مشاركة التقرير كصور
+* Dates, marks and percentages keep their order inside Arabic text
+
 ## Version 1.10.0
 
 Needs the V1.2 server.

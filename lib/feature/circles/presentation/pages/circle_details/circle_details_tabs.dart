@@ -1,15 +1,18 @@
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/feature/circle_reports/widgets/circle_reports_tab.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details/attendance_sessions_tab.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details/students_tab.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_recitations_tab.dart';
 import 'package:masjid/feature/exams/widgets/circle_exams_tab.dart';
+import 'package:masjid/routing/route_access.dart';
 
 enum CircleTab {
   sessions('جلسات الحضور'),
   students('الطلاب'),
   recitations('تسميع'),
-  exams('الاختبارات');
+  exams('الاختبارات'),
+  reports('التقارير');
 
   const CircleTab(this.label);
   final String label;
@@ -20,6 +23,7 @@ enum CircleTab {
     students,
     if (access.can('can_view_recitations')) recitations,
     if (access.hasPermission('index juz exams')) exams,
+    if (RouteAccess.hasReports(access)) reports,
   ];
 }
 
@@ -46,7 +50,7 @@ class CircleDetailsTabs extends StatelessWidget {
             color: AppColor.surfaceContainerLowest,
             child: TabBar(
               controller: tabController,
-              // Four names do not fit beside each other on a small phone.
+              // More than three names do not fit beside each other on a small phone.
               isScrollable: tabs.length > 3,
               tabAlignment: tabs.length > 3 ? TabAlignment.start : null,
               labelColor: AppColor.primary,
@@ -70,6 +74,7 @@ class CircleDetailsTabs extends StatelessWidget {
                       circleName: circleName,
                     ),
                     CircleTab.exams => CircleExamsTab(circleId: circleId),
+                    CircleTab.reports => CircleReportsTab(circleId: circleId),
                   },
               ],
             ),

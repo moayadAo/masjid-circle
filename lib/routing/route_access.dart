@@ -18,6 +18,9 @@ class RouteAccess {
   static bool hasExaminerArea(AccessContext access) =>
       access.hasFeature('mobile_examiner');
 
+  static bool hasReports(AccessContext access) =>
+      access.hasPermission('index circle reports');
+
   static bool hasRecitationArea(AccessContext access) =>
       access.hasFeature('mobile_recitation');
 
@@ -45,6 +48,7 @@ class RouteAccess {
         a.hasPermission('index juz exams'),
     Routes.pointsLedger: (a) => a.hasFeature('mobile_student_profile'),
     Routes.rewardGrants: (a) => a.can('can_grant_rewards'),
+    Routes.studentReport: hasReports,
     Routes.examinerHome: hasExaminerArea,
     Routes.studentJuzExams: hasExaminerArea,
     Routes.syncCenter: (a) => homeFor(a) != Routes.noAccess,

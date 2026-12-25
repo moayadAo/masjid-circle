@@ -74,7 +74,7 @@ String _examContent(Map<String, dynamic> payload) {
     if (from == exam.toJuz) 'الجزء $from' else 'الأجزاء $from–${exam.toJuz}',
     ?exam.rating?.label,
     ?scoreLabel(exam.score, exam.maxScore),
-    exam.passedAt,
+    ltr(exam.passedAt),
   ].join('، ');
 }
 
@@ -89,7 +89,7 @@ String recitationContent(Map<String, dynamic> json) {
   return [
     ?recitation.rangeLabel,
     ratingLabel(recitation.rating),
-    if (recitation.recitedAt.isNotEmpty) recitation.recitedAt,
+    if (recitation.recitedAt.isNotEmpty) ltr(recitation.recitedAt),
   ].join('، ');
 }
 
@@ -97,5 +97,5 @@ String recitationContent(Map<String, dynamic> json) {
 String timeLabel(DateTime time) {
   final local = time.toLocal();
   String two(int n) => '$n'.padLeft(2, '0');
-  return '${isoDate(local)}، ${two(local.hour)}:${two(local.minute)}';
+  return '${ltr(isoDate(local))}، ${two(local.hour)}:${two(local.minute)}';
 }

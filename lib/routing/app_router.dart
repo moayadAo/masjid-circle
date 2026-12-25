@@ -4,6 +4,7 @@ import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
 import 'package:masjid/feature/auth/presentation/pages/no_access_page.dart';
+import 'package:masjid/feature/circle_reports/presentation/pages/student_report_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/helper_circle_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/my_circles_page.dart';
@@ -96,6 +97,19 @@ class AppRouter {
           state,
           RewardGrantsPage(
             circleId: int.parse(state.pathParameters['circleId']!),
+          ),
+        ),
+      ),
+
+      GoRoute(
+        path: Routes.studentReport,
+        name: Routes.studentReport,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          StudentReportPage(
+            circleId: int.parse(state.pathParameters['circleId']!),
+            studentId: int.parse(state.pathParameters['studentId']!),
+            args: state.extra as StudentReportArgs,
           ),
         ),
       ),
