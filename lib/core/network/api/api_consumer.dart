@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:masjid/core/error/failure.dart';
 
+/// Every method throws a [Failure] when the request does not succeed.
 abstract class ApiConsumer {
   Future<dynamic> get(
     final String path, {
@@ -12,6 +14,9 @@ abstract class ApiConsumer {
     final Map<String, dynamic>? queryParameter,
     final bool isFormData = false,
     final ProgressCallback? onSendProgress,
+
+    /// Repeating a save with the same key never saves twice.
+    final String? idempotencyKey,
   });
   Future<dynamic> delete(
     final String path, {

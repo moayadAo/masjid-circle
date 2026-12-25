@@ -1,70 +1,67 @@
 import 'package:dio/dio.dart';
-import 'package:masjid/core/error/exception/exception.dart';
+import 'package:flutter/foundation.dart';
+import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/api_interceptor.dart';
+import 'package:masjid/core/network/api/api_key.dart';
 import 'package:masjid/core/network/api/end_point.dart';
+import 'package:masjid/core/network/session_events.dart';
 
 class DioConsumer extends ApiConsumer {
-  DioConsumer({required this.dio}) {
+  DioConsumer({
+    required this.dio,
+    required SessionEvents events,
+    this.inProgressDelay = const Duration(seconds: 2),
+    bool logRequests = kDebugMode,
+  }) {
     dio.options.baseUrl = EndPoint.BASEURL;
-    dio.options.connectTimeout = Duration(seconds: 10);
-    // dio.options.receiveTimeout = Duration(seconds: 10);
-    // dio.options.sendTimeout = Duration(seconds: 10);
+    dio.options.connectTimeout = const Duration(seconds: 10);
+    dio.options.sendTimeout = const Duration(seconds: 30);
+    dio.options.receiveTimeout = const Duration(seconds: 30);
 
-    dio.interceptors.add(ApiInterceptors());
+    dio.interceptors.add(ApiInterceptors(events: events));
 
-    dio.interceptors.add(
-      LogInterceptor(
-        request: true,
-        logPrint: (object) => print(object),
-        // requestUrl: true,
-        requestBody: true,
-        requestHeader: true,
-        responseBody: true,
-        responseHeader: true,
-        error: true,
-      ),
-    );
+    // Never in a released app: bodies hold passwords and students' data.
+    if (kDebugMode && logRequests) {
+      dio.interceptors.add(
+        LogInterceptor(
+          logPrint: (object) => debugPrint('$object'),
+          requestHeader: false,
+          requestBody: false,
+          responseHeader: false,
+          responseBody: true,
+        ),
+      );
+    }
   }
+
+  static const _maxInProgressRetries = 3;
+
   final Dio dio;
+
+  /// Wait before asking again about a save the server is still working on.
+  final Duration inProgressDelay;
+
   @override
   Future delete(
     final String path, {
     final dynamic data,
     final Map<String, dynamic>? queryParameter,
     final bool isFormData = false,
-  }) async {
-    try {
-      final response = await dio.delete(
-        path,
-        data: isFormData ? FormData.fromMap(data) : data,
-        queryParameters: queryParameter,
-      );
-      return response.data;
-    } on DioException catch (e) {
-      handleDioException(e);
-      rethrow;
-    }
-  }
+  }) => _send(
+    () => dio.delete(
+      path,
+      data: _body(data, isFormData),
+      queryParameters: queryParameter,
+    ),
+  );
 
   @override
   Future get(
     final String path, {
     final Object? data,
     final Map<String, dynamic>? queryParameter,
-  }) async {
-    try {
-      final response = await dio.get(
-        path,
-        data: data,
-        queryParameters: queryParameter,
-      );
-      return response.data;
-    } on DioException catch (e) {
-      handleDioException(e);
-      rethrow;
-    }
-  }
+  }) => _send(() => dio.get(path, data: data, queryParameters: queryParameter));
 
   @override
   Future patch(
@@ -72,19 +69,13 @@ class DioConsumer extends ApiConsumer {
     final dynamic data,
     final Map<String, dynamic>? queryParameter,
     final bool isFormData = false,
-  }) async {
-    try {
-      final response = await dio.patch(
-        path,
-        data: isFormData ? FormData.fromMap(data) : data,
-        queryParameters: queryParameter,
-      );
-      return response.data;
-    } on DioException catch (e) {
-      handleDioException(e);
-      rethrow;
-    }
-  }
+  }) => _send(
+    () => dio.patch(
+      path,
+      data: _body(data, isFormData),
+      queryParameters: queryParameter,
+    ),
+  );
 
   @override
   Future put(
@@ -92,19 +83,13 @@ class DioConsumer extends ApiConsumer {
     final dynamic data,
     final Map<String, dynamic>? queryParameter,
     final bool isFormData = false,
-  }) async {
-    try {
-      final response = await dio.put(
-        path,
-        data: isFormData ? FormData.fromMap(data) : data,
-        queryParameters: queryParameter,
-      );
-      return response.data;
-    } on DioException catch (e) {
-      handleDioException(e);
-      rethrow;
-    }
-  }
+  }) => _send(
+    () => dio.put(
+      path,
+      data: _body(data, isFormData),
+      queryParameters: queryParameter,
+    ),
+  );
 
   @override
   Future post(
@@ -113,19 +98,37 @@ class DioConsumer extends ApiConsumer {
     final Map<String, dynamic>? queryParameter,
     final bool isFormData = false,
     final ProgressCallback? onSendProgress,
+    final String? idempotencyKey,
   }) async {
+    for (var attempt = 0; ; attempt++) {
+      try {
+        return await _send(
+          () => dio.post(
+            path,
+            data: _body(data, isFormData),
+            queryParameters: queryParameter,
+            onSendProgress: onSendProgress,
+            options: idempotencyKey == null
+                ? null
+                : Options(headers: {ApiKey.IDEMPOTENCY_KEY: idempotencyKey}),
+          ),
+        );
+      } on ConflictFailure catch (failure) {
+        final stillRunning = failure.errorCode == 'request_in_progress';
+        if (!stillRunning || attempt >= _maxInProgressRetries) rethrow;
+        await Future<void>.delayed(inProgressDelay);
+      }
+    }
+  }
+
+  static Object? _body(dynamic data, bool isFormData) =>
+      isFormData && data is! FormData ? FormData.fromMap(data) : data;
+
+  static Future<dynamic> _send(Future<Response> Function() request) async {
     try {
-      final response = await dio.post(
-        path,
-        // إذا كان data بالفعل FormData لا نحوله مرة ثانية
-        data: (isFormData && data is! FormData) ? FormData.fromMap(data) : data,
-        queryParameters: queryParameter,
-        onSendProgress: onSendProgress,
-      );
-      return response.data;
-    } on DioException catch (e) {
-      handleDioException(e);
-      rethrow;
+      return (await request()).data;
+    } on DioException catch (e, stackTrace) {
+      throw Failure.from(e, stackTrace);
     }
   }
 }

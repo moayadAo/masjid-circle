@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/access/access_builder.dart';
+import 'package:masjid/feature/circles/data_source/model/circle_student_model.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
-import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_state.dart';
 import 'package:masjid/feature/circles/presentation/pages/student_list_item_widget.dart';
@@ -13,6 +14,26 @@ class StudentsTab extends StatelessWidget {
   final int circleId;
 
   const StudentsTab({super.key, required this.circleId});
+
+  void _openRecitationForm(
+    BuildContext context,
+    CircleStudentModel student,
+    int? cycleId,
+  ) {
+    if (cycleId == null) {
+      AppToast.warning(context, 'لا توجد دورة فعّالة حاليًا');
+      return;
+    }
+    context.push(
+      Routes.recitationForm,
+      extra: {
+        'studentId': student.id,
+        'studentName': student.fullName,
+        'circleId': circleId,
+        'cycleId': cycleId,
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,23 +98,18 @@ class StudentsTab extends StatelessWidget {
               itemCount: state.students.length,
               separatorBuilder: (_, __) =>
                   const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (_, index) => StudentListItemWidget(
-                student: state.students[index],
-                onTap: () async {
-                  final int resolvedCycleId = await context
-                      .read<AuthCubit>()
-                      .cycleId;
-                  context.push(
-                    Routes.recitationForm,
-                    extra: {
-                      'studentId': state.students[index].id,
-                      // state.data.student.id,
-                      'studentName': state.students[index].fullName,
-                      'circleId': circleId,
-                      'cycleId': resolvedCycleId,
-                    },
-                  );
-                },
+              itemBuilder: (_, index) => AccessBuilder(
+                builder: (context, access) => StudentListItemWidget(
+                  student: state.students[index],
+                  canOpenProfile: access.hasFeature('mobile_student_profile'),
+                  onRecite: access.can('can_create_recitation')
+                      ? () => _openRecitationForm(
+                          context,
+                          state.students[index],
+                          access.cycleId,
+                        )
+                      : null,
+                ),
               ),
             ),
           );

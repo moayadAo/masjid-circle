@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/design_app/typography/style_app.dart';
 
 class LoadingIndicator extends StatelessWidget {
   final double? height;

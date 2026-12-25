@@ -1,21 +1,19 @@
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
-import 'package:masjid/core/error/error_parser.dart';
-import 'package:masjid/core/error/exception/exception.dart';
+import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/feature/auth/data_source/model/auth_response_model.dart';
 
 abstract class AuthService {
-  Future<Either<String, AuthResponseModel>> login({
+  Future<Either<Failure, AuthResponseModel>> login({
     required String username,
     required String password,
     String? deviceName,
   });
 
-  Future<Either<String, MeResponseModel>> getMe();
+  Future<Either<Failure, MeResponseModel>> getMe();
 
-  Future<Either<String, String>> logout();
+  Future<Either<Failure, String>> logout();
 }
 
 class AuthServiceImpl implements AuthService {
@@ -24,7 +22,7 @@ class AuthServiceImpl implements AuthService {
   AuthServiceImpl({required this.apiConsumer});
 
   @override
-  Future<Either<String, AuthResponseModel>> login({
+  Future<Either<Failure, AuthResponseModel>> login({
     required String username,
     required String password,
     String? deviceName,
@@ -39,51 +37,30 @@ class AuthServiceImpl implements AuthService {
         },
       );
       return Right(AuthResponseModel.fromJson(response));
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (customException) {
-        return Left(ErrorParser.parseError(customException));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, MeResponseModel>> getMe() async {
+  Future<Either<Failure, MeResponseModel>> getMe() async {
     try {
       final response = await apiConsumer.get(EndPoint.me);
       return Right(MeResponseModel.fromJson(response));
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (customException) {
-        return Left(ErrorParser.parseError(customException));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 
   @override
-  Future<Either<String, String>> logout() async {
+  Future<Either<Failure, String>> logout() async {
     try {
       final response = await apiConsumer.post(EndPoint.logout);
       final message =
           response['data']?['message'] as String? ?? 'تم تسجيل الخروج';
       return Right(message);
-    } on DioException catch (e) {
-      try {
-        handleDioException(e);
-        return const Left('حدث خطأ غير متوقع');
-      } catch (customException) {
-        return Left(ErrorParser.parseError(customException));
-      }
-    } catch (e) {
-      return Left(ErrorParser.parseError(e));
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 }

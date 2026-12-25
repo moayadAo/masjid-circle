@@ -63,11 +63,11 @@ class StudentJuzExamsCubit extends Cubit<StudentJuzExamsState> {
     );
     log('loadExams: result=$result');
     result.fold(
-      (err) {
+      (failure) {
         if (loadMore) {
           _page = _page > 1 ? _page - 1 : 1;
         }
-        emit(StudentJuzExamsFailureState(errMessage: err));
+        emit(StudentJuzExamsFailureState(errMessage: failure.message));
       },
       (paginated) {
         _exams.addAll(paginated.items);

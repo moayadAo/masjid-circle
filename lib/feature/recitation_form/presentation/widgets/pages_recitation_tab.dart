@@ -1,5 +1,6 @@
 // pages_recitation_tab.dart
 import 'package:flutter/material.dart';
+import 'package:masjid/core/widgets/form_errors.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/page_counter_field.dart';
 
@@ -15,6 +16,9 @@ class PagesRecitationTab extends StatelessWidget {
   final ValueChanged<int> onFromManualChanged;
   final ValueChanged<int> onToManualChanged;
 
+  final String? fromError;
+  final String? toError;
+
   const PagesRecitationTab({
     super.key,
     required this.fromPage,
@@ -25,26 +29,34 @@ class PagesRecitationTab extends StatelessWidget {
     required this.onToDecrement,
     required this.onFromManualChanged,
     required this.onToManualChanged,
+    this.fromError,
+    this.toError,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        PageCounterField(
-          label: 'من صفحة',
-          value: fromPage,
-          onIncrement: onFromIncrement,
-          onDecrement: onFromDecrement,
-          onManualChanged: onFromManualChanged,
+        FieldErrorSlot(
+          error: fromError,
+          child: PageCounterField(
+            label: 'من صفحة',
+            value: fromPage,
+            onIncrement: onFromIncrement,
+            onDecrement: onFromDecrement,
+            onManualChanged: onFromManualChanged,
+          ),
         ),
         AppSpacing.md.sbH,
-        PageCounterField(
-          label: 'إلى صفحة',
-          value: toPage,
-          onIncrement: onToIncrement,
-          onDecrement: onToDecrement,
-          onManualChanged: onToManualChanged,
+        FieldErrorSlot(
+          error: toError,
+          child: PageCounterField(
+            label: 'إلى صفحة',
+            value: toPage,
+            onIncrement: onToIncrement,
+            onDecrement: onToDecrement,
+            onManualChanged: onToManualChanged,
+          ),
         ),
       ],
     );

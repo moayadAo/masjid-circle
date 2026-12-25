@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/widgets/app_error_widget.dart';
 import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_cubit.dart';
@@ -141,16 +142,21 @@ class _AttendanceSessionPageState extends State<AttendanceSessionPage> {
                     itemCount: records.length,
                     separatorBuilder: (_, __) =>
                         const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (_, i) => AttendanceRecordRowWidget(
-                      record: records[i],
-                      onStatusChanged: (newStatus) {
-                        context
-                            .read<AttendanceDetailCubit>()
-                            .changeRecordStatus(
-                              studentId: records[i].studentId,
-                              newStatus: newStatus,
-                            );
-                      },
+                    itemBuilder: (_, i) => AccessBuilder(
+                      builder: (context, access) => IgnorePointer(
+                        ignoring: !access.can('can_take_attendance'),
+                        child: AttendanceRecordRowWidget(
+                          record: records[i],
+                          onStatusChanged: (newStatus) {
+                            context
+                                .read<AttendanceDetailCubit>()
+                                .changeRecordStatus(
+                                  studentId: records[i].studentId,
+                                  newStatus: newStatus,
+                                );
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -158,17 +164,24 @@ class _AttendanceSessionPageState extends State<AttendanceSessionPage> {
             );
           },
         ),
-        floatingActionButton:
-            BlocBuilder<AttendanceDetailCubit, AttendanceDetailState>(
+        floatingActionButton: AccessBuilder(
+          builder: (context, access) {
+            if (!access.can('can_take_attendance')) {
+              return const SizedBox.shrink();
+            }
+            return BlocBuilder<AttendanceDetailCubit, AttendanceDetailState>(
               buildWhen: (_, state) =>
+                  state is RecordStatusChangedState ||
                   state is SubmitRecordsLoadingState ||
                   state is SubmitRecordsSuccessState ||
                   state is SubmitRecordsFailureState ||
                   state is LoadSessionSuccessState,
               builder: (context, state) {
                 final isLoading = state is SubmitRecordsLoadingState;
+                final coolingDown =
+                    state is SubmitRecordsFailureState && state.coolingDown;
                 return FloatingActionButton.extended(
-                  onPressed: isLoading ? null : _onSubmit,
+                  onPressed: isLoading || coolingDown ? null : _onSubmit,
                   backgroundColor: AppColor.primaryContainer,
                   foregroundColor: AppColor.onPrimary,
                   icon: isLoading
@@ -191,7 +204,9 @@ class _AttendanceSessionPageState extends State<AttendanceSessionPage> {
                   ),
                 );
               },
-            ),
+            );
+          },
+        ),
 
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       ),

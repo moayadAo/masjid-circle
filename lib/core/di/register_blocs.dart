@@ -1,5 +1,4 @@
 import 'package:get_it/get_it.dart';
-import 'package:masjid/core/storage/hive_helper.dart';
 import 'package:masjid/feature/attendance/data_source/remote/attendance_service.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_cubit.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_cubit.dart';
@@ -28,10 +27,7 @@ void registerBlocs(GetIt getIt) {
   //   ),
   // );
   getIt.registerFactory<AuthCubit>(
-    () => AuthCubit(
-      authService: getIt<AuthService>(),
-      hiveHelper: getIt<HiveHelper>(),
-    ),
+    () => AuthCubit(authService: getIt<AuthService>()),
   );
   getIt.registerFactory<AttendanceDetailCubit>(
     () => AttendanceDetailCubit(attendanceService: getIt<AttendanceService>()),

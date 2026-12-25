@@ -4,12 +4,14 @@ import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_
 
 class CircleDetailsBody extends StatelessWidget {
   final TabController tabController;
+  final List<CircleTab> tabs;
   final int circleId;
   final String circleName;
 
   const CircleDetailsBody({
     super.key,
     required this.tabController,
+    required this.tabs,
     required this.circleName,
     required this.circleId,
   });
@@ -21,6 +23,7 @@ class CircleDetailsBody extends StatelessWidget {
         const CircleDetailsBanner(),
         CircleDetailsTabs(
           tabController: tabController,
+          tabs: tabs,
           circleId: circleId,
           circleName: circleName,
         ),

@@ -1,71 +1,58 @@
-import 'dart:developer';
-
 import 'package:dio/dio.dart';
-import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/error/exception/error_token.dart';
+import 'package:masjid/core/app_info/app_info.dart';
+import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_key.dart';
-import 'package:masjid/core/storage/hive_boxes.dart';
-import 'package:masjid/core/storage/hive_helper.dart';
-import 'package:masjid/core/storage/hive_key.dart';
+import 'package:masjid/core/network/api/end_point.dart';
+import 'package:masjid/core/network/session_events.dart';
+import 'package:masjid/core/user_session/user_session.dart';
 
 class ApiInterceptors extends Interceptor {
-  final Dio dio = Dio();
+  ApiInterceptors({required this.events});
+
+  final SessionEvents events;
 
   @override
-  void onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final token = UserSession.token;
+    if (token != null) {
+      options.headers[ApiKey.AUTHORIZATION] = _bearer(token);
+    }
+
+    options.headers[ApiKey.ACCEPT] = ApiValue.acceptValue;
+    options.headers[ApiKey.APP_VERSION] = AppInfo.version;
+    options.headers[ApiKey.PLATFORM] = AppInfo.platform;
+
+    if (options.data is! FormData) {
+      options.headers[ApiKey.CONTENTTYPE] = ApiValue.contentTypeValue;
+    }
+
+    handler.next(options);
+  }
+
+  @override
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
   ) async {
-    try {
-      final accessToken = await getIt<HiveHelper>().getData(
-        HiveBoxes.appBox,
-        HiveKey.token,
-      );
-      if (accessToken != null && accessToken.isNotEmpty) {
-        final token = "${ApiValue.authorizationValue}$accessToken";
-        options.headers[ApiKey.AUTHORIZATION] = token;
+    final failure = Failure.from(err);
+
+    if (failure is SessionExpiredFailure) {
+      // A late answer to a previous session must not end the new one.
+      final sentWith = err.requestOptions.headers[ApiKey.AUTHORIZATION];
+      final token = UserSession.token;
+      if (token != null && sentWith == _bearer(token)) {
+        await UserSession.clear();
+        events.add(SessionExpired());
       }
-
-      options.headers[ApiKey.ACCEPT] = ApiValue.acceptValue;
-
-      final isMultipart = options.data is FormData;
-      if (!isMultipart) {
-        options.headers[ApiKey.CONTENTTYPE] = ApiValue.contentTypeValue;
-      }
-
-      super.onRequest(options, handler);
-    } catch (e) {
-      throw ErrorToken(e.toString());
-    }
-  }
-
-  @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
-    // معالجة حالة المستخدم المحظور أو التوكن المنتهي
-    if (err.response?.statusCode == 403) {
-      //await _handleSessionExpired();
-
-      // إنشاء خطأ مخصص
-      final customError = DioException(
-        requestOptions: err.requestOptions,
-        response: err.response,
-        type: DioExceptionType.badResponse,
-        error: 'انتهت صلاحية الجلسة',
-      );
-
-      return handler.reject(customError);
+    } else if (failure is ForbiddenFailure &&
+        UserSession.isSignedIn &&
+        // Its caller reacts itself; an event would make it ask forever.
+        err.requestOptions.path != EndPoint.me) {
+      events.add(AccessDenied(failure));
     }
 
-    super.onError(err, handler);
+    handler.next(err);
   }
 
-  @override
-  void onResponse(Response response, ResponseInterceptorHandler handler) {
-    if (response.data is Map &&
-        response.data['message'] == 'تم حظرك من النظام') {
-      //_handleSessionExpired();
-    }
-
-    super.onResponse(response, handler);
-  }
+  static String _bearer(String token) => '${ApiValue.authorizationValue}$token';
 }

@@ -10,7 +10,9 @@ import '../../../../core/design_app/typography/style_app.dart';
 class NotesField extends StatelessWidget {
   final TextEditingController controller;
 
-  const NotesField({super.key, required this.controller});
+  final ValueChanged<String>? onChanged;
+
+  const NotesField({super.key, required this.controller, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +26,7 @@ class NotesField extends StatelessWidget {
         AppSpacing.sm.sbH,
         TextField(
           controller: controller,
+          onChanged: onChanged,
           maxLines: 3,
           textAlign: TextAlign.right,
           textDirection: TextDirection.rtl,

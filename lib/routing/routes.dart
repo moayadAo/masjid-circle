@@ -2,6 +2,7 @@ class Routes {
   // Auth
   static const splash = '/';
   static const login = '/login';
+  static const noAccess = '/no-access';
 
   // Main Teacher
   static const generalRecitation = '/general-recitation';
@@ -10,9 +11,6 @@ class Routes {
   static const myCircles = '/my-circles';
   static const circleDetails = '/my-circles/:circleId';
   static const attendanceSession = '/attendance-session/:sessionId';
-
-  // Assistant Teacher
-  static const assistantHome = '/assistant-home';
 
   // Helpers
   static String circleDetailsPath(int circleId) => '/my-circles/$circleId';

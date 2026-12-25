@@ -45,7 +45,8 @@ class StudentRecitationsCubit extends Cubit<StudentRecitationsState> {
     );
 
     result.fold(
-      (err) => emit(StudentRecitationsFailureState(errMessage: err)),
+      (failure) =>
+          emit(StudentRecitationsFailureState(errMessage: failure.message)),
       (data) {
         _items.addAll(data.items);
         _hasNextPage = data.pagination.hasNextPage;
@@ -76,10 +77,10 @@ class StudentRecitationsCubit extends Cubit<StudentRecitationsState> {
     );
 
     result.fold(
-      (err) {
-        log('StudentRecitationsCubit: loadMore failure, err: $err');
+      (failure) {
+        log('StudentRecitationsCubit: loadMore failure, failure: $failure');
         _currentPage--;
-        emit(StudentRecitationsFailureState(errMessage: err));
+        emit(StudentRecitationsFailureState(errMessage: failure.message));
       },
       (data) {
         log(

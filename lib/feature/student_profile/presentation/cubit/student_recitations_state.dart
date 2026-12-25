@@ -1,6 +1,5 @@
 // student_recitations_state.dart
 
-import 'package:masjid/feature/circles/data_source/model/circle_recitation_model.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_recitation_detail_model.dart';
 
 abstract class StudentRecitationsState {}

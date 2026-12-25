@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/design_app/typography/style_app.dart';
 import 'package:masjid/core/widgets/logout_confirm_dialog.dart';
+
+import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
 
 import 'juz_exams_list_page.dart';
 import 'mosque_students_page.dart';
@@ -38,6 +41,19 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
           ? AppBar(
               title: const Text('طلاب المسجد'),
               actions: [
+                AccessBuilder(
+                  builder: (context, access) =>
+                      RouteAccess.hasCirclesArea(access)
+                      ? IconButton(
+                          icon: const Icon(
+                            Icons.groups_rounded,
+                            color: AppColor.background,
+                          ),
+                          tooltip: 'الحلقات',
+                          onPressed: () => context.go(Routes.myCircles),
+                        )
+                      : const SizedBox.shrink(),
+                ),
                 IconButton(
                   icon: const Icon(Icons.logout, color: AppColor.background),
                   onPressed: _handleLogoutPressed,

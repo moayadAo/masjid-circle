@@ -1,0 +1,41 @@
+{
+  "data": {
+    "id": 3,
+    "juz_number": 29,
+    "rating": "excellent",
+    "points_awarded": 100,
+    "passed_at": "2026-12-24",
+    "notes": null,
+    "exam_type": "juz",
+    "exam_type_label": "اختبار جزء",
+    "range_label": "الجزء 29",
+    "from_juz": null,
+    "to_juz": null,
+    "level": null,
+    "score": null,
+    "max_score": null,
+    "passed": null,
+    "examiner_name": null,
+    "certificate_no": null,
+    "student": {
+      "id": 1,
+      "full_name": "أنس الخطيب"
+    },
+    "teacher": {
+      "id": 5,
+      "name": "المختبر ياسر"
+    },
+    "circle": {
+      "id": 1,
+      "name": "حلقة النور"
+    },
+    "cycle": {
+      "id": 2,
+      "name": "الدورة الشتوية 2026"
+    }
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 201,
+  "meta": []
+}

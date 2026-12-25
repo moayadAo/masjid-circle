@@ -5,7 +5,6 @@ import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
 import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid/feature/home/main_teacher_nav_bar.dart';
 
 import '../../../../core/design_app/app_toast/app_toast.dart';
 import '../../../../core/design_app/spacing_system/radius.dart';
