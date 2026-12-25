@@ -12,12 +12,16 @@ class CircleSummary {
     required this.name,
     required this.studentsCount,
     required this.lessons,
+    this.isHelper = false,
   });
 
   final int id;
   final String name;
   final int studentsCount;
   final List<Lesson> lessons;
+
+  /// The user only records recitations here.
+  final bool isHelper;
 }
 
 /// A weekly lesson time.
@@ -61,7 +65,8 @@ class CirclesRepository {
 
   Future<Failure?> refresh() => engine.refresh();
 
-  /// Null until the first copy has arrived.
+  /// Own circles first, then those the user helps in. Null until the first
+  /// copy has arrived.
   Stream<List<CircleSummary>?> watchCircles() {
     final db = _db;
     if (db == null) return const Stream.empty();
@@ -100,6 +105,7 @@ class CirclesRepository {
         id: circle.id,
         name: circle.name,
         studentsCount: students ?? 0,
+        isHelper: circle.isHelper,
         lessons: [for (final s in circle.schedules) Lesson.fromJson(s)],
       );
 

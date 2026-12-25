@@ -28,20 +28,14 @@ class RecitationTypeTabBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: _TabButton(
-              label: 'سور',
-              isSelected: selectedTab == RecitationFormTab.surah,
-              onTap: () => onChanged(RecitationFormTab.surah),
+          for (final tab in RecitationFormTab.values)
+            Expanded(
+              child: _TabButton(
+                label: tab.label,
+                isSelected: selectedTab == tab,
+                onTap: () => onChanged(tab),
+              ),
             ),
-          ),
-          Expanded(
-            child: _TabButton(
-              label: 'صفحات',
-              isSelected: selectedTab == RecitationFormTab.pages,
-              onTap: () => onChanged(RecitationFormTab.pages),
-            ),
-          ),
         ],
       ),
     );

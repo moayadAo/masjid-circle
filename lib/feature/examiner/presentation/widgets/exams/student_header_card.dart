@@ -1,4 +1,5 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/shared/ui/student_status_badge.dart';
 
 import '../../../data/models/examiner_student_model.dart';
 
@@ -43,6 +44,10 @@ class StudentHeaderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(student.fullName, style: AppTextStyle.headlineMd(context)),
+                if (!student.isActive) ...[
+                  6.sbH,
+                  StudentStatusBadge(status: student.status),
+                ],
                 6.sbH,
                 Row(
                   children: [

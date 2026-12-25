@@ -75,6 +75,10 @@ class DailyReportJuzExam {
 class DailyReportRecitationEntry {
   final String recitationType; // pages | surah | ayah_range
   final List<int> pages;
+
+  /// The recited stretches in words, to the half page. Empty from a server
+  /// that only knows whole pages.
+  final List<String> segments;
   final List<DailyReportSurah> surahs;
   final List<DailyReportAyahRange> ayahRanges;
   final List<DailyReportJuzExam> juzExams;
@@ -82,6 +86,7 @@ class DailyReportRecitationEntry {
   const DailyReportRecitationEntry({
     required this.recitationType,
     required this.pages,
+    this.segments = const [],
     required this.surahs,
     required this.ayahRanges,
     required this.juzExams,
@@ -93,6 +98,10 @@ class DailyReportRecitationEntry {
       pages:
           (json['pages'] as List<dynamic>?)?.map((e) => e as int).toList() ??
           [],
+      segments: [
+        for (final segment in json['segments'] as List? ?? const [])
+          (segment as Map)['label'] as String,
+      ],
       surahs:
           (json['surahs'] as List<dynamic>?)
               ?.map((e) => DailyReportSurah.fromJson(e as Map<String, dynamic>))
@@ -116,7 +125,11 @@ class DailyReportRecitationEntry {
   }
 
   bool get isEmpty =>
-      pages.isEmpty && surahs.isEmpty && ayahRanges.isEmpty && juzExams.isEmpty;
+      pages.isEmpty &&
+      segments.isEmpty &&
+      surahs.isEmpty &&
+      ayahRanges.isEmpty &&
+      juzExams.isEmpty;
 }
 
 class DailyReportRecitationsByRating {

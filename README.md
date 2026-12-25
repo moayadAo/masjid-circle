@@ -22,6 +22,19 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 # Release Notes
 
+## Version 1.8.0
+
+Needs the V1.2 server with circle names for helpers in `/sync/bootstrap`.
+
+* تسميع نصف صفحة في جزأي عم وتبارك
+* تسميع مجموعة آيات من السورة
+* تعديل التسميع وحذفه لمن له الصلاحية، ويعمل دون إنترنت
+* حلقات المساعدة: الأستاذ المساعد يرى الحلقات التي يساعد فيها ويسجل التسميع لطلابها
+* المختبر: البحث بالاسم، والاختبار أو التسميع من القائمة نفسها، وعرض غير النشطين لمن له الصلاحية
+* رسالة واضحة عند مسح بطاقة طالب غير نشط أو مؤرشف أو غير مسجل في الدورة
+* The app now shows its own font (IBM Plex Sans Arabic). Before, most screens used the phone's font
+* Back and forward arrows point the right way in Arabic
+
 ## Version 1.7.0
 
 Needs the V1.2 server.
@@ -206,6 +219,8 @@ The teacher records:
 
 * Starting page
 * Ending page
+
+In juz Amma and Tabarak (pages 562 to 604) a range can start or end in the middle of a page.
 
 The application calculates page count automatically.
 

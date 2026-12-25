@@ -85,6 +85,9 @@ class ReportRatingChip extends StatelessWidget {
   }
 
   String _buildLabel() {
+    if (entry.segments.isNotEmpty) {
+      return entry.segments.map((s) => 'ص $s').join('، ');
+    }
     if (entry.recitationType == 'pages' && entry.pages.isNotEmpty) {
       return _buildPagesLabel(entry.pages);
     }

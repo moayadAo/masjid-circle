@@ -6,15 +6,17 @@ import 'package:masjid/core/sync/sync_op.dart';
 
 part 'app_database.g.dart';
 
-/// The teacher's circles, as of the last snapshot.
+/// The circles the user teaches or helps in, as of the last snapshot.
 @DataClassName('LocalCircle')
 class Circles extends Table {
   IntColumn get id => integer()();
   TextColumn get name => text()();
 
-  /// The user's part in this circle, or null for a circle they only help in.
   TextColumn get teacherRole => text().nullable()();
   TextColumn get schedules => text().map(const JsonListConverter())();
+
+  /// The user only records recitations here. No attendance, points or reports.
+  BoolColumn get isHelper => boolean().withDefault(const Constant(false))();
 
   /// Order of the server's list.
   IntColumn get position => integer()();

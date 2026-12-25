@@ -8,6 +8,7 @@ import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_fil
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitations_filter_sheet.dart';
 import 'package:masjid/feature/daily_report/widgets/export_report_button.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
+import 'package:masjid/feature/recitation/widgets/recitation_actions.dart';
 
 class CircleRecitationsTab extends StatelessWidget {
   final int circleId;
@@ -44,8 +45,10 @@ class CircleRecitationsTab extends StatelessWidget {
                 ExportReportButton(circleId: circleId, circleName: circleName),
               ],
             ),
-            itemBuilder: (_, recitation) =>
-                RecitationCard(recitation: recitation),
+            itemBuilder: (_, recitation) => RecitationCard(
+              recitation: recitation,
+              actions: RecitationActions(recitation: recitation, cubit: cubit),
+            ),
           );
         },
       ),

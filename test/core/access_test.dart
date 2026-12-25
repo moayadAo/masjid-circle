@@ -56,6 +56,16 @@ void main() {
       });
     });
 
+    test('helping in a circle is enough to open the circles', () {
+      final helper = _with(['mobile_helper_recitation']);
+      expect(RouteAccess.homeFor(helper), Routes.myCircles);
+      expect(RouteAccess.allows(Routes.helperCircle, helper), isTrue);
+      expect(
+        RouteAccess.allows(Routes.helperCircle, _with(['mobile_attendance'])),
+        isFalse,
+      );
+    });
+
     final cases = {
       Routes.myCircles: _with(['mobile_attendance', 'mobile_examiner']),
       Routes.examinerHome: _with([

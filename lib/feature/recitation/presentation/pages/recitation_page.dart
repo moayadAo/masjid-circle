@@ -1,31 +1,31 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
+import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/feature/home/main_teacher_nav_bar.dart';
+import 'package:masjid/feature/recitation/data/student_lookup_repository.dart';
+import 'package:masjid/feature/recitation/presentation/cubit/student_lookup_cubit.dart';
+import 'package:masjid/feature/recitation/presentation/pages/qr_scanner_page.dart';
+import 'package:masjid/feature/recitation/widgets/lookup_dialogs.dart';
+import 'package:masjid/feature/recitation/widgets/or_divider.dart';
+import 'package:masjid/feature/recitation/widgets/qr_scan_card.dart';
 import 'package:masjid/feature/recitation/widgets/recitation_app_bar.dart';
+import 'package:masjid/feature/recitation/widgets/recitation_header_section.dart';
+import 'package:masjid/feature/recitation/widgets/recitation_submit_button.dart';
+import 'package:masjid/feature/recitation/widgets/student_id_input_field.dart';
+import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
+import 'package:masjid/routing/app_router.dart';
 
-import '../../../../core/design_app/app_toast/app_toast.dart';
-import '../../../../core/design_app/spacing_system/radius.dart';
-import '../../../../core/design_app/spacing_system/spacing.dart';
-import '../../../../routing/routes.dart';
-import '../../widgets/or_divider.dart';
-import '../../widgets/qr_scan_card.dart';
-import '../../widgets/recitation_header_section.dart';
-import '../../widgets/recitation_submit_button.dart';
-import '../../widgets/student_id_input_field.dart';
-import '../cubit/recitation_cubit.dart';
-import '../cubit/recitation_state.dart';
+typedef _Lookup = StudentLookupCubit<FoundStudent>;
+typedef _LookupState = LookupState<FoundStudent>;
 
+/// Finds a student by card or code, then records a recitation.
 class RecitationPage extends StatelessWidget {
   const RecitationPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => RecitationCubit(repository: getIt()),
+      create: (_) => _Lookup(getIt<StudentLookupRepository>().byCode),
       child: const _RecitationView(),
     );
   }
@@ -39,16 +39,49 @@ class _RecitationView extends StatefulWidget {
 }
 
 class _RecitationViewState extends State<_RecitationView> {
-  final TextEditingController _studentIdController = TextEditingController();
+  final _code = TextEditingController();
+
+  _Lookup get _cubit => context.read();
 
   @override
   void dispose() {
-    _studentIdController.dispose();
+    _code.dispose();
     super.dispose();
   }
 
-  void _onCodeReady(String code) {
-    context.read<RecitationCubit>().lookupStudent(code);
+  Future<void> _scan() async {
+    final code = await scanStudentCode(context);
+    if (code != null && mounted) await _cubit.lookup(code);
+  }
+
+  Future<void> _onState(BuildContext context, _LookupState state) async {
+    switch (state) {
+      case LookupFound(:final student) when student.canRecite:
+        _code.clear();
+        await context.push(
+          Routes.recitationForm,
+          extra: RecitationFormArgs(
+            studentId: student.studentId,
+            studentName: student.studentName,
+            circleId: student.circleId,
+            cycleId: student.cycleId,
+          ),
+        );
+      case LookupFound(:final student):
+        final choice = await showOtherCircle(
+          context,
+          studentName: student.studentName,
+          circleName: student.circleName,
+        );
+        if (choice != null && mounted) await _scan();
+      case LookupFailed(:final failure, :final code):
+        final choice = await showLookupFailure(context, failure);
+        if (!mounted) return;
+        if (choice == LookupChoice.retry) await _cubit.lookup(code);
+        if (choice == LookupChoice.scanAnother) await _scan();
+      case LookupIdle() || LookupSearching():
+        break;
+    }
   }
 
   @override
@@ -56,66 +89,43 @@ class _RecitationViewState extends State<_RecitationView> {
     return Scaffold(
       backgroundColor: AppColor.background,
       appBar: const RecitationAppBar(),
-      body: BlocConsumer<RecitationCubit, RecitationState>(
-        listener: (context, state) {
-          if (state is RecitationFailure) {
-            AppToast.error(context, state.errMessage);
-          } else if (state is RecitationSuccess) {
-            AppToast.success(
-              context,
-              'تم العثور على الطالب: ${state.data.studentName}',
-            );
-            context.push(
-              Routes.recitationForm,
-              extra: {
-                'studentId': state.data.studentId,
-                'studentName': state.data.studentName,
-                'circleId': state.data.circleId,
-                'cycleId': state.data.cycleId,
-              },
-            );
-          }
-        },
-        builder: (context, state) {
-          final isLoading = state is RecitationLoading;
-
-          return Directionality(
-            textDirection: TextDirection.rtl,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(AppSpacing.md.r),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const RecitationHeaderSection(),
-                  AppSpacing.lg.sbH,
-                  QrScanCard(onCodeScanned: _onCodeReady),
-                  AppSpacing.lg.sbH,
-                  const OrDivider(),
-                  AppSpacing.lg.sbH,
-                  Container(
-                    padding: EdgeInsets.all(AppSpacing.md.r),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(AppRadius.lg.r),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        StudentIdInputField(controller: _studentIdController),
-                        AppSpacing.md.sbH,
-                        RecitationSubmitButton(
-                          isLoading: isLoading,
-                          onPressed: () =>
-                              _onCodeReady(_studentIdController.text),
-                        ),
-                      ],
-                    ),
+      body: BlocConsumer<_Lookup, _LookupState>(
+        listener: _onState,
+        builder: (context, state) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(AppSpacing.md.r),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const RecitationHeaderSection(),
+                AppSpacing.lg.sbH,
+                QrScanCard(onTap: _scan),
+                AppSpacing.lg.sbH,
+                const OrDivider(),
+                AppSpacing.lg.sbH,
+                Container(
+                  padding: EdgeInsets.all(AppSpacing.md.r),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(AppRadius.lg.r),
                   ),
-                ],
-              ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      StudentIdInputField(controller: _code),
+                      AppSpacing.md.sbH,
+                      RecitationSubmitButton(
+                        isLoading: state is LookupSearching,
+                        onPressed: () => _cubit.lookup(_code.text),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
       bottomNavigationBar: const MainTeacherNavBar(currentIndex: 1),
     );

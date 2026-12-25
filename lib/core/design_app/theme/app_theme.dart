@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:masjid/core/design_app/typography/font_app.dart';
 import 'app_colors.dart';
 
 ThemeData buildAppTheme() {
@@ -11,7 +12,7 @@ ThemeData buildAppTheme() {
     platform: isIOS ? TargetPlatform.iOS : TargetPlatform.android,
 
     scaffoldBackgroundColor: AppColor.background,
-    fontFamily: null,
+    fontFamily: FontApp.family,
 
     colorScheme: const ColorScheme.light(
       brightness: Brightness.light,

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:masjid/core/app_info/app_info.dart';
+import 'package:masjid/core/design_app/typography/font_app.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
@@ -173,7 +174,7 @@ class _SplashPageState extends State<SplashPage>
                       fontSize: 48.sp,
                       fontWeight: FontWeight.bold,
                       color: const Color(0xFFA6F2D1),
-                      fontFamily: 'NotoSansArabic',
+                      fontFamily: FontApp.family,
                       letterSpacing: 1.5.w,
                     ),
                   ),
@@ -184,7 +185,7 @@ class _SplashPageState extends State<SplashPage>
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w400,
                       color: const Color(0xFFA6F2D1).withValues(alpha: 0.8),
-                      fontFamily: 'NotoSansArabic',
+                      fontFamily: FontApp.family,
                       height: 1.5,
                     ),
                     textAlign: TextAlign.center,
@@ -227,7 +228,7 @@ class _SplashPageState extends State<SplashPage>
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w600,
                           color: const Color(0xFFA6F2D1),
-                          fontFamily: 'NotoSansArabic',
+                          fontFamily: FontApp.family,
                         ),
                       ),
                     ],
@@ -240,7 +241,7 @@ class _SplashPageState extends State<SplashPage>
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
                     color: const Color(0xFFA6F2D1).withValues(alpha: 0.6),
-                    fontFamily: 'NotoSansArabic',
+                    fontFamily: FontApp.family,
                     letterSpacing: 1.5,
                   ),
                 ),
@@ -288,7 +289,7 @@ class _SplashPageState extends State<SplashPage>
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
-                  fontFamily: 'NotoSansArabic',
+                  fontFamily: FontApp.family,
                 ),
               ),
               SizedBox(height: 12.h),
@@ -299,7 +300,7 @@ class _SplashPageState extends State<SplashPage>
                 style: TextStyle(
                   fontSize: 14.sp,
                   color: const Color(0xFFA6F2D1).withValues(alpha: 0.9),
-                  fontFamily: 'NotoSansArabic',
+                  fontFamily: FontApp.family,
                   height: 1.7,
                 ),
               ),
@@ -320,7 +321,7 @@ class _SplashPageState extends State<SplashPage>
                   label: const Text(
                     'إعادة المحاولة',
                     style: TextStyle(
-                      fontFamily: 'NotoSansArabic',
+                      fontFamily: FontApp.family,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

@@ -106,7 +106,7 @@ class CircleCardWidget extends StatelessWidget {
                         vertical: AppSpacing.sm,
                       ),
                     ),
-                    icon: const Icon(Icons.arrow_back, size: AppIconSize.sm),
+                    icon: const Icon(Icons.arrow_forward, size: AppIconSize.sm),
                     label: Text(
                       'دخول للحلقة',
                       style: AppTextStyle.labelLg(

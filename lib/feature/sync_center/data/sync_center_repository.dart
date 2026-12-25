@@ -112,11 +112,14 @@ class SyncCenterRepository {
       }
       final server = op.result?['server_state'] as Map<String, dynamic>?;
       if (server == null) return;
+      final row = db.select(db.recitations)
+        ..where((r) => r.localId.equals(op.entityId));
+      final teacherId = (await row.getSingleOrNull())?.data['teacher_id'];
       await (db.update(
         db.recitations,
       )..where((r) => r.localId.equals(op.entityId))).write(
         RecitationsCompanion(
-          data: Value(server),
+          data: Value({'teacher_id': teacherId, ...server}),
           recitedAt: Value(server['recited_at'] as String),
         ),
       );

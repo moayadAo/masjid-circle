@@ -55,6 +55,7 @@ A call goes one way: **page → cubit → service or repository → server or lo
 
 - **`SyncEngine.save` is the only way** an attendance mark, a recitation or a juz exam leaves the phone. It stores the change and queues it in one transaction, then sends it. A second path would lose or double saves.
 - Every save ends as one of `SaveApplied`, `SaveQueued`, `SaveRefused` or `SaveConflicted`. Show it with `showSaveOutcome`, so the words are the same everywhere.
+- An edit sends every field, with `null` for the ones that are now empty, and the `updated_at` it was based on. When an earlier change to the same record is saved first, the waiting edit moves to that new version.
 - `undo` puts back exactly what `write` changed.
 - A list extends `PagedListCubit` (server pages) or `LiveListCubit` (only on the phone) and is shown by `ListStateView`. A copy that is shown without a connection says so.
 - "Not known yet" is `null`, never an empty list.
@@ -66,6 +67,9 @@ A call goes one way: **page → cubit → service or repository → server or lo
 - One cubit per screen or form, with an immutable state.
 - New states are one class with a status, or a `sealed` class, so `switch` covers every case.
 - After an `await`, check `isClosed` before `emit`, and `context.mounted` before using `context`.
+- Finding a student by code goes through `StudentLookupCubit`; a refusal is shown with `showLookupFailure`.
+- Icons that point somewhere follow the reading direction by themselves: `arrow_back` leaves a screen, `arrow_forward` enters one.
+- Text uses `AppTextStyle`. A font name is written only in `FontApp`.
 - `onRefresh` returns the real future. Never a fake delay.
 
 ## Names

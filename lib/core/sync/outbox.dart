@@ -118,6 +118,9 @@ extension OutboxQueue on AppDatabase {
     ),
   );
 
+  Future<void> setPayload(OutboxOp op, Map<String, dynamic> payload) =>
+      _setState([op.seq], OutboxCompanion(payload: Value(payload)));
+
   Future<List<OutboxOp>> opsById(Iterable<String> opIds) =>
       (select(outbox)
             ..where((o) => o.opId.isIn(opIds))
@@ -156,6 +159,13 @@ extension OutboxQueue on AppDatabase {
 
   Future<void> removeOps(Iterable<int> seqs) =>
       (delete(outbox)..where((o) => o.seq.isIn(seqs))).go();
+
+  /// Undoes [removeOps].
+  Future<void> putBack(Iterable<OutboxOp> ops) async {
+    for (final op in ops) {
+      await into(outbox).insert(op);
+    }
+  }
 
   /// Keeps the last [keep] finished ops for the «تمت» list.
   Future<void> pruneApplied({int keep = 50}) async {

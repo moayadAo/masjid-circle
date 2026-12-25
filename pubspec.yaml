@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.7.0+6
+version: 1.8.0+7
 
 environment:
   sdk: ^3.10.4
@@ -115,9 +115,9 @@ flutter:
   #         weight: 700
   fonts:
     # =========================
-    # Arabic - Noto Sans Arabic
+    # Arabic - IBM Plex Sans Arabic
     # =========================
-    - family: NotoSansArabic
+    - family: IBM Plex Sans Arabic
       fonts:
         - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Regular.ttf
           weight: 400

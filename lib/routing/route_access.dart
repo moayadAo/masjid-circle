@@ -5,11 +5,15 @@ import 'package:masjid/routing/routes.dart';
 class RouteAccess {
   const RouteAccess._();
 
-  /// Teachers and attendance officers always; others only when they actually
-  /// teach a circle (an examiner may list circles but has none).
+  /// Teachers and attendance officers always; others only when they teach a
+  /// circle or help in one (an examiner may list circles but has none).
   static bool hasCirclesArea(AccessContext access) =>
       access.hasFeature('mobile_attendance') ||
+      hasHelperCircles(access) ||
       (access.hasFeature('mobile_my_circles') && access.circlesCount > 0);
+
+  static bool hasHelperCircles(AccessContext access) =>
+      access.hasFeature('mobile_helper_recitation');
 
   static bool hasExaminerArea(AccessContext access) =>
       access.hasFeature('mobile_examiner');
@@ -32,7 +36,9 @@ class RouteAccess {
         a.hasFeature('mobile_attendance') || a.can('can_view_attendance'),
     Routes.generalRecitation: hasRecitationArea,
     Routes.generalRecitationMain: hasRecitationArea,
-    Routes.recitationForm: (a) => a.can('can_create_recitation'),
+    Routes.recitationForm: (a) =>
+        a.can('can_create_recitation') || a.can('can_update_recitation'),
+    Routes.helperCircle: hasHelperCircles,
     Routes.studentProfile: (a) => a.hasFeature('mobile_student_profile'),
     Routes.examinerHome: hasExaminerArea,
     Routes.studentJuzExams: hasExaminerArea,

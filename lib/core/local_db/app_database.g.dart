@@ -52,6 +52,21 @@ class $CirclesTable extends Circles with TableInfo<$CirclesTable, LocalCircle> {
       ).withConverter<List<Map<String, dynamic>>>(
         $CirclesTable.$converterschedules,
       );
+  static const VerificationMeta _isHelperMeta = const VerificationMeta(
+    'isHelper',
+  );
+  @override
+  late final GeneratedColumn<bool> isHelper = GeneratedColumn<bool>(
+    'is_helper',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_helper" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _positionMeta = const VerificationMeta(
     'position',
   );
@@ -69,6 +84,7 @@ class $CirclesTable extends Circles with TableInfo<$CirclesTable, LocalCircle> {
     name,
     teacherRole,
     schedules,
+    isHelper,
     position,
   ];
   @override
@@ -101,6 +117,12 @@ class $CirclesTable extends Circles with TableInfo<$CirclesTable, LocalCircle> {
           data['teacher_role']!,
           _teacherRoleMeta,
         ),
+      );
+    }
+    if (data.containsKey('is_helper')) {
+      context.handle(
+        _isHelperMeta,
+        isHelper.isAcceptableOrUnknown(data['is_helper']!, _isHelperMeta),
       );
     }
     if (data.containsKey('position')) {
@@ -138,6 +160,10 @@ class $CirclesTable extends Circles with TableInfo<$CirclesTable, LocalCircle> {
           data['${effectivePrefix}schedules'],
         )!,
       ),
+      isHelper: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_helper'],
+      )!,
       position: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}position'],
@@ -157,10 +183,11 @@ class $CirclesTable extends Circles with TableInfo<$CirclesTable, LocalCircle> {
 class LocalCircle extends DataClass implements Insertable<LocalCircle> {
   final int id;
   final String name;
-
-  /// The user's part in this circle, or null for a circle they only help in.
   final String? teacherRole;
   final List<Map<String, dynamic>> schedules;
+
+  /// The user only records recitations here. No attendance, points or reports.
+  final bool isHelper;
 
   /// Order of the server's list.
   final int position;
@@ -169,6 +196,7 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
     required this.name,
     this.teacherRole,
     required this.schedules,
+    required this.isHelper,
     required this.position,
   });
   @override
@@ -184,6 +212,7 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
         $CirclesTable.$converterschedules.toSql(schedules),
       );
     }
+    map['is_helper'] = Variable<bool>(isHelper);
     map['position'] = Variable<int>(position);
     return map;
   }
@@ -196,6 +225,7 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
           ? const Value.absent()
           : Value(teacherRole),
       schedules: Value(schedules),
+      isHelper: Value(isHelper),
       position: Value(position),
     );
   }
@@ -212,6 +242,7 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
       schedules: serializer.fromJson<List<Map<String, dynamic>>>(
         json['schedules'],
       ),
+      isHelper: serializer.fromJson<bool>(json['isHelper']),
       position: serializer.fromJson<int>(json['position']),
     );
   }
@@ -223,6 +254,7 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
       'name': serializer.toJson<String>(name),
       'teacherRole': serializer.toJson<String?>(teacherRole),
       'schedules': serializer.toJson<List<Map<String, dynamic>>>(schedules),
+      'isHelper': serializer.toJson<bool>(isHelper),
       'position': serializer.toJson<int>(position),
     };
   }
@@ -232,12 +264,14 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
     String? name,
     Value<String?> teacherRole = const Value.absent(),
     List<Map<String, dynamic>>? schedules,
+    bool? isHelper,
     int? position,
   }) => LocalCircle(
     id: id ?? this.id,
     name: name ?? this.name,
     teacherRole: teacherRole.present ? teacherRole.value : this.teacherRole,
     schedules: schedules ?? this.schedules,
+    isHelper: isHelper ?? this.isHelper,
     position: position ?? this.position,
   );
   LocalCircle copyWithCompanion(CirclesCompanion data) {
@@ -248,6 +282,7 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
           ? data.teacherRole.value
           : this.teacherRole,
       schedules: data.schedules.present ? data.schedules.value : this.schedules,
+      isHelper: data.isHelper.present ? data.isHelper.value : this.isHelper,
       position: data.position.present ? data.position.value : this.position,
     );
   }
@@ -259,13 +294,15 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
           ..write('name: $name, ')
           ..write('teacherRole: $teacherRole, ')
           ..write('schedules: $schedules, ')
+          ..write('isHelper: $isHelper, ')
           ..write('position: $position')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, teacherRole, schedules, position);
+  int get hashCode =>
+      Object.hash(id, name, teacherRole, schedules, isHelper, position);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -274,6 +311,7 @@ class LocalCircle extends DataClass implements Insertable<LocalCircle> {
           other.name == this.name &&
           other.teacherRole == this.teacherRole &&
           other.schedules == this.schedules &&
+          other.isHelper == this.isHelper &&
           other.position == this.position);
 }
 
@@ -282,12 +320,14 @@ class CirclesCompanion extends UpdateCompanion<LocalCircle> {
   final Value<String> name;
   final Value<String?> teacherRole;
   final Value<List<Map<String, dynamic>>> schedules;
+  final Value<bool> isHelper;
   final Value<int> position;
   const CirclesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.teacherRole = const Value.absent(),
     this.schedules = const Value.absent(),
+    this.isHelper = const Value.absent(),
     this.position = const Value.absent(),
   });
   CirclesCompanion.insert({
@@ -295,6 +335,7 @@ class CirclesCompanion extends UpdateCompanion<LocalCircle> {
     required String name,
     this.teacherRole = const Value.absent(),
     required List<Map<String, dynamic>> schedules,
+    this.isHelper = const Value.absent(),
     required int position,
   }) : name = Value(name),
        schedules = Value(schedules),
@@ -304,6 +345,7 @@ class CirclesCompanion extends UpdateCompanion<LocalCircle> {
     Expression<String>? name,
     Expression<String>? teacherRole,
     Expression<String>? schedules,
+    Expression<bool>? isHelper,
     Expression<int>? position,
   }) {
     return RawValuesInsertable({
@@ -311,6 +353,7 @@ class CirclesCompanion extends UpdateCompanion<LocalCircle> {
       if (name != null) 'name': name,
       if (teacherRole != null) 'teacher_role': teacherRole,
       if (schedules != null) 'schedules': schedules,
+      if (isHelper != null) 'is_helper': isHelper,
       if (position != null) 'position': position,
     });
   }
@@ -320,6 +363,7 @@ class CirclesCompanion extends UpdateCompanion<LocalCircle> {
     Value<String>? name,
     Value<String?>? teacherRole,
     Value<List<Map<String, dynamic>>>? schedules,
+    Value<bool>? isHelper,
     Value<int>? position,
   }) {
     return CirclesCompanion(
@@ -327,6 +371,7 @@ class CirclesCompanion extends UpdateCompanion<LocalCircle> {
       name: name ?? this.name,
       teacherRole: teacherRole ?? this.teacherRole,
       schedules: schedules ?? this.schedules,
+      isHelper: isHelper ?? this.isHelper,
       position: position ?? this.position,
     );
   }
@@ -348,6 +393,9 @@ class CirclesCompanion extends UpdateCompanion<LocalCircle> {
         $CirclesTable.$converterschedules.toSql(schedules.value),
       );
     }
+    if (isHelper.present) {
+      map['is_helper'] = Variable<bool>(isHelper.value);
+    }
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
@@ -361,6 +409,7 @@ class CirclesCompanion extends UpdateCompanion<LocalCircle> {
           ..write('name: $name, ')
           ..write('teacherRole: $teacherRole, ')
           ..write('schedules: $schedules, ')
+          ..write('isHelper: $isHelper, ')
           ..write('position: $position')
           ..write(')'))
         .toString();
@@ -3171,6 +3220,7 @@ typedef $$CirclesTableCreateCompanionBuilder =
       required String name,
       Value<String?> teacherRole,
       required List<Map<String, dynamic>> schedules,
+      Value<bool> isHelper,
       required int position,
     });
 typedef $$CirclesTableUpdateCompanionBuilder =
@@ -3179,6 +3229,7 @@ typedef $$CirclesTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String?> teacherRole,
       Value<List<Map<String, dynamic>>> schedules,
+      Value<bool> isHelper,
       Value<int> position,
     });
 
@@ -3216,6 +3267,11 @@ class $$CirclesTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<bool> get isHelper => $composableBuilder(
+    column: $table.isHelper,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get position => $composableBuilder(
     column: $table.position,
     builder: (column) => ColumnFilters(column),
@@ -3251,6 +3307,11 @@ class $$CirclesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isHelper => $composableBuilder(
+    column: $table.isHelper,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get position => $composableBuilder(
     column: $table.position,
     builder: (column) => ColumnOrderings(column),
@@ -3280,6 +3341,9 @@ class $$CirclesTableAnnotationComposer
   GeneratedColumnWithTypeConverter<List<Map<String, dynamic>>, String>
   get schedules =>
       $composableBuilder(column: $table.schedules, builder: (column) => column);
+
+  GeneratedColumn<bool> get isHelper =>
+      $composableBuilder(column: $table.isHelper, builder: (column) => column);
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
@@ -3321,12 +3385,14 @@ class $$CirclesTableTableManager
                 Value<String?> teacherRole = const Value.absent(),
                 Value<List<Map<String, dynamic>>> schedules =
                     const Value.absent(),
+                Value<bool> isHelper = const Value.absent(),
                 Value<int> position = const Value.absent(),
               }) => CirclesCompanion(
                 id: id,
                 name: name,
                 teacherRole: teacherRole,
                 schedules: schedules,
+                isHelper: isHelper,
                 position: position,
               ),
           createCompanionCallback:
@@ -3335,12 +3401,14 @@ class $$CirclesTableTableManager
                 required String name,
                 Value<String?> teacherRole = const Value.absent(),
                 required List<Map<String, dynamic>> schedules,
+                Value<bool> isHelper = const Value.absent(),
                 required int position,
               }) => CirclesCompanion.insert(
                 id: id,
                 name: name,
                 teacherRole: teacherRole,
                 schedules: schedules,
+                isHelper: isHelper,
                 position: position,
               ),
           withReferenceMapper: (p0) => p0

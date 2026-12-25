@@ -10,6 +10,7 @@ import '../cubit/student_juz_exams_state.dart';
 import '../widgets/exams/exam_card.dart';
 import '../widgets/exams/student_header_card.dart';
 import '../widgets/shared/state_views.dart';
+import '../widgets/students/student_actions.dart';
 
 class StudentJuzExamsPage extends StatefulWidget {
   final ExaminerStudentModel student;
@@ -63,13 +64,11 @@ class _StudentJuzExamsPageState extends State<StudentJuzExamsPage> {
       backgroundColor: AppColor.background,
       appBar: AppBar(title: Text(widget.student.fullName)),
       floatingActionButton: AccessBuilder(
-        builder: (context, access) => access.can('can_create_juz_exam')
-            ? FloatingActionButton.extended(
-                onPressed: _goCreateExam,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('اختبار'),
-              )
-            : const SizedBox.shrink(),
+        builder: (context, access) => StudentActions(
+          student: widget.student,
+          access: access,
+          onExam: _goCreateExam,
+        ),
       ),
       body: Column(
         children: [

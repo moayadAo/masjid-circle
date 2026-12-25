@@ -1,6 +1,7 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/shared/ui/student_status_badge.dart';
 
 class StudentListItemWidget extends StatelessWidget {
   final LocalStudent student;
@@ -66,7 +67,7 @@ class StudentListItemWidget extends StatelessWidget {
             ),
 
             // Status badge
-            _StudentStatusBadge(status: student.status),
+            StudentStatusBadge(status: student.status),
             if (onRecite != null)
               IconButton(
                 onPressed: onRecite,
@@ -120,36 +121,6 @@ class _StudentAvatar extends StatelessWidget {
           context,
         ).copyWith(color: _textColor, fontSize: 20),
       ),
-    );
-  }
-}
-
-class _StudentStatusBadge extends StatelessWidget {
-  final String status;
-  const _StudentStatusBadge({required this.status});
-
-  (String, Color, Color) get _config {
-    return switch (status) {
-      'active' => ('نشط', AppColor.secondaryContainer, AppColor.secondary),
-      'inactive' => ('غير نشط', AppColor.surfaceVariant, AppColor.outline),
-      'archived' => ('مؤرشف', AppColor.surfaceVariant, AppColor.outline),
-      _ => (status, AppColor.surfaceVariant, AppColor.outline),
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final (label, bg, text) = _config;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.md), //! here was full
-      ),
-      child: Text(label, style: AppTextStyle.labelLg(context, text, null)),
     );
   }
 }

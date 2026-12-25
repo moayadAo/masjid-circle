@@ -51,13 +51,23 @@ class MyCirclesPage extends StatelessWidget {
               emptyText: UserSession.access.hasActiveCycle
                   ? 'لا توجد حلقات مسندة إليك'
                   : 'لا توجد دورة فعّالة حاليًا',
-              itemBuilder: (context, circle) => CircleCardWidget(
-                circle: circle,
-                onTap: () => context.push(
-                  Routes.circleDetailsPath(circle.id),
-                  extra: circle.name,
-                ),
-              ),
+              itemBuilder: (context, circle) {
+                final card = CircleCardWidget(
+                  circle: circle,
+                  onTap: () => context.push(
+                    circle.isHelper
+                        ? Routes.helperCirclePath(circle.id)
+                        : Routes.circleDetailsPath(circle.id),
+                    extra: circle.name,
+                  ),
+                );
+                final firstHelped = state.items
+                    ?.where((c) => c.isHelper)
+                    .firstOrNull;
+                return circle == firstHelped
+                    ? _HelpedCircles(first: card)
+                    : card;
+              },
             ),
           ),
           bottomNavigationBar: const MainTeacherNavBar(currentIndex: 0),
@@ -65,4 +75,28 @@ class MyCirclesPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The title above the circles the teacher only helps in.
+class _HelpedCircles extends StatelessWidget {
+  const _HelpedCircles({required this.first});
+
+  final Widget first;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text('حلقات أساعد فيها', style: AppTextStyle.headlineMd(context)),
+      const SizedBox(height: AppSpacing.xs),
+      Text(
+        'لتسجيل التسميع فقط',
+        style: AppTextStyle.bodyMd(
+          context,
+        ).copyWith(color: AppColor.onSurfaceVariant),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      first,
+    ],
+  );
 }

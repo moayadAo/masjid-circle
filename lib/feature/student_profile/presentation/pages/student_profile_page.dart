@@ -125,7 +125,7 @@ class _LoadingScaffold extends StatelessWidget {
         backgroundColor: AppColor.surfaceContainerLowest,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_forward, color: AppColor.primary),
+          icon: const Icon(Icons.arrow_back, color: AppColor.primary),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -154,7 +154,7 @@ class _ErrorScaffold extends StatelessWidget {
         backgroundColor: AppColor.surfaceContainerLowest,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_forward, color: AppColor.primary),
+          icon: const Icon(Icons.arrow_back, color: AppColor.primary),
           onPressed: () => context.pop(),
         ),
         title: Text(

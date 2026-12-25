@@ -1,6 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/lists/paged_list_cubit.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
+import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/recitation/data/recitations_repository.dart';
 import 'package:masjid/shared/models/pagination_model.dart';
 import 'package:masjid/shared/models/recitation_model.dart';
@@ -22,8 +24,26 @@ class RecitationsCubit extends PagedListCubit<RecitationModel> {
   String? get toDate => _filter.to;
   bool get isFiltered => fromDate != null || toDate != null;
 
+  Set<int> _taught = const {};
+
+  /// A recitation is changed by whoever recorded it or by a teacher of its
+  /// circle, while its cycle is open.
+  bool mayChange(RecitationModel recitation) {
+    final cycleId = UserSession.cycleId;
+    return cycleId != null &&
+        (recitation.cycleId ?? cycleId) == cycleId &&
+        (recitation.teacherId == UserSession.userId ||
+            _taught.contains(recitation.circleId));
+  }
+
+  Future<SaveOutcome> delete(RecitationModel recitation) =>
+      repository.delete(recitation);
+
   @override
-  Future<List<RecitationModel>?> localItems() => repository.local(_filter);
+  Future<List<RecitationModel>?> localItems() async {
+    _taught = await repository.taughtCircles();
+    return repository.local(_filter);
+  }
 
   @override
   Future<Either<Failure, PaginatedResult<RecitationModel>>> fetchPage(

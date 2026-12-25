@@ -90,16 +90,37 @@ Future<void> _recitationSaved(
   Map<String, dynamic> result,
 ) async {
   final saved = result['server_state'] as Map<String, dynamic>?;
-  // A newer edit is still waiting: keep showing that one.
-  final newer = (await db.openOpsOf(op.entityId)).any((o) => o.seq > op.seq);
+  // A newer edit is still waiting: keep showing that one, and base it on the
+  // version just saved, or the server would take it for a conflict.
+  final newer = [
+    for (final o in await db.openOpsOf(op.entityId))
+      if (o.seq > op.seq) o,
+  ];
+  if (saved?['updated_at'] case final String version) {
+    for (final edit in newer) {
+      if (edit.type == OpType.recitationUpdate) {
+        await db.setPayload(edit, {
+          ...edit.payload,
+          'base_updated_at': version,
+        });
+      }
+    }
+  }
+  final before = await (db.select(
+    db.recitations,
+  )..where((r) => r.localId.equals(op.entityId))).getSingleOrNull();
   await (db.update(
     db.recitations,
   )..where((r) => r.localId.equals(op.entityId))).write(
     RecitationsCompanion(
       serverId: Value.absentIfNull(result['server_id'] as int?),
-      data: Value.absentIfNull(newer ? null : saved),
+      data: Value.absentIfNull(
+        newer.isNotEmpty || saved == null
+            ? null
+            : {'teacher_id': before?.data['teacher_id'], ...saved},
+      ),
       recitedAt: Value.absentIfNull(
-        newer ? null : saved?['recited_at'] as String?,
+        newer.isNotEmpty ? null : saved?['recited_at'] as String?,
       ),
     ),
   );
