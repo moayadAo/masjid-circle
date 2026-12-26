@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid/core/access/access_context.dart';
+import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/error/failure.dart';
@@ -540,7 +541,10 @@ void main() {
             ),
           ],
         );
-        await pumpScreen(tester, MaterialApp.router(routerConfig: router));
+        await pumpScreen(
+          tester,
+          MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+        );
         await tester.tap(find.text('حفظ'));
         await tester.pump();
         expect(find.text(failure.message), findsOneWidget);

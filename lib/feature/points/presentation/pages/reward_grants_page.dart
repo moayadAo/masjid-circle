@@ -23,7 +23,7 @@ class RewardGrantsPage extends StatelessWidget {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: AppColor.background,
+          backgroundColor: context.colors.background,
           appBar: const PageAppBar(title: 'مكافآتي هذه الفترة'),
           body: BlocBuilder<RewardGrantsCubit, ListState<RewardGrant>>(
             builder: (context, state) {
@@ -54,7 +54,7 @@ class _GrantTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final small = AppTextStyle.bodyMd(
       context,
-    ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13);
+    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
     return PointsRowCard(
       trailing: SignedPoints(points: grant.points, cancelled: grant.reversed),
       children: [
@@ -65,7 +65,7 @@ class _GrantTile extends StatelessWidget {
             grant.reversalReason == null
                 ? 'ألغتها الإدارة'
                 : 'ألغتها الإدارة: ${grant.reversalReason}',
-            style: small.copyWith(color: AppColor.error),
+            style: small.copyWith(color: context.colors.danger),
           ),
       ],
     );

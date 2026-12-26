@@ -43,7 +43,7 @@ class AttendanceHeaderWidget extends StatelessWidget {
                 ].join('، '),
                 style: AppTextStyle.bodyMd(
                   context,
-                ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 14),
+                ).copyWith(color: context.colors.mutedForeground, fontSize: 14),
               ),
             ],
           ),

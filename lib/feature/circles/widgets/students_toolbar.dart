@@ -54,7 +54,7 @@ class StudentsToolbar extends StatelessWidget {
                 balanceLabel,
                 style: AppTextStyle.bodyMd(
                   context,
-                ).copyWith(color: AppColor.onSurfaceVariant),
+                ).copyWith(color: context.colors.mutedForeground),
               ),
             ),
             SegmentedButton<StudentOrder>(
@@ -105,7 +105,7 @@ class RewardChosenBar extends StatelessWidget {
       child: FilledButton.icon(
         onPressed: count == 0 ? null : onReward,
         style: FilledButton.styleFrom(
-          backgroundColor: AppColor.primaryContainer,
+          backgroundColor: context.colors.primary,
           minimumSize: const Size.fromHeight(52),
         ),
         icon: const Icon(Icons.card_giftcard_rounded),

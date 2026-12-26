@@ -61,7 +61,7 @@ class _CircleReportsTabState extends State<CircleReportsTab>
                   periodText(report.days),
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.onSurfaceVariant),
+                  ).copyWith(color: context.colors.mutedForeground),
                 ),
               ),
               if (!report.isEmpty) _ShareButton(report: report),

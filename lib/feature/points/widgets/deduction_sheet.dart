@@ -85,7 +85,7 @@ class DeductionSheet extends StatelessWidget {
       child: BottomSheetFrame(
         title: deduction == null ? 'خصم نقاط' : 'تم الخصم',
         subtitle: studentName,
-        titleColor: AppColor.error,
+        titleColor: context.colors.danger,
         child: deduction != null
             ? _Done(
                 deduction: deduction,
@@ -171,7 +171,7 @@ class _BalanceChange extends StatelessWidget {
             Text(
               'بعد الخصم $after',
               style: style.copyWith(
-                color: AppColor.error,
+                color: context.colors.danger,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -181,7 +181,7 @@ class _BalanceChange extends StatelessWidget {
           'يمكنك خصم ${pointsCount(max)} كحد أقصى الآن',
           style: AppTextStyle.bodyMd(
             context,
-          ).copyWith(color: AppColor.onSurfaceVariant),
+          ).copyWith(color: context.colors.mutedForeground),
         ),
       ],
     );

@@ -51,7 +51,7 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColor.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: Text(_tab.title),
         actions: [

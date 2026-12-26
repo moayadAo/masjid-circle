@@ -23,11 +23,11 @@ class StudentPointsCard extends StatelessWidget {
     final rank = points.rankInCircle;
     final small = AppTextStyle.bodyMd(
       context,
-    ).copyWith(color: AppColor.onPrimaryContainer);
+    ).copyWith(color: context.colors.onPrimary);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColor.primary,
+        color: context.colors.primary,
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Column(
@@ -38,9 +38,10 @@ class StudentPointsCard extends StatelessWidget {
             '${points.total}',
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.right,
-            style: AppTextStyle.headlineLg(
-              context,
-            ).copyWith(color: AppColor.onPrimary, fontWeight: FontWeight.w700),
+            style: AppTextStyle.headlineLg(context).copyWith(
+              color: context.colors.onPrimary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           if (points.scope.isYear && points.cycleTotal != points.total)
             Text('منها ${points.cycleTotal} في هذه الدورة', style: small),
@@ -48,6 +49,7 @@ class StudentPointsCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
               _Action(
                 icon: Icons.receipt_long_rounded,
@@ -65,7 +67,6 @@ class StudentPointsCard extends StatelessWidget {
                   icon: Icons.remove_circle_outline_rounded,
                   label: 'خصم نقاط',
                   onTap: onTap,
-                  color: AppColor.errorContainer,
                 ),
             ],
           ),
@@ -76,24 +77,18 @@ class StudentPointsCard extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.color = AppColor.primaryFixed,
-  });
+  const _Action({required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final Color color;
 
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
     onPressed: onTap,
     style: OutlinedButton.styleFrom(
-      foregroundColor: color,
-      side: BorderSide(color: color.withValues(alpha: 0.5)),
+      foregroundColor: context.colors.onPrimary,
+      side: BorderSide(color: context.colors.onPrimary.withValues(alpha: 0.5)),
     ),
     icon: Icon(icon, size: AppIconSize.sm),
     label: Text(label),

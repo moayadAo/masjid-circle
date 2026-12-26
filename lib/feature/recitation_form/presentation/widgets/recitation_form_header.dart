@@ -26,15 +26,15 @@ class RecitationFormHeader extends StatelessWidget {
             onPressed: onClose,
             tooltip: 'رجوع',
             style: IconButton.styleFrom(
-              backgroundColor: AppColor.surfaceContainerLow,
-              side: const BorderSide(color: AppColor.outlineVariant),
+              backgroundColor: context.colors.muted,
+              side: BorderSide(color: context.colors.border),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.lg.r),
               ),
             ),
             icon: Icon(
               Icons.arrow_back_rounded,
-              color: AppColor.onSurface,
+              color: context.colors.foreground,
               size: AppIconSize.md.sp,
             ),
           ),
@@ -51,9 +51,10 @@ class RecitationFormHeader extends StatelessWidget {
                 ),
                 Text(
                   title,
-                  style: AppTextStyle.bodyMd(
-                    context,
-                  ).copyWith(color: AppColor.outline, fontSize: 14),
+                  style: AppTextStyle.bodyMd(context).copyWith(
+                    color: context.colors.mutedForeground,
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),

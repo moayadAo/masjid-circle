@@ -35,7 +35,7 @@ class InfoRow extends StatelessWidget {
                   label,
                   style: AppTextStyle.labelLg(
                     context,
-                    AppColor.onSurfaceVariant,
+                    context.colors.mutedForeground,
                     13,
                   ),
                 ),
@@ -44,7 +44,7 @@ class InfoRow extends StatelessWidget {
                   value,
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.onSurface, fontSize: 14),
+                  ).copyWith(color: context.colors.foreground, fontSize: 14),
                 ),
               ],
             ),

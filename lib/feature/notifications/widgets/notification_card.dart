@@ -22,15 +22,15 @@ class NotificationCard extends StatelessWidget {
     final n = notification;
     final small = AppTextStyle.bodyMd(
       context,
-    ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13);
+    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
     return Semantics(
       label: n.isRead ? null : 'غير مقروء',
       child: Opacity(
         opacity: n.isRevoked ? 0.55 : 1,
         child: Material(
           color: n.isRead
-              ? AppColor.surfaceContainerLowest
-              : AppColor.primaryFixed.withValues(alpha: 0.35),
+              ? context.colors.card
+              : context.colors.primarySurface.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(AppRadius.xl),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -45,7 +45,7 @@ class NotificationCard extends StatelessWidget {
                     NotificationKind.juzExam ||
                     NotificationKind.awqafExam => Icons.quiz_outlined,
                     NotificationKind.other => Icons.notifications_outlined,
-                  }, color: AppColor.secondary),
+                  }, color: context.colors.primary),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(

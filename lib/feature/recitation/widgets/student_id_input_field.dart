@@ -35,22 +35,22 @@ class StudentIdInputField extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: context.colors.card,
             hintText: 'أدخل رقم الطالب هنا...',
             hintStyle: AppTextStyle.bodyMd(
               context,
-            ).copyWith(color: AppColor.outline, fontSize: 14.sp),
+            ).copyWith(color: context.colors.mutedForeground, fontSize: 14.sp),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.border),
+              borderSide: BorderSide(color: context.colors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.border),
+              borderSide: BorderSide(color: context.colors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.primary, width: 1.2),
+              borderSide: BorderSide(color: context.colors.primary, width: 1.2),
             ),
           ),
         ),

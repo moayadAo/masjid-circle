@@ -20,13 +20,13 @@ class ReportStudentRow extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: student.didNotReciteToday
-            ? AppColor.errorContainer.withValues(alpha: 0.25)
+            ? context.colors.dangerSurface.withValues(alpha: 0.25)
             : isEvenRow
-            ? AppColor.surfaceContainerLowest
-            : AppColor.surfaceContainerLow,
+            ? context.colors.card
+            : context.colors.muted,
         border: Border(
           bottom: BorderSide(
-            color: AppColor.outlineVariant.withValues(alpha: 0.4),
+            color: context.colors.border.withValues(alpha: 0.4),
           ),
         ),
       ),
@@ -46,25 +46,25 @@ class ReportStudentRow extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                       color: student.didNotReciteToday
-                          ? AppColor.error
-                          : AppColor.onSurface,
+                          ? context.colors.danger
+                          : context.colors.foreground,
                     ),
                   ),
                   if (student.didNotReciteToday) ...[
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.warning_amber_rounded,
                           size: 12,
-                          color: AppColor.error,
+                          color: context.colors.danger,
                         ),
                         const SizedBox(width: 3),
                         Text(
                           'لم يُسمِّع اليوم',
                           style: AppTextStyle.labelLg(
                             context,
-                            AppColor.error,
+                            context.colors.danger,
                             10,
                           ),
                         ),
@@ -118,16 +118,17 @@ class ReportStudentRow extends StatelessWidget {
                       children: [
                         Text(
                           student.lastRecitationDate!,
-                          style: AppTextStyle.bodyMd(
-                            context,
-                          ).copyWith(fontSize: 11, color: AppColor.onSurface),
+                          style: AppTextStyle.bodyMd(context).copyWith(
+                            fontSize: 11,
+                            color: context.colors.foreground,
+                          ),
                         ),
                       ],
                     )
                   : Text(
                       '—',
                       style: AppTextStyle.bodyMd(context).copyWith(
-                        color: AppColor.outlineVariant,
+                        color: context.colors.border,
                         fontStyle: FontStyle.italic,
                         fontSize: 12,
                       ),
@@ -154,7 +155,7 @@ class _RatingCell extends StatelessWidget {
         child: Text(
           '—',
           style: AppTextStyle.bodyMd(context).copyWith(
-            color: AppColor.outlineVariant,
+            color: context.colors.border,
             fontStyle: FontStyle.italic,
             fontSize: 12,
           ),
@@ -201,7 +202,7 @@ class _VerticalDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 1,
-      color: AppColor.outlineVariant.withValues(alpha: 0.4),
+      color: context.colors.border.withValues(alpha: 0.4),
     );
   }
 }

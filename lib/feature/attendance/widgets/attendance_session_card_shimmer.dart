@@ -7,15 +7,15 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColor.surfaceContainerLow,
-      highlightColor: AppColor.surfaceContainerHighest,
+      baseColor: context.colors.muted,
+      highlightColor: context.colors.muted,
       child: Container(
         // FIXED: Changed background to transparent so it doesn't block out the inner widgets
         decoration: BoxDecoration(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: const Border(
-            right: BorderSide(color: Colors.white, width: 4),
+          border: Border(
+            right: BorderSide(color: context.colors.card, width: 4),
           ),
         ),
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -70,7 +70,7 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
 
             // FIXED: Using an actual solid container for the divider line
             // standard Divider widget might not catch the shimmer properly
-            Container(height: 1, color: Colors.white),
+            Container(height: 1, color: context.colors.card),
 
             const SizedBox(height: AppSpacing.xs),
 
@@ -97,7 +97,7 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.light.card,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -107,8 +107,8 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.light.card,
         shape: BoxShape.circle,
       ),
     );

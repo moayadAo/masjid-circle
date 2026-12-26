@@ -127,7 +127,7 @@ class _Totals extends StatelessWidget {
                       TextSpan(text: '\u2066$points\u2069'),
                     ],
                   ),
-                  style: style.copyWith(color: AppColor.onSurfaceVariant),
+                  style: style.copyWith(color: context.colors.mutedForeground),
                 ),
           ],
         ),

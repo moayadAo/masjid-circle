@@ -68,9 +68,9 @@ class _RoundedField extends StatelessWidget {
         onSubmitted: onSubmitted,
         decoration: InputDecoration(
           filled: true,
-          fillColor: AppColor.surfaceContainerLow,
+          fillColor: context.colors.muted,
           hintText: hint,
-          prefixIcon: Icon(icon, color: AppColor.onSurfaceVariant),
+          prefixIcon: Icon(icon, color: context.colors.mutedForeground),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16.r),
             borderSide: BorderSide.none,

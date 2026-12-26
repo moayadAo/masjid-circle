@@ -38,7 +38,7 @@ class BugReportPage extends StatelessWidget {
     child: Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
+        backgroundColor: context.colors.background,
         appBar: const PageAppBar(title: 'إبلاغ عن مشكلة'),
         body: BlocConsumer<BugReportCubit, BugReportState>(
           listenWhen: (before, now) =>
@@ -124,9 +124,10 @@ class _Form extends StatelessWidget {
                 Text(
                   'لا تكتب أرقام هواتف أو بيانات شخصية، '
                   'وتأكد أن الصورة لا تظهرها.',
-                  style: AppTextStyle.bodyMd(
-                    context,
-                  ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13),
+                  style: AppTextStyle.bodyMd(context).copyWith(
+                    color: context.colors.mutedForeground,
+                    fontSize: 13,
+                  ),
                 ),
                 AutoInfo(about: draft.context),
               ],

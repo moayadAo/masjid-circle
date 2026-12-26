@@ -81,7 +81,7 @@ class _Value extends StatelessWidget {
           width: 88,
           child: Text(
             label,
-            style: style.copyWith(color: AppColor.onSurfaceVariant),
+            style: style.copyWith(color: context.colors.mutedForeground),
           ),
         ),
         Expanded(

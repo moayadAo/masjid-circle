@@ -14,7 +14,7 @@ class StudentListItemShimmer extends StatelessWidget {
             .transparent, // Keeps layout bounds transparent to avoid huge gray blocks
         borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.5),
+          color: context.colors.card.withValues(alpha: 0.5),
           width: 1,
         ),
       ),
@@ -57,7 +57,7 @@ class StudentListItemShimmer extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.light.card,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -67,8 +67,8 @@ class StudentListItemShimmer extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.light.card,
         shape: BoxShape.circle,
       ),
     );
@@ -82,8 +82,8 @@ class StudentListShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColor.surfaceContainerLow,
-      highlightColor: AppColor.surfaceContainerHighest,
+      baseColor: context.colors.muted,
+      highlightColor: context.colors.muted,
       child: ListView.separated(
         padding: const EdgeInsets.all(AppSpacing.md),
         itemCount: 8, // Renders 8 item placeholders while fetching data

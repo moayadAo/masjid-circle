@@ -19,15 +19,15 @@ class QrScanCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.lg.r),
       child: CustomPaint(
         painter: _ViewfinderBorderPainter(
-          dashColor: AppColor.border,
-          cornerColor: AppColor.secondary,
+          dashColor: context.colors.border,
+          cornerColor: context.colors.primary,
           radius: AppRadius.lg.r,
         ),
         child: Container(
           width: double.infinity,
           padding: EdgeInsets.symmetric(vertical: AppSpacing.xl.h),
           decoration: BoxDecoration(
-            color: AppColor.surfaceContainerLow,
+            color: context.colors.muted,
             borderRadius: BorderRadius.circular(AppRadius.lg.r),
           ),
           child: Column(
@@ -36,14 +36,14 @@ class QrScanCard extends StatelessWidget {
               Icon(
                 Icons.qr_code_2_rounded,
                 size: 72.sp,
-                color: AppColor.secondary,
+                color: context.colors.primary,
               ),
               AppSpacing.md.sbH,
               Text(
                 'مسح رمز الطالب',
                 style: AppTextStyle.labelLg(
                   context,
-                  AppColor.secondary,
+                  context.colors.primary,
                   16.sp,
                 ).copyWith(fontWeight: FontWeight.w700),
               ),

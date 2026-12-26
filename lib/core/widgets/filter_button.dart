@@ -14,8 +14,8 @@ class FilterButton extends StatelessWidget {
       onPressed: onTap,
       style: isActive
           ? OutlinedButton.styleFrom(
-              backgroundColor: AppColor.primary,
-              foregroundColor: AppColor.onPrimary,
+              backgroundColor: context.colors.primary,
+              foregroundColor: context.colors.onPrimary,
             )
           : null,
       icon: const Icon(Icons.filter_list_rounded, size: AppIconSize.sm),

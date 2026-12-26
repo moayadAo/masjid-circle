@@ -77,18 +77,22 @@ class _StatusButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? style.foreground : AppColor.onSurfaceVariant;
+    final color = selected
+        ? style.foreground(context.colors)
+        : context.colors.mutedForeground;
     return Semantics(
       container: true,
       button: true,
       selected: selected,
       label: semanticLabel,
       child: Material(
-        color: selected ? style.background : AppColor.surfaceContainerLow,
+        color: selected
+            ? style.background(context.colors)
+            : context.colors.muted,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
           side: selected
-              ? BorderSide(color: style.foreground, width: 1.5)
+              ? BorderSide(color: style.foreground(context.colors), width: 1.5)
               : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,

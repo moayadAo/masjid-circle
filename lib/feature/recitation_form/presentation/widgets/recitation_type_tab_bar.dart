@@ -15,9 +15,6 @@ class RecitationTypeTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SegmentedButton<RecitationFormTab>(
     showSelectedIcon: false,
-    style: const ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size.fromHeight(48)),
-    ),
     segments: [
       for (final tab in RecitationFormTab.values)
         ButtonSegment(value: tab, label: Text(tab.label)),

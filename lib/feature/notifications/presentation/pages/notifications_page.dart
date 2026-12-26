@@ -38,7 +38,7 @@ class NotificationsPage extends StatelessWidget {
     child: Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
+        backgroundColor: context.colors.background,
         appBar: const PageAppBar(title: 'الإشعارات'),
         body: BlocBuilder<NotificationsCubit, ListState<AppNotification>>(
           builder: (context, state) {

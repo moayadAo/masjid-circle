@@ -22,8 +22,8 @@ class LoadingIndicator extends StatelessWidget {
         width: width ?? 30,
         child: CircularProgressIndicator(
           backgroundColor:
-              backgroundColor ?? AppColor.primary.withValues(alpha: 0.2),
-          valueColor: AlwaysStoppedAnimation(color ?? AppColor.primary),
+              backgroundColor ?? context.colors.primary.withValues(alpha: 0.2),
+          valueColor: AlwaysStoppedAnimation(color ?? context.colors.primary),
         ),
       ),
     );

@@ -44,7 +44,7 @@ class CircleReportSheet extends StatelessWidget {
     textDirection: TextDirection.rtl,
     child: Container(
       width: 720,
-      color: AppColor.surfaceContainerLowest,
+      color: context.colors.card,
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,7 +53,7 @@ class CircleReportSheet extends StatelessWidget {
             'تقرير ${report.circleName}',
             style: AppTextStyle.headlineMd(
               context,
-            ).copyWith(color: AppColor.primary, fontSize: 26),
+            ).copyWith(color: context.colors.primary, fontSize: 26),
           ),
           Text(periodText(report.days), style: AppTextStyle.bodyMd(context)),
           const SizedBox(height: AppSpacing.lg),
@@ -103,7 +103,7 @@ class _Totals extends StatelessWidget {
                 value,
                 style: AppTextStyle.headlineMd(
                   context,
-                ).copyWith(color: AppColor.primary, fontSize: 28),
+                ).copyWith(color: context.colors.primary, fontSize: 28),
               ),
               Text(label, style: AppTextStyle.bodyMd(context)),
             ],
@@ -121,9 +121,7 @@ class _StudentsTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     TableRow row(List<String> cells, {bool header = false}) => TableRow(
-      decoration: BoxDecoration(
-        color: header ? AppColor.primaryContainer : null,
-      ),
+      decoration: BoxDecoration(color: header ? context.colors.primary : null),
       children: [
         for (final (i, cell) in cells.indexed)
           Padding(
@@ -132,7 +130,9 @@ class _StudentsTable extends StatelessWidget {
               cell,
               textAlign: i == 1 ? TextAlign.start : TextAlign.center,
               style: AppTextStyle.bodyMd(context).copyWith(
-                color: header ? AppColor.onPrimary : AppColor.onSurface,
+                color: header
+                    ? context.colors.onPrimary
+                    : context.colors.foreground,
                 fontWeight: header ? FontWeight.w600 : null,
               ),
             ),
@@ -140,9 +140,9 @@ class _StudentsTable extends StatelessWidget {
       ],
     );
     return Table(
-      border: const TableBorder(
-        horizontalInside: BorderSide(color: AppColor.outlineVariant),
-        bottom: BorderSide(color: AppColor.outlineVariant),
+      border: TableBorder(
+        horizontalInside: BorderSide(color: context.colors.border),
+        bottom: BorderSide(color: context.colors.border),
       ),
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       columnWidths: const {0: FlexColumnWidth(), 1: FlexColumnWidth(4)},

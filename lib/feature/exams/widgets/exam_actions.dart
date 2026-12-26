@@ -67,9 +67,9 @@ class ExamActions extends StatelessWidget {
       if (actions.isEmpty) return const SizedBox.shrink();
       return PopupMenuButton<ExamAction>(
         tooltip: 'خيارات الاختبار',
-        icon: const Icon(
+        icon: Icon(
           Icons.more_vert_rounded,
-          color: AppColor.onSurfaceVariant,
+          color: context.colors.mutedForeground,
         ),
         itemBuilder: (_) => [
           for (final action in actions)

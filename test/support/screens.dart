@@ -121,6 +121,7 @@ Future<FakePhone> showScreen(
   Widget page, {
   required Size size,
   double textScale = 1,
+  bool dark = false,
   AccessContext? access,
   Future<ResponseBody> Function(RequestOptions) answer = recordedAnswers,
   Future<ResponseBody> Function(RequestOptions)? firstCopy,
@@ -142,7 +143,7 @@ Future<FakePhone> showScreen(
     ScreenUtilBootstrap.init(
       builder: (_, _) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
+        theme: dark ? AppTheme.dark : AppTheme.light,
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,

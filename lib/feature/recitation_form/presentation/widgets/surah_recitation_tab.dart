@@ -31,15 +31,15 @@ class SurahRecitationTab extends StatelessWidget {
           vertical: AppSpacing.md.h,
         ),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colors.card,
           borderRadius: BorderRadius.circular(AppRadius.md.r),
-          border: Border.all(color: AppColor.border),
+          border: Border.all(color: context.colors.border),
         ),
         child: Row(
           children: [
             Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: AppColor.outline,
+              color: context.colors.mutedForeground,
               size: AppIconSize.md.sp,
             ),
             Expanded(
@@ -48,14 +48,14 @@ class SurahRecitationTab extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppTextStyle.labelLg(
                   context,
-                  selectedSurah == null ? AppColor.outline : null,
+                  selectedSurah == null ? context.colors.mutedForeground : null,
                   15.sp,
                 ),
               ),
             ),
             Icon(
               Icons.menu_book_rounded,
-              color: AppColor.secondary,
+              color: context.colors.primary,
               size: AppIconSize.md.sp,
             ),
           ],

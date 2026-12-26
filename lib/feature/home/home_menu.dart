@@ -52,7 +52,7 @@ class HomeMenu extends StatelessWidget {
               value: item,
               child: Row(
                 children: [
-                  Icon(item.icon, color: AppColor.onSurfaceVariant),
+                  Icon(item.icon, color: context.colors.mutedForeground),
                   const SizedBox(width: AppSpacing.md),
                   Flexible(child: Text(item.label)),
                 ],

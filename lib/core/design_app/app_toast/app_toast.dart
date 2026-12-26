@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/design_app/typography/style_app.dart';
 
 // ─── Toast Types ──────────────────────────────────────────────────────────────
@@ -114,14 +115,13 @@ class _ToastContent extends StatelessWidget {
 
   // ── Config per type ───────────────────────────────────────────────────────────
 
-  Color get _backgroundColor {
-    return switch (type) {
-      AppToastType.success => const Color(0xFF2ECC71),
-      AppToastType.error => const Color(0xFFE74C3C),
-      AppToastType.warning => const Color(0xFFF39C12),
-      AppToastType.info => const Color(0xFF2980B9),
-    };
-  }
+  (Color background, Color foreground) _colors(AppColors colors) =>
+      switch (type) {
+        AppToastType.success => (colors.successSurface, colors.successStrong),
+        AppToastType.error => (colors.dangerSurface, colors.dangerStrong),
+        AppToastType.warning => (colors.warningSurface, colors.warningStrong),
+        AppToastType.info => (colors.infoSurface, colors.infoStrong),
+      };
 
   IconData get _icon {
     return switch (type) {
@@ -134,15 +134,17 @@ class _ToastContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final (background, foreground) = _colors(context.colors);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       decoration: BoxDecoration(
-        color: _backgroundColor,
+        color: background,
+        border: Border.all(color: foreground.withValues(alpha: 0.4)),
         borderRadius: BorderRadius.circular(14.r),
         boxShadow: [
           BoxShadow(
-            color: _backgroundColor.withValues(alpha: 0.35),
+            color: foreground.withValues(alpha: 0.2),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -159,7 +161,7 @@ class _ToastContent extends StatelessWidget {
               textDirection: TextDirection.rtl,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.bodyMd(context).copyWith(color: Colors.white),
+              style: AppTextStyle.bodyMd(context).copyWith(color: foreground),
             ),
           ),
 
@@ -169,14 +171,14 @@ class _ToastContent extends StatelessWidget {
             TextButton(
               onPressed: action.onPressed,
               style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.white.withValues(alpha: 0.2),
+                foregroundColor: foreground,
+                backgroundColor: foreground.withValues(alpha: 0.2),
               ),
               child: Text(action.label),
             ),
 
           // الأيقونة
-          Icon(_icon, color: Colors.white, size: 22.sp),
+          Icon(_icon, color: foreground, size: 22.sp),
         ],
       ),
     );

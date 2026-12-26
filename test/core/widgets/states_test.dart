@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/widgets/app_button.dart';
@@ -113,7 +114,8 @@ void main() {
     );
     await tester.pumpWidget(
       ScreenUtilBootstrap.init(
-        builder: (_, _) => MaterialApp.router(routerConfig: router),
+        builder: (_, _) =>
+            MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
     await tester.tap(find.text('إبلاغ عن المشكلة'));

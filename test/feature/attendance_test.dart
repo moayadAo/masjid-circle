@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
@@ -297,7 +298,7 @@ void main() {
         tester,
         () => repository().start(
           circleId: 1,
-          date: DateTime.now().toIso8601String().substring(0, 10),
+          date: isoDate(phone.engine.now().toLocal()),
         ),
       );
       Object? chosen;

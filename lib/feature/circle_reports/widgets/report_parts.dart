@@ -35,7 +35,7 @@ class ReportSection extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: AppSpacing.md),
     padding: const EdgeInsets.all(AppSpacing.md),
     decoration: BoxDecoration(
-      color: AppColor.surfaceContainerLowest,
+      color: context.colors.card,
       borderRadius: BorderRadius.circular(AppRadius.xl),
     ),
     child: Column(
@@ -79,9 +79,7 @@ class KpiCard extends StatelessWidget {
     button: onTap != null,
     selected: selected,
     child: Material(
-      color: selected
-          ? AppColor.secondaryContainer
-          : AppColor.surfaceContainerLowest,
+      color: selected ? context.colors.primarySurface : context.colors.card,
       borderRadius: BorderRadius.circular(AppRadius.xl),
       child: InkWell(
         onTap: onTap,
@@ -95,7 +93,7 @@ class KpiCard extends StatelessWidget {
                 value,
                 style: AppTextStyle.headlineMd(
                   context,
-                ).copyWith(color: AppColor.primary, fontSize: 26),
+                ).copyWith(color: context.colors.primary, fontSize: 26),
               ),
               Row(
                 children: [
@@ -106,19 +104,20 @@ class KpiCard extends StatelessWidget {
                     ),
                   ),
                   if (onTap != null)
-                    const Icon(
+                    Icon(
                       Icons.filter_list_rounded,
                       size: AppIconSize.sm,
-                      color: AppColor.onSurfaceVariant,
+                      color: context.colors.mutedForeground,
                     ),
                 ],
               ),
               if (detail case final detail?)
                 Text(
                   detail,
-                  style: AppTextStyle.bodyMd(
-                    context,
-                  ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 12),
+                  style: AppTextStyle.bodyMd(context).copyWith(
+                    color: context.colors.mutedForeground,
+                    fontSize: 12,
+                  ),
                 ),
             ],
           ),
@@ -173,7 +172,7 @@ class PagesByRating extends StatelessWidget {
         'لا توجد صفحات في هذه الفترة',
         style: AppTextStyle.bodyMd(
           context,
-        ).copyWith(color: AppColor.onSurfaceVariant),
+        ).copyWith(color: context.colors.mutedForeground),
       );
     }
     return Column(
@@ -191,7 +190,9 @@ class PagesByRating extends StatelessWidget {
                     Expanded(
                       // Pages may be halves, a flex may not.
                       flex: (value * 100).round(),
-                      child: ColoredBox(color: ratingColors(key).$1),
+                      child: ColoredBox(
+                        color: ratingColors(context.colors, key).$2,
+                      ),
                     ),
                 ],
               ),
@@ -211,7 +212,7 @@ class PagesByRating extends StatelessWidget {
                     width: 12,
                     height: 12,
                     decoration: BoxDecoration(
-                      color: ratingColors(key).$1,
+                      color: ratingColors(context.colors, key).$2,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),

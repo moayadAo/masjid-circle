@@ -100,7 +100,7 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
       duration: const Duration(milliseconds: 150),
       curve: Curves.easeOut,
       child: Material(
-        color: AppColor.background,
+        color: context.colors.background,
         child: SafeArea(
           top: false,
           child: BlocConsumer<RecitationFormCubit, RecitationFormState>(

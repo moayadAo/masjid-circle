@@ -58,9 +58,9 @@ class CircleCardWidget extends StatelessWidget {
                   ).copyWith(fontSize: 20, fontWeight: FontWeight.w600),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColor.onSurfaceVariant,
+                color: context.colors.mutedForeground,
               ),
             ],
           ),
@@ -80,7 +80,7 @@ class CircleCardWidget extends StatelessWidget {
             ].join('، '),
             style: AppTextStyle.bodyMd(
               context,
-            ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 14),
+            ).copyWith(color: context.colors.mutedForeground, fontSize: 14),
           ),
           if (_offersAttendance) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -150,20 +150,20 @@ class _TodayChip extends StatelessWidget {
       label: lesson == null
           ? 'لم يؤخذ حضور اليوم'
           : 'درس اليوم ${lesson!.time}، لم يؤخذ الحضور',
-      background: AppColor.late,
-      foreground: AppColor.onLate,
+      background: context.colors.warningSurface,
+      foreground: context.colors.warningStrong,
     ),
-    DayAttendance(isDraft: true) => const StatusChip(
+    DayAttendance(isDraft: true) => StatusChip(
       icon: Icons.edit_outlined,
       label: 'حضور اليوم لم يُحفظ بعد',
-      background: AppColor.late,
-      foreground: AppColor.onLate,
+      background: context.colors.warningSurface,
+      foreground: context.colors.warningStrong,
     ),
     DayAttendance(:final attended, :final total) => StatusChip(
       icon: Icons.check_circle_rounded,
       label: 'أُخذ حضور اليوم: $attended من $total',
-      background: AppColor.present,
-      foreground: AppColor.onPresent,
+      background: context.colors.successSurface,
+      foreground: context.colors.successStrong,
     ),
   };
 }

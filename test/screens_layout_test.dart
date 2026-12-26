@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid/core/format/arabic_format.dart';
 
 import 'support/fonts.dart';
 import 'support/screens.dart';
@@ -8,6 +9,22 @@ import 'support/screens.dart';
 /// text: nothing is cut off, and everything can be pressed and spoken.
 void main() {
   setUpAll(loadFonts);
+
+  testWidgets('a form starts on the day of the server, not of the phone', (
+    tester,
+  ) async {
+    for (final name in ['recording a recitation', 'recording an exam']) {
+      final phone = await showScreen(
+        tester,
+        mainScreens[name]!(),
+        size: const Size(412, 915),
+      );
+      final today = isoDate(phone.engine.now().toLocal());
+      expect(today, isNot(isoDate(DateTime.now())));
+      expect(find.textContaining(today), findsWidgets, reason: name);
+      await leaveScreen(tester, phone);
+    }
+  });
 
   for (final MapEntry(key: name, value: page) in mainScreens.entries) {
     group(name, () {

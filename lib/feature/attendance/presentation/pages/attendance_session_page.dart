@@ -91,7 +91,7 @@ class _AttendanceView extends StatelessWidget {
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: Scaffold(
-              backgroundColor: AppColor.background,
+              backgroundColor: context.colors.background,
               appBar: PageAppBar(
                 title: 'تسجيل الحضور',
                 actions: [

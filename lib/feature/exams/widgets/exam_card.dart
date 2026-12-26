@@ -23,14 +23,14 @@ class ExamCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final small = AppTextStyle.bodyMd(
       context,
-    ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13);
+    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
     final student = showStudent ? exam.studentName : null;
     final score = scoreLabel(exam.score, exam.maxScore);
     final examiner = exam.examinerName ?? exam.recordedBy;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Column(
@@ -48,7 +48,7 @@ class ExamCard extends StatelessWidget {
                         student,
                         style: AppTextStyle.headlineMd(
                           context,
-                        ).copyWith(color: AppColor.primary, fontSize: 18),
+                        ).copyWith(color: context.colors.primary, fontSize: 18),
                       ),
                     Text(
                       'اختبار ${exam.rangeLabel}',
@@ -73,7 +73,7 @@ class ExamCard extends StatelessWidget {
                 Text(
                   'الدرجة $score',
                   style: small.copyWith(
-                    color: AppColor.onSurface,
+                    color: context.colors.foreground,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -86,7 +86,7 @@ class ExamCard extends StatelessWidget {
                 Text(
                   '+${pointsCount(exam.points)}',
                   style: small.copyWith(
-                    color: AppColor.secondary,
+                    color: context.colors.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -109,12 +109,12 @@ class _AwqafTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
     decoration: BoxDecoration(
-      color: AppColor.primaryFixed,
+      color: context.colors.primarySurface,
       borderRadius: BorderRadius.circular(AppRadius.sm),
     ),
     child: Text(
       'أوقاف',
-      style: AppTextStyle.labelLg(context, AppColor.primary, 12),
+      style: AppTextStyle.labelLg(context, context.colors.primary, 12),
     ),
   );
 }

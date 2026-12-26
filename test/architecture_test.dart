@@ -120,6 +120,16 @@ void main() {
     );
   });
 
+  test('colours come from the theme, so the dark look has them too', () {
+    expect(
+      find(
+        RegExp(r'\bColor\(0x|\bColors\.(?!transparent\b)'),
+        allowed: ['lib/core/design_app/theme/'],
+      ),
+      isEmpty,
+    );
+  });
+
   test('waiting looks the same everywhere', () {
     expect(
       find(

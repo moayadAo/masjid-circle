@@ -26,10 +26,10 @@ class AttendanceFullTableCapture extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
-        color: AppColor.background,
+        color: context.colors.background,
         child: Container(
           width: 480, // Fixed width for consistent capture results
-          color: AppColor.background,
+          color: context.colors.background,
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -74,7 +74,7 @@ class _CaptureColumnLabelsRow extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColor.primaryContainer,
+        color: context.colors.primary,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(
@@ -83,7 +83,11 @@ class _CaptureColumnLabelsRow extends StatelessWidget {
             flex: 4,
             child: Text(
               'الطالب',
-              style: AppTextStyle.labelLg(context, AppColor.onPrimary, null),
+              style: AppTextStyle.labelLg(
+                context,
+                context.colors.onPrimary,
+                null,
+              ),
             ),
           ),
           const Expanded(
@@ -117,11 +121,11 @@ class _CaptureColLabel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: AppColor.onPrimary, size: AppIconSize.sm),
+        Icon(icon, color: context.colors.onPrimary, size: AppIconSize.sm),
         const SizedBox(height: 2),
         Text(
           label,
-          style: AppTextStyle.labelLg(context, AppColor.onPrimary, 10),
+          style: AppTextStyle.labelLg(context, context.colors.onPrimary, 10),
         ),
       ],
     );

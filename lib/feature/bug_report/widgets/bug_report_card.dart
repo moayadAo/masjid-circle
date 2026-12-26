@@ -8,28 +8,33 @@ class BugReportCard extends StatelessWidget {
 
   final SentBugReport report;
 
-  (Color, Color) get _colors => switch (report.status) {
-    BugReportStatus.received ||
-    BugReportStatus.inReview => (AppColor.late, AppColor.onTertiaryContainer),
-    BugReportStatus.forwarded => (AppColor.present, AppColor.onPresent),
+  (Color, Color) _colors(BuildContext context) => switch (report.status) {
+    BugReportStatus.received || BugReportStatus.inReview => (
+      context.colors.warningSurface,
+      context.colors.accentStrong,
+    ),
+    BugReportStatus.forwarded => (
+      context.colors.successSurface,
+      context.colors.successStrong,
+    ),
     BugReportStatus.duplicate ||
     BugReportStatus.closed ||
     BugReportStatus.unknown => (
-      AppColor.surfaceContainerHigh,
-      AppColor.onSurfaceVariant,
+      context.colors.muted,
+      context.colors.mutedForeground,
     ),
   };
 
   @override
   Widget build(BuildContext context) {
-    final (background, foreground) = _colors;
+    final (background, foreground) = _colors(context);
     final small = AppTextStyle.bodyMd(
       context,
-    ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13);
+    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Column(

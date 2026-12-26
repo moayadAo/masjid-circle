@@ -67,18 +67,18 @@ class _QrScannerPageState extends State<QrScannerPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColor.primary,
+        backgroundColor: context.colors.primary,
         appBar: AppBar(
-          backgroundColor: AppColor.primary,
-          foregroundColor: AppColor.onPrimary,
+          backgroundColor: context.colors.primary,
+          foregroundColor: context.colors.onPrimary,
           leading: IconButton(
             onPressed: _onClosePressed,
             tooltip: 'رجوع',
             icon: const Icon(Icons.arrow_back_rounded),
           ),
-          title: const Text(
+          title: Text(
             'مسح رمز الطالب',
-            style: TextStyle(color: AppColor.onPrimary),
+            style: TextStyle(color: context.colors.onPrimary),
           ),
         ),
         body: MobileScanner(controller: _controller, onDetect: _onDetect),

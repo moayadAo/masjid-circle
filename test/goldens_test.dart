@@ -55,13 +55,14 @@ void main() {
   for (final MapEntry(key: name, value: servers) in states.entries) {
     for (final MapEntry(key: state, value: server) in servers.entries) {
       // The tightest and the most common phone.
-      for (final (size, textScale) in const [
-        (Size(360, 640), 1.3),
-        (Size(412, 915), 1.0),
+      for (final (size, textScale, dark) in [
+        (const Size(360, 640), 1.3, false),
+        (const Size(412, 915), 1.0, false),
+        if (state == 'loaded') (const Size(412, 915), 1.0, true),
       ]) {
         final file =
             '${name.replaceAll(RegExp(r"[' ]+"), '_')}_${state}_'
-            '${size.width.toInt()}.png';
+            '${size.width.toInt()}${dark ? '_dark' : ''}.png';
         testWidgets(file, (tester) async {
           debugDisableShadows = false;
           final phone = await showScreen(
@@ -69,6 +70,7 @@ void main() {
             mainScreens[name]!(),
             size: size,
             textScale: textScale,
+            dark: dark,
             answer: server,
           );
           await expectLater(

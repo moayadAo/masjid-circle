@@ -72,7 +72,7 @@ class ListStateView<T> extends StatelessWidget {
         return false;
       },
       child: RefreshIndicator(
-        color: AppColor.primary,
+        color: context.colors.primary,
         onRefresh: onRefresh,
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),

@@ -62,7 +62,7 @@ class StudentListItemWidget extends StatelessWidget {
                   student.fullName,
                   style: AppTextStyle.headlineMd(
                     context,
-                  ).copyWith(color: AppColor.primary, fontSize: 16),
+                  ).copyWith(color: context.colors.primary, fontSize: 16),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Wrap(
@@ -73,9 +73,10 @@ class StudentListItemWidget extends StatelessWidget {
                     if (points != null) PointsChip(points: points),
                     Text(
                       student.publicCode,
-                      style: AppTextStyle.bodyMd(
-                        context,
-                      ).copyWith(color: AppColor.outline, fontSize: 13),
+                      style: AppTextStyle.bodyMd(context).copyWith(
+                        color: context.colors.mutedForeground,
+                        fontSize: 13,
+                      ),
                     ),
                     // Nearly everyone is active. Only the others stand out.
                     if (student.status != 'active')
@@ -85,47 +86,44 @@ class StudentListItemWidget extends StatelessWidget {
               ],
             ),
           ),
-          if (selected == null) ..._actions(),
+          if (selected == null) ..._actions(context),
         ],
       ),
     );
   }
 
-  List<Widget> _actions() => [
+  List<Widget> _actions(BuildContext context) => [
     if (onProfile != null)
       IconButton(
         onPressed: onProfile,
         tooltip: 'ملف الطالب',
-        icon: const Icon(
-          Icons.badge_outlined,
-          color: AppColor.onSurfaceVariant,
-        ),
+        icon: Icon(Icons.badge_outlined, color: context.colors.mutedForeground),
       ),
     if (onReward != null || onDeduct != null)
       PopupMenuButton<_PointsAction>(
         tooltip: 'النقاط',
-        icon: const Icon(
+        icon: Icon(
           Icons.more_vert_rounded,
-          color: AppColor.onSurfaceVariant,
+          color: context.colors.mutedForeground,
         ),
         itemBuilder: (_) => [
           if (onReward != null)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: _PointsAction.reward,
               child: _MenuLine(
                 icon: Icons.card_giftcard_rounded,
                 text: 'منح مكافأة',
-                color: AppColor.primaryContainer,
+                color: context.colors.primary,
               ),
             ),
           if (onReward != null && onDeduct != null) const PopupMenuDivider(),
           if (onDeduct != null)
-            const PopupMenuItem(
+            PopupMenuItem(
               value: _PointsAction.deduct,
               child: _MenuLine(
                 icon: Icons.remove_circle_outline_rounded,
                 text: 'خصم نقاط',
-                color: AppColor.error,
+                color: context.colors.danger,
               ),
             ),
         ],
@@ -171,9 +169,9 @@ class _StudentAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, color) = switch (status) {
-      'active' => (AppColor.primaryFixed, AppColor.primary),
-      'archived' => (AppColor.errorContainer, AppColor.error),
-      _ => (AppColor.surfaceVariant, AppColor.outline),
+      'active' => (context.colors.primarySurface, context.colors.primary),
+      'archived' => (context.colors.dangerSurface, context.colors.danger),
+      _ => (context.colors.muted, context.colors.mutedForeground),
     };
     return Container(
       width: 48,

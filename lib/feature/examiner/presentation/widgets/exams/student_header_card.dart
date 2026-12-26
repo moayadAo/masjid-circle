@@ -14,11 +14,11 @@ class StudentHeaderCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withValues(alpha: 0.05),
+            color: context.colors.primary.withValues(alpha: 0.05),
             blurRadius: 12,
           ),
         ],
@@ -28,14 +28,14 @@ class StudentHeaderCard extends StatelessWidget {
           Container(
             width: 64.w,
             height: 64.w,
-            decoration: const BoxDecoration(
-              color: AppColor.primaryFixed,
+            decoration: BoxDecoration(
+              color: context.colors.primarySurface,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Text(
               student.initials,
-              style: AppTextStyle.labelLg(context, AppColor.primary, 20),
+              style: AppTextStyle.labelLg(context, context.colors.primary, 20),
             ),
           ),
           12.sbW,
@@ -61,14 +61,14 @@ class StudentHeaderCard extends StatelessWidget {
                           vertical: 3.h,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColor.secondaryContainer,
+                          color: context.colors.primarySurface,
                           borderRadius: BorderRadius.circular(999.r),
                         ),
                         child: Text(
                           student.circle!.name,
                           style: AppTextStyle.labelLg(
                             context,
-                            AppColor.onSecondaryContainer,
+                            context.colors.primaryStrong,
                             12,
                           ),
                         ),
@@ -77,7 +77,7 @@ class StudentHeaderCard extends StatelessWidget {
                       '#${student.publicCode}',
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.outline,
+                        context.colors.mutedForeground,
                         12,
                       ),
                     ),

@@ -59,7 +59,7 @@ class _LoginFormWidgetState extends State<LoginFormWidget> {
                     isVisible
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
-                    color: AppColor.outline,
+                    color: context.colors.mutedForeground,
                     size: AppIconSize.md,
                   ),
                 ),

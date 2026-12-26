@@ -51,7 +51,7 @@ class _AttendanceShareButtonState extends State<AttendanceShareButton> {
               'اختر طريقة المشاركة',
               style: AppTextStyle.headlineMd(
                 context,
-              ).copyWith(color: AppColor.onBackground),
+              ).copyWith(color: context.colors.foreground),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -116,12 +116,12 @@ class _ShareOptionButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            border: Border.all(color: AppColor.outlineVariant, width: 1),
+            border: Border.all(color: context.colors.border, width: 1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
-              Icon(icon, color: AppColor.primary, size: 28),
+              Icon(icon, color: context.colors.primary, size: 28),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -131,7 +131,7 @@ class _ShareOptionButton extends StatelessWidget {
                       title,
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.onBackground,
+                        context.colors.foreground,
                         null,
                       ),
                     ),
@@ -140,7 +140,7 @@ class _ShareOptionButton extends StatelessWidget {
                       description,
                       style: AppTextStyle.bodyMd(
                         context,
-                      ).copyWith(color: AppColor.onSurfaceVariant),
+                      ).copyWith(color: context.colors.mutedForeground),
                     ),
                   ],
                 ),

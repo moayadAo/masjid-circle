@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/network/api/dio_consumer.dart';
@@ -165,7 +166,10 @@ Future<void> pumpScreen(WidgetTester tester, Widget child) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ScreenUtilBootstrap.init(
-      builder: (_, _) => MaterialApp(home: Scaffold(body: child)),
+      builder: (_, _) => MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(body: child),
+      ),
     ),
   );
   await tester.pump();

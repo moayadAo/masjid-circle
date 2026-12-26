@@ -32,7 +32,7 @@ class PointsLedgerPage extends StatelessWidget {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: AppColor.background,
+          backgroundColor: context.colors.background,
           appBar: PageAppBar(
             title: studentName.isEmpty ? 'سجل النقاط' : 'نقاط $studentName',
           ),

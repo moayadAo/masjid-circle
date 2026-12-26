@@ -12,46 +12,56 @@ class AttendanceSessionCardWidget extends StatelessWidget {
     required this.onTap,
   });
 
-  Color get _accentColor {
+  Color _accentColor(BuildContext context) {
     return switch (session.status) {
-      'submitted' => AppColor.primaryContainer,
-      'draft' => AppColor.tertiary,
-      'locked' => AppColor.outline,
-      _ => AppColor.outline,
+      'submitted' => context.colors.primary,
+      'draft' => context.colors.accentStrong,
+      'locked' => context.colors.mutedForeground,
+      _ => context.colors.mutedForeground,
     };
   }
 
-  (String, Color, Color) get _badgeConfig {
+  (String, Color, Color) _badgeConfig(BuildContext context) {
     return switch (session.status) {
       'submitted' => (
         'تم التسليم',
-        AppColor.secondaryContainer,
-        AppColor.secondary,
+        context.colors.primarySurface,
+        context.colors.primary,
       ),
       'draft' => (
         session.isDraft ? 'لم تُحفظ بعد' : 'مسودة',
-        AppColor.tertiaryContainer,
-        AppColor.onTertiaryContainer,
+        context.colors.accentSurface,
+        context.colors.accentStrong,
       ),
-      'locked' => ('مقفلة', AppColor.surfaceVariant, AppColor.outline),
-      _ => (session.status, AppColor.surfaceVariant, AppColor.outline),
+      'locked' => (
+        'مقفلة',
+        context.colors.muted,
+        context.colors.mutedForeground,
+      ),
+      _ => (
+        session.status,
+        context.colors.muted,
+        context.colors.mutedForeground,
+      ),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final (badgeLabel, badgeBg, badgeText) = _badgeConfig;
+    final (badgeLabel, badgeBg, badgeText) = _badgeConfig(context);
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColor.surfaceContainerLowest,
+          color: context.colors.card,
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: Border(right: BorderSide(color: _accentColor, width: 4)),
+          border: Border(
+            right: BorderSide(color: _accentColor(context), width: 4),
+          ),
           boxShadow: [
             BoxShadow(
-              color: AppColor.primary.withValues(alpha: 0.05),
+              color: context.colors.primary.withValues(alpha: 0.05),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -69,7 +79,7 @@ class AttendanceSessionCardWidget extends StatelessWidget {
                   session.date,
                   style: AppTextStyle.headlineMd(
                     context,
-                  ).copyWith(color: AppColor.primary, fontSize: 16),
+                  ).copyWith(color: context.colors.primary, fontSize: 16),
                 ),
 
                 Container(
@@ -102,10 +112,10 @@ class AttendanceSessionCardWidget extends StatelessWidget {
               const Divider(height: AppSpacing.md),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.notes_outlined,
                     size: AppIconSize.sm,
-                    color: AppColor.outline,
+                    color: context.colors.mutedForeground,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
@@ -113,7 +123,7 @@ class AttendanceSessionCardWidget extends StatelessWidget {
                       session.notes!,
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.outline,
+                        context.colors.mutedForeground,
                         null,
                       ),
                       maxLines: 1,
@@ -139,14 +149,14 @@ class _MetaItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: AppIconSize.sm, color: AppColor.outline),
+        Icon(icon, size: AppIconSize.sm, color: context.colors.mutedForeground),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
           child: Text(
             text,
             style: AppTextStyle.bodyMd(
               context,
-            ).copyWith(color: AppColor.outline),
+            ).copyWith(color: context.colors.mutedForeground),
             overflow: TextOverflow.ellipsis,
           ),
         ),

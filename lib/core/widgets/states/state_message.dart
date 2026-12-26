@@ -8,16 +8,16 @@ class StateMessage extends StatelessWidget {
     required this.icon,
     required this.title,
     this.message,
-    this.iconColor = AppColor.primary,
-    this.iconBackground = AppColor.surfaceContainer,
+    this.iconColor,
+    this.iconBackground,
     this.actions = const [],
   });
 
   final IconData icon;
   final String title;
   final String? message;
-  final Color iconColor;
-  final Color iconBackground;
+  final Color? iconColor;
+  final Color? iconBackground;
   final List<Widget> actions;
 
   @override
@@ -32,8 +32,12 @@ class StateMessage extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 32,
-          backgroundColor: iconBackground,
-          child: Icon(icon, size: AppIconSize.lg, color: iconColor),
+          backgroundColor: iconBackground ?? context.colors.muted,
+          child: Icon(
+            icon,
+            size: AppIconSize.lg,
+            color: iconColor ?? context.colors.primary,
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         Text(
@@ -50,7 +54,7 @@ class StateMessage extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTextStyle.bodyMd(
               context,
-            ).copyWith(color: AppColor.onSurfaceVariant),
+            ).copyWith(color: context.colors.mutedForeground),
           ),
         ],
         for (final action in actions) ...[

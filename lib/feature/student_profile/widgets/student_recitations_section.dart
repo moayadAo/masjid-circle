@@ -29,13 +29,13 @@ class StudentRecitationsSection extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColor.primaryContainer.withValues(alpha: 0.15),
+                  color: context.colors.primary.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.history_edu_rounded,
                   size: AppIconSize.sm,
-                  color: AppColor.primaryContainer,
+                  color: context.colors.primary,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -104,8 +104,8 @@ class _RecitationsShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColor.surfaceContainerHigh,
-      highlightColor: AppColor.surfaceContainerLowest,
+      baseColor: context.colors.muted,
+      highlightColor: context.colors.card,
       child: Column(
         children: List.generate(
           3,
@@ -113,7 +113,7 @@ class _RecitationsShimmer extends StatelessWidget {
             height: 110,
             margin: const EdgeInsets.only(bottom: AppSpacing.sm),
             decoration: BoxDecoration(
-              color: AppColor.surfaceContainerHigh,
+              color: context.colors.muted,
               borderRadius: BorderRadius.circular(AppRadius.xl),
             ),
           ),

@@ -54,18 +54,18 @@ class _Option extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (background, foreground) = ratingColors(rating);
-    final color = selected ? foreground : AppColor.onSurfaceVariant;
+    final (background, foreground) = ratingColors(context.colors, rating);
+    final color = selected ? foreground : context.colors.mutedForeground;
     return MergeSemantics(
       child: Semantics(
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? background : AppColor.surfaceContainerLowest,
+          color: selected ? background : context.colors.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(
-              color: selected ? foreground : AppColor.outlineVariant,
+              color: selected ? foreground : context.colors.border,
               width: selected ? 2 : 1,
             ),
           ),

@@ -28,11 +28,11 @@ class StudentInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withValues(alpha: 0.04),
+            color: context.colors.primary.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 2),
           ),

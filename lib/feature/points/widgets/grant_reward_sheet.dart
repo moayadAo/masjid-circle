@@ -100,7 +100,7 @@ class GrantRewardSheet extends StatelessWidget {
                             '${budget.remaining} متبقية',
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.onSurfaceVariant),
+                  ).copyWith(color: context.colors.mutedForeground),
                 ),
                 onSave: cubit.save,
               );

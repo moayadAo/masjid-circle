@@ -53,13 +53,13 @@ class _LogoutConfirmDialog extends StatelessWidget {
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: AlertDialog(
-            icon: const Icon(Icons.logout_rounded, color: AppColor.error),
+            icon: Icon(Icons.logout_rounded, color: context.colors.danger),
             title: Text(
               'تسجيل الخروج',
               textAlign: TextAlign.center,
               style: AppTextStyle.headlineMd(
                 context,
-              ).copyWith(color: AppColor.primary),
+              ).copyWith(color: context.colors.primary),
             ),
             content: Text(
               state is LogoutUnsentState && unsent > 0
@@ -79,7 +79,7 @@ class _LogoutConfirmDialog extends StatelessWidget {
                     TextButton(
                       onPressed: cubit.logout,
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColor.error,
+                        foregroundColor: context.colors.danger,
                       ),
                       child: Text(
                         unsent == 0 ? 'تسجيل الخروج' : 'خروج على أي حال',

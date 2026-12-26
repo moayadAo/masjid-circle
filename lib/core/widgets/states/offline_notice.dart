@@ -50,7 +50,7 @@ class NoticeStrip extends StatelessWidget {
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: AppColor.late,
+          color: context.colors.warningSurface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: Row(
@@ -58,7 +58,7 @@ class NoticeStrip extends StatelessWidget {
             Icon(
               icon,
               size: AppIconSize.sm,
-              color: AppColor.onTertiaryContainer,
+              color: context.colors.accentStrong,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -66,7 +66,7 @@ class NoticeStrip extends StatelessWidget {
                 text,
                 style: AppTextStyle.bodyMd(
                   context,
-                ).copyWith(color: AppColor.onTertiaryContainer, fontSize: 13),
+                ).copyWith(color: context.colors.accentStrong, fontSize: 13),
               ),
             ),
             if (action != null)

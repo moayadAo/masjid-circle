@@ -1,8 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/widgets/app_button.dart';
 import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
@@ -22,7 +24,9 @@ class AddSessionBottomSheet extends StatefulWidget {
 
 class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
   final _notesController = TextEditingController();
-  DateTime _selectedDate = DateTime.now();
+  // By the server's clock: the phone's may be wrong.
+  final _today = DateUtils.dateOnly(getIt<SyncEngine>().now().toLocal());
+  late DateTime _selectedDate = _today;
 
   static const _fields = {'date', 'notes'};
 
@@ -37,16 +41,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(2024),
-      lastDate: DateTime.now(),
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: AppColor.primaryContainer,
-            onPrimary: AppColor.onPrimary,
-          ),
-        ),
-        child: child!,
-      ),
+      lastDate: _today,
     );
     if (picked == null) return;
     if (!mounted) return;
@@ -101,9 +96,9 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
     return Directionality(
       textDirection: .rtl,
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColor.surfaceContainerLowest,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: context.colors.card,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(AppRadius.xxl),
             topRight: Radius.circular(AppRadius.xxl),
           ),
@@ -120,7 +115,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
               width: 48,
               height: 6,
               decoration: BoxDecoration(
-                color: AppColor.outlineVariant,
+                color: context.colors.border,
                 borderRadius: BorderRadius.circular(AppRadius.xxl),
               ),
             ),
@@ -135,7 +130,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                     'إضافة جلسة حضور جديدة',
                     style: AppTextStyle.headlineMd(
                       context,
-                    ).copyWith(color: AppColor.primary),
+                    ).copyWith(color: context.colors.primary),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -143,7 +138,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                     'يرجى تحديد التاريخ وإضافة أي ملاحظات للجلسة',
                     style: AppTextStyle.bodyMd(
                       context,
-                    ).copyWith(color: AppColor.outline),
+                    ).copyWith(color: context.colors.mutedForeground),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -159,7 +154,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                     'التاريخ *',
                     style: AppTextStyle.labelLg(
                       context,
-                      AppColor.outline,
+                      context.colors.mutedForeground,
                       null,
                     ),
                   ),
@@ -174,8 +169,8 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                           horizontal: AppSpacing.md,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF7F3EF),
-                          border: Border.all(color: AppColor.border),
+                          color: context.colors.muted,
+                          border: Border.all(color: context.colors.border),
                           borderRadius: BorderRadius.circular(AppRadius.lg),
                         ),
                         child: Row(
@@ -185,11 +180,11 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                               isoDate(_selectedDate),
                               style: AppTextStyle.bodyMd(
                                 context,
-                              ).copyWith(color: AppColor.onSurface),
+                              ).copyWith(color: context.colors.foreground),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.calendar_today_outlined,
-                              color: AppColor.outline,
+                              color: context.colors.mutedForeground,
                               size: AppIconSize.sm,
                             ),
                           ],
@@ -211,7 +206,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                     'ملاحظات (اختياري)',
                     style: AppTextStyle.labelLg(
                       context,
-                      AppColor.outline,
+                      context.colors.mutedForeground,
                       null,
                     ),
                   ),
@@ -227,21 +222,21 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                         hintText: 'أدخل أي ملاحظات خاصة بالجلسة...',
                         hintStyle: AppTextStyle.bodyMd(
                           context,
-                        ).copyWith(color: AppColor.outline),
+                        ).copyWith(color: context.colors.mutedForeground),
                         filled: true,
-                        fillColor: const Color(0xFFF7F3EF),
+                        fillColor: context.colors.muted,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.lg),
-                          borderSide: const BorderSide(color: AppColor.border),
+                          borderSide: BorderSide(color: context.colors.border),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.lg),
-                          borderSide: const BorderSide(color: AppColor.border),
+                          borderSide: BorderSide(color: context.colors.border),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.lg),
-                          borderSide: const BorderSide(
-                            color: AppColor.primaryContainer,
+                          borderSide: BorderSide(
+                            color: context.colors.primary,
                             width: 1.5,
                           ),
                         ),
@@ -268,7 +263,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                       'إلغاء',
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.outline,
+                        context.colors.mutedForeground,
                         null,
                       ),
                     ),

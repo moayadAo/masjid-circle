@@ -17,16 +17,16 @@ class PointsChip extends StatelessWidget {
           vertical: 2,
         ),
         decoration: BoxDecoration(
-          color: AppColor.tertiaryFixed.withValues(alpha: 0.5),
+          color: context.colors.accentSurface.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.star_rounded,
               size: AppIconSize.xs,
-              color: AppColor.tertiary,
+              color: context.colors.accentStrong,
             ),
             const SizedBox(width: 2),
             Text(
@@ -34,7 +34,7 @@ class PointsChip extends StatelessWidget {
               textDirection: TextDirection.ltr,
               style: AppTextStyle.labelLg(
                 context,
-                AppColor.onTertiaryContainer,
+                context.colors.accentStrong,
                 13,
               ),
             ),

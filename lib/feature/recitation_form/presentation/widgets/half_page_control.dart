@@ -31,15 +31,6 @@ class HalfPageControl extends StatelessWidget {
           ],
           selected: {selected},
           onSelectionChanged: (choice) => onChanged(choice.single),
-          style: SegmentedButton.styleFrom(
-            selectedBackgroundColor: AppColor.primary,
-            selectedForegroundColor: AppColor.onPrimary,
-            foregroundColor: AppColor.onSurface,
-            textStyle: AppTextStyle.labelLg(context, null, 13.sp),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-            ),
-          ),
         ),
       ),
     );
