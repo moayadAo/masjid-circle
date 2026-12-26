@@ -21,6 +21,9 @@ class RouteAccess {
   static bool hasReports(AccessContext access) =>
       access.hasPermission('index circle reports');
 
+  static bool hasInbox(AccessContext access) =>
+      access.hasPermission('index circles');
+
   static bool hasBugReports(AccessContext access) =>
       access.can('can_report_bugs');
 
@@ -54,6 +57,7 @@ class RouteAccess {
     Routes.studentReport: hasReports,
     Routes.examinerHome: hasExaminerArea,
     Routes.studentJuzExams: hasExaminerArea,
+    Routes.notifications: hasInbox,
     Routes.bugReports: hasBugReports,
     Routes.newBugReport: hasBugReports,
     Routes.syncCenter: (a) => homeFor(a) != Routes.noAccess,

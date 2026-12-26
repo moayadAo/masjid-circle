@@ -51,6 +51,7 @@ A call goes one way: **page → cubit → service or repository → server or lo
 | Circles, students | The copy on the phone | never |
 | Attendance, recitations | The copy at once, then the server's pages | `SyncEngine.save` |
 | Juz exams | The server | `SyncEngine.save` |
+| Notifications | The server. A push only says that there is something | The server only |
 | Problem reports | The server | `BugReportsRepository`, with a draft in `Drafts` |
 | Rewards, deductions, reports, students of other circles | The server only | The server only, with a `SubmissionKey` |
 

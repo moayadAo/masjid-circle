@@ -17,6 +17,7 @@ import 'package:masjid/feature/examiner/presentation/pages/examiner_student_page
 import 'package:masjid/feature/exams/data/model/exam_form_args.dart';
 import 'package:masjid/feature/exams/presentation/pages/exam_form_page.dart';
 import 'package:masjid/feature/exams/presentation/pages/student_exams_page.dart';
+import 'package:masjid/feature/notifications/presentation/pages/notifications_page.dart';
 import 'package:masjid/feature/points/presentation/pages/points_ledger_page.dart';
 import 'package:masjid/feature/points/presentation/pages/reward_grants_page.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
@@ -146,6 +147,11 @@ class AppRouter {
       ),
 
       GoRoute(
+        path: Routes.notifications,
+        name: Routes.notifications,
+        pageBuilder: (ctx, state) => _slide(state, const NotificationsPage()),
+      ),
+      GoRoute(
         path: Routes.bugReports,
         name: Routes.bugReports,
         pageBuilder: (ctx, state) => _slide(state, const BugReportsPage()),
@@ -229,14 +235,19 @@ class AppRouter {
   /// Tells [diagnostics] which screen is open, except those for reporting:
   /// a report is about the screen the user came from.
   static void trackScreens(Diagnostics diagnostics) {
-    final delegate = router.routerDelegate;
-    delegate.addListener(() {
-      if (delegate.currentConfiguration.isEmpty) return;
-      final GoRouterState(:fullPath, :pathParameters) = router.state;
-      if (fullPath == null || fullPath.startsWith(Routes.bugReports)) return;
-      diagnostics.onScreen(fullPath, pathParameters);
+    router.routerDelegate.addListener(() {
+      final pattern = currentRoute;
+      if (pattern == null || pattern.startsWith(Routes.bugReports)) return;
+      diagnostics.onScreen(pattern, router.state.pathParameters);
     });
   }
+
+  /// Pattern of the open screen, like `/my-circles/:circleId`. Null before the
+  /// first one.
+  static String? get currentRoute =>
+      router.routerDelegate.currentConfiguration.isEmpty
+      ? null
+      : router.state.fullPath;
 
   // ── Guard: signed in, and allowed to open this screen ────────
   static String? _guard(BuildContext context, GoRouterState state) {

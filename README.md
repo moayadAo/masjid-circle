@@ -22,6 +22,15 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 # Release Notes
 
+## Version 1.13.0
+
+Needs the V1.2 server. Needs iOS 15 or newer.
+
+* صندوق الإشعارات: يعرف الأستاذ عندما يسمّع أحد طلابه أو يُختبر عند غيره، ويفتح الطالب بلمسة
+* جرس في الشاشات الرئيسية بعدد غير المقروء، وتحديد الكل كمقروء
+* ما حُذف سجله بعد الإشعار يظهر باهتًا ولا يُفتح
+* إشعارات على الهاتف نفسه عند إعداد Firebase للنسخة، وتتوقف عند تسجيل الخروج
+
 ## Version 1.12.0
 
 Needs the V1.2 server.
@@ -474,6 +483,17 @@ flutter build apk --dart-define-from-file=env/staging.json
 flutter build apk                              # production
 ```
 
+### Notifications on the phone (Firebase)
+
+The inbox works without this. To also get notifications on the phone, create one Firebase project and register the apps in it:
+
+1. Android: `com.example.masjid` and, for staging, `com.example.masjid.staging`. iPhone: the bundle id. Register them after the final app id is chosen, because it cannot be changed later.
+2. Copy the values from the console's `google-services.json` and `GoogleService-Info.plist` into the `FIREBASE_…` lines of `env/staging.json`. The files themselves are not needed. A production build needs the same lines: `flutter build apk --dart-define-from-file=env/production.json`.
+3. iPhone only: upload an APNs key to Firebase, and turn on *Push Notifications* for the Runner target in Xcode.
+4. The service-account key goes on the server only (`FIREBASE_CREDENTIALS`). Never put it in the app.
+
+A build without these lines has no push, and everything else works.
+
 On Android a staging build is a separate app named «أثر تجريبي», installed next to the real one, with a «تجريبي» ribbon on every screen. On iPhone it has the ribbon but replaces the real app.
 
 ## Where things are
@@ -485,4 +505,5 @@ On Android a staging build is a separate app named «أثر تجريبي», inst
 | Reaction to 401 and 403 | `lib/feature/auth/session/session_coordinator.dart` |
 | What the user may do | `UserSession.access`, `AccessBuilder` |
 | Which screen needs which permission | `lib/routing/route_access.dart` |
+| Notifications from Firebase | `lib/feature/notifications/data/push/` |
 | No duplicate saves | `lib/core/network/submission_key.dart` |

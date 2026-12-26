@@ -13,8 +13,29 @@ import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/dio_consumer.dart';
 import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
+import 'package:masjid/feature/notifications/data/push/push_source.dart';
 
 import 'harness.dart';
+
+/// Firebase, as far as the app sees it. No permission unless a test gives it.
+class FakePush implements PushSource {
+  String? address;
+  int forgotten = 0;
+  final tokens = StreamController<String>.broadcast();
+  final arriving = StreamController<PushMessage>.broadcast();
+  final pressed = StreamController<PushMessage>.broadcast();
+
+  @override
+  Future<String?> token() async => address;
+  @override
+  Stream<String> get tokenChanges => tokens.stream;
+  @override
+  Future<void> forgetToken() async => forgotten++;
+  @override
+  Stream<PushMessage> get received => arriving.stream;
+  @override
+  Stream<PushMessage> get opened => pressed.stream;
+}
 
 /// A phone with its own storage, a server, and a connection to switch off.
 class FakePhone {
@@ -66,6 +87,7 @@ class FakePhone {
       model: 'Samsung A15',
     ),
   );
+  final push = FakePush();
   late final LocalStore store;
   late final ({DioConsumer api, FakeServer server, SessionEvents events}) net;
   late final SyncEngine engine;
@@ -78,7 +100,8 @@ class FakePhone {
     getIt
       ..registerSingleton<SyncEngine>(engine)
       ..registerSingleton<ApiConsumer>(net.api)
-      ..registerSingleton<Diagnostics>(diagnostics);
+      ..registerSingleton<Diagnostics>(diagnostics)
+      ..registerSingleton<PushSource>(push);
     registerServices(getIt);
   }
 

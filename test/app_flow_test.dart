@@ -11,6 +11,8 @@ import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
 import 'package:masjid/feature/bug_report/data/model/bug_report_draft.dart';
+import 'package:masjid/feature/notifications/data/notifications_repository.dart';
+import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid/routing/app_router.dart';
 
 import 'support/harness.dart';
@@ -74,6 +76,16 @@ void main() {
     await tester.pump(const Duration(seconds: 4)); // toast timers
     await during(tester, phone.dispose);
     await tester.pump();
+  }
+
+  /// Lets requests finish while a toast is still on screen.
+  Future<void> settleBriefly(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump(const Duration(milliseconds: 10));
+    }
   }
 
   Future<void> openSignOut(WidgetTester tester) async {
@@ -307,15 +319,106 @@ void main() {
 
       phone.offline = false;
       phone.connection.add(true);
-      // Shorter than the toast stays.
-      for (var i = 0; i < 12; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
-        );
-        await tester.pump(const Duration(milliseconds: 10));
-      }
+      await settleBriefly(tester);
       expect(find.textContaining('أُرسل بلاغك المؤجل'), findsOneWidget);
       expect(await during(tester, reports.draft), isNull);
+      await stop(tester);
+    });
+  });
+
+  group('notifications', () {
+    late List<String> calls;
+
+    setUp(() {
+      calls = [];
+      final others = phone.answer;
+      phone.push.address = 'phone-1';
+      phone.answer = (request) async {
+        final path = request.path;
+        if (path.contains('/devices') ||
+            path.contains('/notifications') ||
+            path.endsWith('/logout')) {
+          calls.add('${request.method} ${path.split('/v1/').last}');
+        }
+        if (path.endsWith('/notifications')) {
+          return FakeServer.json(200, fixture('notifications'));
+        }
+        return others(request);
+      };
+    });
+
+    testWidgets('the phone is registered, and taken off before signing out', (
+      tester,
+    ) async {
+      await tester.runAsync(signIn);
+      await start(tester);
+      expect(calls, containsAllInOrder(['POST devices']));
+      expect(find.text('3'), findsOneWidget, reason: 'the bell');
+
+      calls.clear();
+      await openSignOut(tester);
+      await tester.tap(find.widgetWithText(TextButton, 'تسجيل الخروج'));
+      await settle(tester);
+      expect(route(), Routes.login);
+      expect(calls, ['DELETE devices/phone-1', 'POST auth/logout']);
+      expect(phone.push.forgotten, 1);
+      expect(getIt<NotificationsRepository>().unread.value, 0);
+      await stop(tester);
+    });
+
+    testWidgets('a pressed one opens the student once the app is ready', (
+      tester,
+    ) async {
+      await tester.runAsync(signIn);
+      final slow = Completer<void>();
+      routes['/auth/me'] = () async {
+        await slow.future;
+        return FakeServer.json(200, me);
+      };
+      await start(tester);
+      expect(route(), Routes.splash);
+      phone.push.pressed.add(
+        PushMessage.of(data: const {'kind': 'recitation', 'student_id': '1'}),
+      );
+      await settle(tester);
+      expect(route(), Routes.splash);
+
+      slow.complete();
+      await settle(tester);
+      expect(route(), Routes.studentProfile);
+      AppRouter.router.pop();
+      await settle(tester);
+      expect(route(), Routes.myCircles);
+      await stop(tester);
+    });
+
+    testWidgets('one that comes while the app is open can be opened', (
+      tester,
+    ) async {
+      await tester.runAsync(signIn);
+      await start(tester);
+      calls.clear();
+      phone.push.arriving.add(
+        PushMessage.of(
+          title: '3 تسميعات جديدة',
+          data: const {'kind': 'summary', 'count': '3'},
+        ),
+      );
+      await settleBriefly(tester);
+      expect(find.text('3 تسميعات جديدة'), findsOneWidget);
+      expect(calls, ['GET notifications']);
+      await tester.tap(find.text('فتح'));
+      await settle(tester);
+      expect(route(), Routes.notifications);
+      await stop(tester);
+    });
+
+    testWidgets('nothing opens at the login screen', (tester) async {
+      await start(tester);
+      phone.push.pressed.add(PushMessage.of());
+      await settle(tester);
+      expect(route(), Routes.login);
+      expect(calls, isEmpty);
       await stop(tester);
     });
   });

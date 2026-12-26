@@ -11,11 +11,16 @@ import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
 import 'package:masjid/feature/auth/session/session_coordinator.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
+import 'package:masjid/feature/notifications/data/notifications_repository.dart';
+import 'package:masjid/feature/notifications/data/push/push_opener.dart';
+import 'package:masjid/feature/notifications/data/push/push_registration.dart';
+import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
 
 /// Connects the session to the app: the [SessionCoordinator] to its router and
-/// toasts, and what waits to be sent to sign-in, to the app coming back and to
-/// the connection.
+/// toasts, what waits to be sent to sign-in, to the app coming back and to the
+/// connection, and the phone's notifications to all of them.
 class SessionGuard extends StatefulWidget {
   const SessionGuard({super.key, required this.child});
 
@@ -33,7 +38,7 @@ class _SessionGuardState extends State<SessionGuard> {
   late final SessionCoordinator _coordinator = SessionCoordinator(
     events: getIt<SessionEvents>(),
     authService: getIt<AuthService>(),
-    currentRoute: () => AppRouter.router.state.fullPath,
+    currentRoute: () => AppRouter.currentRoute,
     go: AppRouter.router.go,
     showMessage: (message) => _toast(AppToast.warningOn, message),
   );
@@ -43,9 +48,44 @@ class _SessionGuardState extends State<SessionGuard> {
     if (overlay != null) show(overlay, message);
   }
 
+  final _notifications = getIt<NotificationsRepository>();
+  final _push = getIt<PushRegistration>();
+  late final _opener = PushOpener(
+    currentRoute: () => AppRouter.currentRoute,
+    open: AppRouter.router.push,
+  );
+  late final List<StreamSubscription<PushMessage>> _pushes = [
+    _push.source.opened.listen(_opener.onOpened),
+    _push.source.received.listen(_onPush),
+  ];
+
   void _resume() {
     unawaited(_engine.resume());
     unawaited(_sendBugReport());
+    unawaited(_push.update());
+    _updateBell();
+  }
+
+  void _updateBell() {
+    if (!UserSession.isSignedIn) return _notifications.clear();
+    if (RouteAccess.hasInbox(UserSession.access)) {
+      unawaited(_notifications.refreshUnread());
+    }
+  }
+
+  void _onPush(PushMessage message) {
+    if (!UserSession.isSignedIn) return;
+    _updateBell();
+    final title = message.title;
+    if (title == null) return;
+    _toast(
+      (overlay, text) => AppToast.infoOn(
+        overlay,
+        text,
+        action: (label: 'فتح', onPressed: () => _opener.onOpened(message)),
+      ),
+      title,
+    );
   }
 
   void _onStatus() {
@@ -74,6 +114,8 @@ class _SessionGuardState extends State<SessionGuard> {
     // Changes at sign-in, at sign-out, and when permissions change.
     UserSession.accessListenable.addListener(_resume);
     _engine.status.addListener(_onStatus);
+    AppRouter.router.routerDelegate.addListener(_opener.retry);
+    _pushes;
     _resume();
   }
 
@@ -81,6 +123,10 @@ class _SessionGuardState extends State<SessionGuard> {
   void dispose() {
     UserSession.accessListenable.removeListener(_resume);
     _engine.status.removeListener(_onStatus);
+    AppRouter.router.routerDelegate.removeListener(_opener.retry);
+    for (final subscription in _pushes) {
+      unawaited(subscription.cancel());
+    }
     _lifecycle.dispose();
     _coordinator.stop();
     super.dispose();

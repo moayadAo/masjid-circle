@@ -48,6 +48,14 @@ class EndPoint {
   static String studentRecitations(int studentId) =>
       '$_v1/students/$studentId/recitations';
 
+  // Notifications
+  static const notifications = '$_v1/notifications';
+  static const readAllNotifications = '$notifications/read-all';
+  static String readNotification(String id) => '$notifications/$id/read';
+  static const devices = '$_v1/devices';
+  static String device(String token) =>
+      '$devices/${Uri.encodeComponent(token)}';
+
   // Problem reports
   static const bugReports = '$_v1/bug-reports';
 

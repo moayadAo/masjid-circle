@@ -36,6 +36,12 @@ class AppToast {
   static void warningOn(OverlayState overlay, String message) =>
       _showOn(overlay, message, AppToastType.warning);
 
+  static void infoOn(
+    OverlayState overlay,
+    String message, {
+    ToastAction? action,
+  }) => _showOn(overlay, message, AppToastType.info, action: action);
+
   static void successOn(OverlayState overlay, String message) =>
       _showOn(overlay, message, AppToastType.success);
 
