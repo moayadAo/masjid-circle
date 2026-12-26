@@ -5,7 +5,9 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>NSCameraUsageDescription</key>
-	<string>يحتاج التطبيق إلى الكاميرا لمسح بطاقة الطالب.</string>
+	<string>يحتاج التطبيق إلى الكاميرا لمسح بطاقة الطالب، أو لتصوير مشكلة تبلّغ عنها.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>يحتاج التطبيق إلى الصور لإرفاق صورة للشاشة مع بلاغك.</string>
 	<key>CFBundleDisplayName</key>
 		<string>أثر</string>
 		<key>CFBundleExecutable</key>

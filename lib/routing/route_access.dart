@@ -21,6 +21,9 @@ class RouteAccess {
   static bool hasReports(AccessContext access) =>
       access.hasPermission('index circle reports');
 
+  static bool hasBugReports(AccessContext access) =>
+      access.can('can_report_bugs');
+
   static bool hasRecitationArea(AccessContext access) =>
       access.hasFeature('mobile_recitation');
 
@@ -51,6 +54,8 @@ class RouteAccess {
     Routes.studentReport: hasReports,
     Routes.examinerHome: hasExaminerArea,
     Routes.studentJuzExams: hasExaminerArea,
+    Routes.bugReports: hasBugReports,
+    Routes.newBugReport: hasBugReports,
     Routes.syncCenter: (a) => homeFor(a) != Routes.noAccess,
     Routes.examForm: (a) => const [
       'can_create_juz_exam',

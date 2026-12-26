@@ -9,6 +9,8 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
+import 'package:masjid/feature/bug_report/data/model/bug_report_draft.dart';
 import 'package:masjid/routing/app_router.dart';
 
 import 'support/harness.dart';
@@ -72,6 +74,13 @@ void main() {
     await tester.pump(const Duration(seconds: 4)); // toast timers
     await during(tester, phone.dispose);
     await tester.pump();
+  }
+
+  Future<void> openSignOut(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('المزيد'));
+    await settle(tester);
+    await tester.tap(find.text('تسجيل الخروج'));
+    await settle(tester);
   }
 
   String? route() => AppRouter.router.state.fullPath;
@@ -215,8 +224,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byTooltip('تسجيل الخروج'));
-      await settle(tester);
+      await openSignOut(tester);
       expect(find.textContaining('عملية واحدة لم تُرسل'), findsOneWidget);
       await tester.tap(find.text('مزامنة ثم خروج'));
       await settle(tester);
@@ -238,13 +246,76 @@ void main() {
       await tester.runAsync(signIn);
       await start(tester);
       phone.offline = true;
-      await tester.tap(find.byTooltip('تسجيل الخروج'));
-      await settle(tester);
+      await openSignOut(tester);
       await tester.tap(find.widgetWithText(TextButton, 'تسجيل الخروج'));
       await settle(tester);
       expect(route(), Routes.login);
       expect(UserSession.isSignedIn, isFalse);
       expect(phone.deleted, [2]);
+      await stop(tester);
+    });
+  });
+
+  group('reporting a problem', () {
+    void allowReports() =>
+        ((me['data'] as Map)['abilities'] as Map)['can_report_bugs'] = true;
+
+    testWidgets('names the screen it is about, without ids', (tester) async {
+      allowReports();
+      AppRouter.trackScreens(phone.diagnostics);
+      await tester.runAsync(signIn);
+      await start(tester);
+      unawaited(AppRouter.router.push(Routes.circleDetailsPath(1)));
+      await settle(tester);
+      unawaited(AppRouter.router.push(Routes.newBugReport));
+      await settle(tester);
+      expect(route(), Routes.newBugReport);
+
+      final about = await phone.diagnostics.snapshot();
+      expect((about.screen, about.circleId), (Routes.circleDetails, 1));
+
+      AppRouter.router.pop();
+      await settle(tester);
+      AppRouter.router.pop();
+      await settle(tester);
+      final home = await phone.diagnostics.snapshot();
+      expect((home.screen, home.circleId), (Routes.myCircles, null));
+      await stop(tester);
+    });
+
+    testWidgets('one that waits goes out when the connection is back', (
+      tester,
+    ) async {
+      allowReports();
+      routes['/bug-reports'] = () async =>
+          FakeServer.json(201, fixture('bug_report_sent'));
+      await tester.runAsync(signIn);
+      await start(tester);
+      phone.offline = true;
+      phone.connection.add(false);
+      await settle(tester);
+      final reports = getIt<BugReportsRepository>();
+      final about = await phone.diagnostics.snapshot();
+      await during(
+        tester,
+        () => reports.keep(
+          BugReportDraft.about(about)
+              .edited(description: 'لا يفتح التطبيق الحلقة')
+              .waiting(waiting: true),
+        ),
+      );
+
+      phone.offline = false;
+      phone.connection.add(true);
+      // Shorter than the toast stays.
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(find.textContaining('أُرسل بلاغك المؤجل'), findsOneWidget);
+      expect(await during(tester, reports.draft), isNull);
       await stop(tester);
     });
   });

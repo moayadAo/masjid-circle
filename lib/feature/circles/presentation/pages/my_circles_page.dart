@@ -4,11 +4,11 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/lists/list_state.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/core/widgets/list_state_view.dart';
-import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
 import 'package:masjid/feature/circles/widgets/circle_card_shimmer.dart';
 import 'package:masjid/feature/circles/widgets/circle_card_widget.dart';
+import 'package:masjid/feature/home/home_menu.dart';
 import 'package:masjid/feature/home/main_teacher_nav_bar.dart';
 import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 import 'package:masjid/routing/app_router.dart';
@@ -36,11 +36,7 @@ class MyCirclesPage extends StatelessWidget {
             centerTitle: false,
             actions: [
               const SyncBadge(),
-              IconButton(
-                icon: const Icon(Icons.logout, color: AppColor.primary),
-                tooltip: 'تسجيل الخروج',
-                onPressed: () => showLogoutConfirmDialog(context),
-              ),
+              const HomeMenu(color: AppColor.primary),
             ],
           ),
           body: BlocBuilder<CirclesCubit, ListState<CircleSummary>>(

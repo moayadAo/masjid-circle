@@ -48,6 +48,9 @@ class EndPoint {
   static String studentRecitations(int studentId) =>
       '$_v1/students/$studentId/recitations';
 
+  // Problem reports
+  static const bugReports = '$_v1/bug-reports';
+
   // Examiner
   static const _examiner = '$_v1/teacher';
   static const examinerStudents = '$_examiner/students';

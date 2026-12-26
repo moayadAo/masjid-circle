@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/widgets/counter_field.dart';
+import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
 import 'package:masjid/core/widgets/loading_indicator.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
@@ -39,7 +41,8 @@ class PointsFormFields<T> extends StatelessWidget {
       bloc: cubit,
       listenWhen: (before, now) => before.failure != now.failure,
       listener: (context, state) {
-        if (state.toast case final toast?) AppToast.error(context, toast);
+        final failure = state.failure;
+        if (failure?.toast != null) showFailure(context, failure!);
       },
       builder: (context, state) {
         final quick = [

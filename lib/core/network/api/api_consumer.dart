@@ -1,5 +1,20 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:masjid/core/error/failure.dart';
+
+/// A file among the fields of a request sent with `isFormData`.
+@immutable
+class UploadFile {
+  const UploadFile({
+    required this.bytes,
+    required this.name,
+    required this.mimeType,
+  });
+
+  final Uint8List bytes;
+  final String name;
+  final String mimeType;
+}
 
 /// Every method throws a [Failure] when the request does not succeed.
 abstract class ApiConsumer {

@@ -1,0 +1,12 @@
+{
+  "data": {
+    "circle_id": [
+      "الحلقة المحددة غير موجودة."
+    ]
+  },
+  "status": false,
+  "message": "الحلقة المحددة غير موجودة.",
+  "code": 422,
+  "meta": [],
+  "error_code": "bug_report_circle_invalid"
+}

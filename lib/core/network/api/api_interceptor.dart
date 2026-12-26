@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:masjid/core/app_info/app_info.dart';
+import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_key.dart';
 import 'package:masjid/core/network/api/end_point.dart';
@@ -7,9 +8,10 @@ import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 
 class ApiInterceptors extends Interceptor {
-  ApiInterceptors({required this.events});
+  ApiInterceptors({required this.events, this.diagnostics});
 
   final SessionEvents events;
+  final Diagnostics? diagnostics;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -35,6 +37,11 @@ class ApiInterceptors extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     final failure = Failure.from(err);
+    diagnostics?.onFailure(
+      err.requestOptions.path,
+      failure,
+      status: err.response?.statusCode,
+    );
 
     if (failure is SessionExpiredFailure) {
       // A late answer to a previous session must not end the new one.

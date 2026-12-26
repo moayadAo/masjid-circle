@@ -51,6 +51,7 @@ A call goes one way: **page → cubit → service or repository → server or lo
 | Circles, students | The copy on the phone | never |
 | Attendance, recitations | The copy at once, then the server's pages | `SyncEngine.save` |
 | Juz exams | The server | `SyncEngine.save` |
+| Problem reports | The server | `BugReportsRepository`, with a draft in `Drafts` |
 | Rewards, deductions, reports, students of other circles | The server only | The server only, with a `SubmissionKey` |
 
 - **`SyncEngine.save` is the only way** an attendance mark, a recitation or a juz exam leaves the phone. It stores the change and queues it in one transaction, then sends it. A second path would lose or double saves.
@@ -76,6 +77,8 @@ A call goes one way: **page → cubit → service or repository → server or lo
 - Finding a student by code goes through `StudentLookupCubit`; a refusal is shown with `showLookupFailure`.
 - Icons that point somewhere follow the reading direction by themselves: `arrow_back` leaves a screen, `arrow_forward` enters one.
 - A date, mark or percentage inside an Arabic sentence goes through `ltr()`. Without it, `92 / 100` is shown as «100 / 92».
+- A refusal in a toast is shown with `showFailure`: when the server broke, it offers to report it.
+- A file is sent as an `UploadFile` in a request with `isFormData`.
 - Pictures to share are made by `shareAsImages`.
 - Text uses `AppTextStyle`. A font name is written only in `FontApp`.
 - `onRefresh` returns the real future. Never a fake delay.

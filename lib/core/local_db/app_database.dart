@@ -138,6 +138,17 @@ class Meta extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// What was typed in a form that only the server can take, until it does.
+/// Lessons do not belong here: their saves wait in [Outbox].
+class Drafts extends Table {
+  TextColumn get key => text()();
+  TextColumn get data => text().map(const JsonMapConverter())();
+  BlobColumn get image => blob().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 /// What one user keeps on the phone. Every user has a file of their own, so
 /// nobody sees or sends another person's work.
 @DriftDatabase(
@@ -149,6 +160,7 @@ class Meta extends Table {
     Recitations,
     Outbox,
     Meta,
+    Drafts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -172,6 +184,24 @@ class AppDatabase extends _$AppDatabase {
   Future<void> writeMeta(String key, String value) => into(
     meta,
   ).insertOnConflictUpdate(MetaCompanion.insert(key: key, value: value));
+
+  Future<Draft?> readDraft(String key) => _draft(key).getSingleOrNull();
+  Stream<Draft?> watchDraft(String key) => _draft(key).watchSingleOrNull();
+
+  SimpleSelectStatement<$DraftsTable, Draft> _draft(String key) =>
+      select(drafts)..where((d) => d.key.equals(key));
+
+  Future<void> writeDraft(
+    String key,
+    Map<String, dynamic> data, {
+    Uint8List? image,
+  }) => into(drafts).insertOnConflictUpdate(
+    // Written even when null, so a removed picture does not stay behind.
+    DraftsCompanion.insert(key: key, data: data, image: Value(image)),
+  );
+
+  Future<void> deleteDraft(String key) =>
+      (delete(drafts)..where((d) => d.key.equals(key))).go();
 }
 
 class JsonMapConverter extends TypeConverter<Map<String, dynamic>, String> {

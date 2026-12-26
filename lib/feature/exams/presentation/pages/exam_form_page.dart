@@ -2,7 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/error/form_failure.dart';
+import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
+import 'package:masjid/core/widgets/labeled_field.dart';
 import 'package:masjid/core/widgets/loading_indicator.dart';
 import 'package:masjid/core/widgets/page_app_bar.dart';
 import 'package:masjid/core/widgets/save_feedback.dart';
@@ -22,8 +24,8 @@ class ExamFormPage extends StatelessWidget {
     if (state.outcome case final outcome?) {
       showSaveOutcome(context, outcome, saved: 'تم حفظ الاختبار');
       Navigator.pop(context, true);
-    } else if (state.failure?.toast case final toast?) {
-      AppToast.error(context, toast);
+    } else if (state.failure case final failure? when failure.toast != null) {
+      showFailure(context, failure);
     }
   }
 
@@ -90,7 +92,7 @@ class _Form extends StatelessWidget {
                   ExamType.juz => _juzFields(cubit),
                   ExamType.awqaf => _awqafFields(cubit),
                 },
-                ExamField(
+                LabeledField(
                   label: 'تاريخ الاختبار',
                   error: errors['passed_at'],
                   child: ExamDateField(
@@ -102,12 +104,12 @@ class _Form extends StatelessWidget {
                     ),
                   ),
                 ),
-                ExamField(
+                LabeledField(
                   label: draft.needsNotes
                       ? 'الملاحظات (مطلوبة)'
                       : 'الملاحظات (اختياري)',
                   error: errors['notes'],
-                  child: ExamTextField(
+                  child: PlainTextField(
                     initial: draft.notes,
                     maxLength: 1000,
                     maxLines: 3,
@@ -135,7 +137,7 @@ class _Form extends StatelessWidget {
   }
 
   List<Widget> _juzFields(ExamFormCubit cubit) => [
-    ExamField(
+    LabeledField(
       label: 'الجزء',
       error: state.errors['juz_number'],
       child: JuzDropdown(
@@ -144,7 +146,7 @@ class _Form extends StatelessWidget {
             cubit.edit('juz_number', (draft) => draft.copyWith(toJuz: juz)),
       ),
     ),
-    ExamField(
+    LabeledField(
       label: 'التقييم',
       error: state.errors['rating'],
       child: RatingChoice(
@@ -160,7 +162,7 @@ class _Form extends StatelessWidget {
     final errors = state.errors;
     return [
       _pair(
-        ExamField(
+        LabeledField(
           label: 'من الجزء',
           error: errors['from_juz'],
           child: JuzDropdown(
@@ -169,7 +171,7 @@ class _Form extends StatelessWidget {
                 cubit.edit('from_juz', (draft) => draft.copyWith(fromJuz: juz)),
           ),
         ),
-        ExamField(
+        LabeledField(
           label: 'إلى الجزء',
           error: errors['to_juz'],
           child: JuzDropdown(
@@ -180,10 +182,10 @@ class _Form extends StatelessWidget {
         ),
       ),
       _pair(
-        ExamField(
+        LabeledField(
           label: 'الدرجة',
           error: errors['score'],
-          child: ExamTextField(
+          child: PlainTextField(
             initial: draft.score,
             maxLength: 6,
             isNumber: true,
@@ -191,10 +193,10 @@ class _Form extends StatelessWidget {
                 cubit.edit('score', (draft) => draft.copyWith(score: text)),
           ),
         ),
-        ExamField(
+        LabeledField(
           label: 'من',
           error: errors['max_score'],
-          child: ExamTextField(
+          child: PlainTextField(
             initial: draft.maxScore,
             maxLength: 6,
             isNumber: true,
@@ -217,10 +219,10 @@ class _Form extends StatelessWidget {
             ],
           ),
         ),
-      ExamField(
+      LabeledField(
         label: 'اسم المختبِر في الأوقاف',
         error: errors['examiner_name'],
-        child: ExamTextField(
+        child: PlainTextField(
           initial: draft.examinerName,
           maxLength: 150,
           onChanged: (text) => cubit.edit(
@@ -229,10 +231,10 @@ class _Form extends StatelessWidget {
           ),
         ),
       ),
-      ExamField(
+      LabeledField(
         label: 'المستوى (اختياري)',
         error: errors['level'],
-        child: ExamTextField(
+        child: PlainTextField(
           initial: draft.level,
           maxLength: 50,
           hint: 'مثال: 5 أجزاء',
@@ -240,10 +242,10 @@ class _Form extends StatelessWidget {
               cubit.edit('level', (draft) => draft.copyWith(level: text)),
         ),
       ),
-      ExamField(
+      LabeledField(
         label: 'رقم الشهادة (اختياري)',
         error: errors['certificate_no'],
-        child: ExamTextField(
+        child: PlainTextField(
           initial: draft.certificateNo,
           maxLength: 50,
           onChanged: (text) => cubit.edit(

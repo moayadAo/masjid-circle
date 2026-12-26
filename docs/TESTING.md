@@ -48,6 +48,6 @@ Both run on every pull request. A pull request with a failing check is not revie
 
 These need a person, on a real Android and a real iPhone, with the staging server. Write the result in the pull request:
 
-- Camera scan, sharing, phone calls, notifications.
+- Camera scan, choosing a picture, sharing, phone calls, notifications.
 - Airplane mode, closing the app during a sync, a weak network.
 - The Arabic layout with large text.

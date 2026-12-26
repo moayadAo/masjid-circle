@@ -6,6 +6,9 @@ import 'package:masjid/core/design_app/typography/style_app.dart';
 
 enum AppToastType { success, error, warning, info }
 
+/// A button beside the message.
+typedef ToastAction = ({String label, VoidCallback onPressed});
+
 // ─── AppToast ─────────────────────────────────────────────────────────────────
 
 class AppToast {
@@ -16,8 +19,12 @@ class AppToast {
   static void success(BuildContext context, String message) =>
       _show(context, message, AppToastType.success);
 
-  static void error(BuildContext context, String message) =>
-      _show(context, message, AppToastType.error);
+  static void error(
+    BuildContext context,
+    String message, {
+    ToastAction? action,
+  }) =>
+      _showOn(Overlay.of(context), message, AppToastType.error, action: action);
 
   static void warning(BuildContext context, String message) =>
       _show(context, message, AppToastType.warning);
@@ -29,23 +36,51 @@ class AppToast {
   static void warningOn(OverlayState overlay, String message) =>
       _showOn(overlay, message, AppToastType.warning);
 
+  static void successOn(OverlayState overlay, String message) =>
+      _showOn(overlay, message, AppToastType.success);
+
   // ── Core ──────────────────────────────────────────────────────────────────────
 
   static void _show(BuildContext context, String message, AppToastType type) =>
       _showOn(Overlay.of(context), message, type);
 
-  static void _showOn(OverlayState overlay, String message, AppToastType type) {
+  static void _showOn(
+    OverlayState overlay,
+    String message,
+    AppToastType type, {
+    ToastAction? action,
+  }) {
     // إزالة التنبيه السابق إن وجد
     _currentEntry?.remove();
 
-    final entry = _currentEntry = OverlayEntry(
+    late final OverlayEntry entry;
+    void close() {
+      // A newer toast may have replaced this one already.
+      if (_currentEntry != entry) return;
+      entry.remove();
+      _currentEntry = null;
+    }
+
+    entry = _currentEntry = OverlayEntry(
       builder: (context) => Positioned(
         top: 50.h, // سيظهر من الأعلى ليكون مرئياً فوق الـ Bottom Sheet
         left: 20.w,
         right: 20.w,
         child: Material(
           color: Colors.transparent,
-          child: _ToastContent(message: message, type: type),
+          child: _ToastContent(
+            message: message,
+            type: type,
+            action: action == null
+                ? null
+                : (
+                    label: action.label,
+                    onPressed: () {
+                      close();
+                      action.onPressed();
+                    },
+                  ),
+          ),
         ),
       ),
     );
@@ -53,12 +88,8 @@ class AppToast {
     // استخدام Overlay.of(context) لضمان الظهور فوق الـ Modal
     overlay.insert(entry);
 
-    Future.delayed(const Duration(seconds: 3), () {
-      // A newer toast may have replaced this one already.
-      if (_currentEntry != entry) return;
-      entry.remove();
-      _currentEntry = null;
-    });
+    // Time to read it, and to reach for the button.
+    Future.delayed(Duration(seconds: action == null ? 3 : 6), close);
   }
 }
 
@@ -68,7 +99,9 @@ class _ToastContent extends StatelessWidget {
   final String message;
   final AppToastType type;
 
-  const _ToastContent({required this.message, required this.type});
+  final ToastAction? action;
+
+  const _ToastContent({required this.message, required this.type, this.action});
 
   // ── Config per type ───────────────────────────────────────────────────────────
 
@@ -122,6 +155,16 @@ class _ToastContent extends StatelessWidget {
           ),
 
           SizedBox(width: 10.w),
+
+          if (action case final action?)
+            TextButton(
+              onPressed: action.onPressed,
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
+              ),
+              child: Text(action.label),
+            ),
 
           // الأيقونة
           Icon(_icon, color: Colors.white, size: 22.sp),

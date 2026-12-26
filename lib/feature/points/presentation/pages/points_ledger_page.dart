@@ -3,6 +3,7 @@ import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/lists/list_state.dart';
 import 'package:masjid/core/widgets/confirm_dialog.dart';
+import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/list_state_view.dart';
 import 'package:masjid/core/widgets/loading_indicator.dart';
 import 'package:masjid/core/widgets/page_app_bar.dart';
@@ -59,7 +60,7 @@ class _Ledger extends StatelessWidget {
     if (!cubit.isClosed) await cubit.refresh();
     if (!context.mounted) return;
     result.fold(
-      (failure) => AppToast.error(context, failure.message),
+      (failure) => showFailure(context, failure),
       (balance) =>
           AppToast.success(context, 'تم التراجع. الرصيد الآن $balance'),
     );

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
 import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/network/api/dio_consumer.dart';
 import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/storage/hive_helper.dart';
@@ -138,8 +139,9 @@ class FakeServer implements HttpClientAdapter {
 }
 
 ({DioConsumer api, FakeServer server, SessionEvents events}) fakeApi(
-  Future<ResponseBody> Function(RequestOptions request) answer,
-) {
+  Future<ResponseBody> Function(RequestOptions request) answer, {
+  Diagnostics? diagnostics,
+}) {
   final server = FakeServer(answer);
   final events = SessionEvents();
   final dio = Dio()..httpClientAdapter = server;
@@ -147,6 +149,7 @@ class FakeServer implements HttpClientAdapter {
     api: DioConsumer(
       dio: dio,
       events: events,
+      diagnostics: diagnostics,
       inProgressDelay: Duration.zero,
       logRequests: false,
     ),

@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
 import 'package:masjid/feature/auth/presentation/pages/no_access_page.dart';
+import 'package:masjid/feature/bug_report/presentation/pages/bug_report_page.dart';
+import 'package:masjid/feature/bug_report/presentation/pages/bug_reports_page.dart';
 import 'package:masjid/feature/circle_reports/presentation/pages/student_report_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/helper_circle_page.dart';
@@ -142,6 +145,18 @@ class AppRouter {
         pageBuilder: (ctx, state) => _slide(state, const SyncCenterPage()),
       ),
 
+      GoRoute(
+        path: Routes.bugReports,
+        name: Routes.bugReports,
+        pageBuilder: (ctx, state) => _slide(state, const BugReportsPage()),
+      ),
+      GoRoute(
+        path: Routes.newBugReport,
+        name: Routes.newBugReport,
+        pageBuilder: (ctx, state) =>
+            _slide(state, BugReportPage(errorCode: state.extra as String?)),
+      ),
+
       // ── Main Teacher ─────────────────────────────────────────
       GoRoute(
         path: Routes.myCircles,
@@ -210,6 +225,18 @@ class AppRouter {
         const ErrorPage(message: 'حدث خطأ أثناء التنقل'),
     debugLogDiagnostics: kDebugMode,
   );
+
+  /// Tells [diagnostics] which screen is open, except those for reporting:
+  /// a report is about the screen the user came from.
+  static void trackScreens(Diagnostics diagnostics) {
+    final delegate = router.routerDelegate;
+    delegate.addListener(() {
+      if (delegate.currentConfiguration.isEmpty) return;
+      final GoRouterState(:fullPath, :pathParameters) = router.state;
+      if (fullPath == null || fullPath.startsWith(Routes.bugReports)) return;
+      diagnostics.onScreen(fullPath, pathParameters);
+    });
+  }
 
   // ── Guard: signed in, and allowed to open this screen ────────
   static String? _guard(BuildContext context, GoRouterState state) {

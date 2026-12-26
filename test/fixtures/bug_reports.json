@@ -1,0 +1,27 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "reference": "BR-1",
+      "status": "new",
+      "status_label": "جديد",
+      "title": "عند حفظ الحضور يعود التطبيق إلى الصفحة الرئيسية",
+      "ai_title_ar": null,
+      "screen": "attendance_session",
+      "jira_key": null,
+      "created_at": "2026-12-24T14:00:00+00:00"
+    }
+  ],
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": {
+    "pagination": {
+      "current_page": 1,
+      "total": 1,
+      "per_page": 15,
+      "last_page": 1,
+      "pages_count": 1
+    }
+  }
+}

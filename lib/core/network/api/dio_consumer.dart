@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/env/app_env.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
@@ -11,6 +12,7 @@ class DioConsumer extends ApiConsumer {
   DioConsumer({
     required this.dio,
     required SessionEvents events,
+    Diagnostics? diagnostics,
     this.inProgressDelay = const Duration(seconds: 2),
     bool logRequests = kDebugMode,
   }) {
@@ -19,7 +21,9 @@ class DioConsumer extends ApiConsumer {
     dio.options.sendTimeout = const Duration(seconds: 30);
     dio.options.receiveTimeout = const Duration(seconds: 30);
 
-    dio.interceptors.add(ApiInterceptors(events: events));
+    dio.interceptors.add(
+      ApiInterceptors(events: events, diagnostics: diagnostics),
+    );
 
     // Never in a released app: bodies hold passwords and students' data.
     if (kDebugMode && logRequests) {
@@ -142,8 +146,20 @@ class DioConsumer extends ApiConsumer {
     }
   }
 
-  static Object? _body(dynamic data, bool isFormData) =>
-      isFormData && data is! FormData ? FormData.fromMap(data) : data;
+  /// Built again for every attempt: a form can be sent only once.
+  static Object? _body(dynamic data, bool isFormData) {
+    if (!isFormData || data is! Map<String, dynamic>) return data;
+    return FormData.fromMap({
+      for (final MapEntry(:key, :value) in data.entries)
+        key: value is UploadFile
+            ? MultipartFile.fromBytes(
+                value.bytes,
+                filename: value.name,
+                contentType: DioMediaType.parse(value.mimeType),
+              )
+            : value,
+    });
+  }
 
   static Future<dynamic> _send(Future<Response> Function() request) async {
     try {

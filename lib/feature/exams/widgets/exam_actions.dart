@@ -2,6 +2,7 @@ import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/confirm_dialog.dart';
+import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/feature/exams/data/model/exam_form_args.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
@@ -56,7 +57,7 @@ class ExamActions extends StatelessWidget {
     if (!context.mounted) return;
     failure == null
         ? AppToast.success(context, 'تم حذف الاختبار')
-        : AppToast.error(context, failure.message);
+        : showFailure(context, failure);
   }
 
   @override

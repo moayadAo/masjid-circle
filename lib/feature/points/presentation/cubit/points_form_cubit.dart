@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/error/submit_cooldown.dart';
 import 'package:masjid/core/network/submission_key.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
@@ -81,8 +80,6 @@ class PointsFormState<T> {
     for (final key in failure?.fieldErrors.keys ?? const <String>[])
       if (_fields.contains(key.split('.').last)) key,
   };
-
-  String? get toast => failure?.toast;
 }
 
 /// Points, a reason and a note, saved once: a reward or a deduction.
