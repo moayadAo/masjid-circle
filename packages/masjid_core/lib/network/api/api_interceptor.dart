@@ -15,6 +15,7 @@ class ApiInterceptors extends Interceptor {
     required this.session,
     this.onFailure,
     this.quietPaths = const {},
+    this.headers = const {},
   });
 
   final SessionEvents events;
@@ -25,6 +26,9 @@ class ApiInterceptors extends Interceptor {
   /// that asks for the user's rights ask forever.
   final Set<String> quietPaths;
 
+  /// Sent with every request, beside the usual ones.
+  final Map<String, String> headers;
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final token = session.token;
@@ -32,6 +36,7 @@ class ApiInterceptors extends Interceptor {
       options.headers[ApiKey.authorization] = _bearer(token);
     }
 
+    options.headers.addAll(headers);
     options.headers[ApiKey.accept] = ApiValue.json;
     options.headers[ApiKey.appVersion] = AppInfo.version;
     options.headers[ApiKey.platform] = AppInfo.platform;

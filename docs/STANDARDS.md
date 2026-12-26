@@ -8,6 +8,7 @@ The same ideas as the backend and the dashboard: one place per concern, small fi
 packages/
   masjid_core/   what every app here shares: look, widgets, network, errors, lists
   masjid_test/   helpers and source rules for the tests of all of them
+parents/         the parents' app: lib/core, lib/feature, lib/routing, lib/shared
 lib/             the teachers' app
   core/       used by every feature; knows no feature           [test]
   feature/<name>/
@@ -27,6 +28,15 @@ Some older features use `data_source/` in place of `data/`. New code uses `data/
 `masjid_core` knows no app. What it must ask an app goes through a small interface: `ApiSession` for the token, `CoreScope` for reporting a problem and for the note above old data. Move something there when a second app needs it, not before.
 
 A call goes one way: **page → cubit → service or repository → server or local database**. A page never calls a service. A cubit never touches a widget or `BuildContext`.
+
+### The parents' app
+
+The same rules, on a smaller app: it only reads, and nothing is kept on the phone but the session. So it has no sync, no drafts and no `RouteAccess`.
+
+- `GuardianSession` says who is signed in. The router listens to it, so no page sends anyone to sign-in or away from it. `redirectFor` decides who sees which page, and what a link card opens.
+- Everything about a child goes through `ChildrenRepository`. A 404 there means that the child was unlinked: the list loads again and `AppGuard` says so.
+- Its saves carry no id made on the phone. After a timeout the form must not simply offer to send again: give `AccountForm` a `timeoutText` that says what to look at first.
+- A code may be tried only a few times an hour. What can be checked on the phone is checked before asking (`AccountChecks`).
 
 ## Rules
 

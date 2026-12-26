@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 /// Every way a request can fail, as the screens need to tell them apart.
 ///
@@ -124,7 +125,8 @@ class ForbiddenFailure extends Failure {
       );
 
   /// The whole account may not use the app, not just this action.
-  bool get blocksApp => errorCode == 'mobile_access_denied';
+  bool get blocksApp =>
+      errorCode == 'mobile_access_denied' || errorCode == 'guardian_disabled';
 }
 
 class NotFoundFailure extends Failure {
@@ -166,12 +168,23 @@ class RateLimitedFailure extends Failure {
   RateLimitedFailure([String? message, this.retryAfter, String? errorCode])
     : super(
         retryAfter != null
-            ? 'محاولات كثيرة. انتظر $retryAfter ثانية ثم أعد المحاولة.'
+            ? 'محاولات كثيرة. انتظر ${_wait(retryAfter)} ثم أعد المحاولة.'
             : message ?? 'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.',
         errorCode: errorCode,
       );
 
   final int? retryAfter;
+
+  /// Nobody counts 3600 seconds.
+  static String _wait(int seconds) => seconds < 120
+      ? '$seconds ثانية'
+      : arabicCount(
+          (seconds / 60).ceil(),
+          one: 'دقيقة',
+          two: 'دقيقتين',
+          few: 'دقائق',
+          many: 'دقيقة',
+        );
 }
 
 class ServerFailure extends Failure {

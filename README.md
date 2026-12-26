@@ -18,6 +18,8 @@ The target users are teachers and assistant teachers, many of whom may not be hi
 
 The application is Arabic-first and all interfaces must be fully RTL.
 
+The parents' app is in [parents/](parents/README.md).
+
 ---
 
 # Release Notes

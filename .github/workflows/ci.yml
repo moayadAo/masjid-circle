@@ -38,10 +38,30 @@ jobs:
       - run: flutter analyze . ../masjid_test
       - run: flutter test
 
+  parents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: parents }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.44.0, cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
   # Settings, plugins and permissions of Android are only checked by building.
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [".", parents]
+    defaults:
+      run: { working-directory: "${{ matrix.app }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

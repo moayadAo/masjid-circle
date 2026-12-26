@@ -1,13 +1,20 @@
-import 'package:masjid/feature/circle_reports/data/model/report_period.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/period/report_period.dart';
 import 'package:masjid_core/widgets/bottom_sheet_frame.dart';
 import 'package:masjid_core/widgets/date_range_sheet.dart';
 
+/// Chooses the days a report is about.
 class PeriodChips extends StatelessWidget {
-  const PeriodChips({super.key, required this.period, required this.onChanged});
+  const PeriodChips({
+    super.key,
+    required this.period,
+    required this.onChanged,
+    this.presets = PeriodPreset.values,
+  });
 
   final ReportPeriod period;
   final ValueChanged<ReportPeriod> onChanged;
+  final List<PeriodPreset> presets;
 
   Future<void> _choose(BuildContext context, PeriodPreset preset) async {
     if (preset != PeriodPreset.custom) {
@@ -24,7 +31,7 @@ class PeriodChips extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(
     spacing: AppSpacing.sm,
     children: [
-      for (final preset in PeriodPreset.values)
+      for (final preset in presets)
         ChoiceChip(
           label: Text(preset.label),
           selected: preset == period.preset,

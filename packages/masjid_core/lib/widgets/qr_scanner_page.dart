@@ -1,19 +1,20 @@
-// qr_scanner_page.dart
 import 'package:flutter/material.dart';
 import 'package:masjid_core/design_app/app_toast/app_toast.dart';
 import 'package:masjid_core/design_app/theme/app_colors.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Opens the camera. Null when the user went back without a code.
-Future<String?> scanStudentCode(BuildContext context) => Navigator.push<String>(
-  context,
-  MaterialPageRoute(builder: (_) => const QrScannerPage()),
-);
+Future<String?> scanCode(BuildContext context, {required String title}) =>
+    Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => QrScannerPage(title: title)),
+    );
 
-/// Simple full-screen QR scanner.
-/// Pops with the scanned `public_code` once a valid code is detected.
+/// The camera on the whole screen. Closes with the first code it reads.
 class QrScannerPage extends StatefulWidget {
-  const QrScannerPage({super.key});
+  const QrScannerPage({super.key, required this.title});
+
+  final String title;
 
   @override
   State<QrScannerPage> createState() => _QrScannerPageState();
@@ -77,7 +78,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
             icon: const Icon(Icons.arrow_back_rounded),
           ),
           title: Text(
-            'مسح رمز الطالب',
+            widget.title,
             style: TextStyle(color: context.colors.onPrimary),
           ),
         ),

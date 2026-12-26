@@ -1,0 +1,100 @@
+{
+    "data": [
+        {
+            "id": 10,
+            "date": "2026-12-24",
+            "source_type": "manual_adjustment",
+            "source_label": "تعديل يدوي",
+            "points": 10,
+            "description": null,
+            "reason_label": null,
+            "circle": {
+                "id": 1,
+                "name": "حلقة النور"
+            }
+        },
+        {
+            "id": 9,
+            "date": "2026-12-23",
+            "source_type": "juz_exam",
+            "source_label": "الاختبارات",
+            "points": 75,
+            "description": "اختبار الجزء 30 · جيد جداً",
+            "reason_label": null,
+            "circle": {
+                "id": 1,
+                "name": "حلقة النور"
+            }
+        },
+        {
+            "id": 6,
+            "date": "2026-12-24",
+            "source_type": "recitation",
+            "source_label": "التسميع",
+            "points": 30,
+            "description": "صفحات 4–5 · جيد جداً",
+            "reason_label": null,
+            "circle": {
+                "id": 1,
+                "name": "حلقة النور"
+            }
+        },
+        {
+            "id": 5,
+            "date": "2026-12-23",
+            "source_type": "recitation",
+            "source_label": "التسميع",
+            "points": 60,
+            "description": "صفحات 1–3 · ممتاز",
+            "reason_label": null,
+            "circle": {
+                "id": 1,
+                "name": "حلقة النور"
+            }
+        },
+        {
+            "id": 3,
+            "date": "2026-12-23",
+            "source_type": "attendance",
+            "source_label": "الحضور",
+            "points": 5,
+            "description": "حاضر — 2026-12-23",
+            "reason_label": null,
+            "circle": {
+                "id": 1,
+                "name": "حلقة النور"
+            }
+        }
+    ],
+    "status": true,
+    "message": "تم بنجاح",
+    "code": 200,
+    "meta": {
+        "pagination": {
+            "pages_count": 1,
+            "current_page": 1,
+            "total": 5,
+            "per_page": 20,
+            "last_page": 1
+        },
+        "summary": {
+            "scope": "year",
+            "cycle_id": 2,
+            "points_year": {
+                "id": 1,
+                "name": "2026 – 2027"
+            },
+            "total": 180,
+            "carried_in": 0,
+            "by_type": {
+                "attendance": 5,
+                "recitation": 90,
+                "juz_exam": 75,
+                "manual_adjustment": 10,
+                "monthly_attendance_bonus": 0,
+                "teacher_reward": 0,
+                "teacher_deduction": 0
+            }
+        }
+    }
+}
