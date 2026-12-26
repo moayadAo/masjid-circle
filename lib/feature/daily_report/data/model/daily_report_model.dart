@@ -1,4 +1,4 @@
-// daily_report_model.dart
+import 'package:masjid/feature/exams/data/model/exam.dart';
 
 class DailyReportSurah {
   final int id;
@@ -75,17 +75,35 @@ class DailyReportJuzExam {
 class DailyReportRecitationEntry {
   final String recitationType; // pages | surah | ayah_range
   final List<int> pages;
+
+  /// The recited stretches in words, to the half page. Empty from a server
+  /// that only knows whole pages.
+  final List<String> segments;
   final List<DailyReportSurah> surahs;
   final List<DailyReportAyahRange> ayahRanges;
   final List<DailyReportJuzExam> juzExams;
 
+  /// Exams at the Awqaf, in words. The server lists them beside the
+  /// recitations, not among them.
+  final List<String> awqafExams;
+
   const DailyReportRecitationEntry({
     required this.recitationType,
     required this.pages,
+    this.segments = const [],
     required this.surahs,
     required this.ayahRanges,
     required this.juzExams,
+    this.awqafExams = const [],
   });
+
+  const DailyReportRecitationEntry.awqaf(this.awqafExams)
+    : recitationType = 'awqaf_exam',
+      pages = const [],
+      segments = const [],
+      surahs = const [],
+      ayahRanges = const [],
+      juzExams = const [];
 
   factory DailyReportRecitationEntry.fromJson(Map<String, dynamic> json) {
     return DailyReportRecitationEntry(
@@ -93,6 +111,10 @@ class DailyReportRecitationEntry {
       pages:
           (json['pages'] as List<dynamic>?)?.map((e) => e as int).toList() ??
           [],
+      segments: [
+        for (final segment in json['segments'] as List? ?? const [])
+          (segment as Map)['label'] as String,
+      ],
       surahs:
           (json['surahs'] as List<dynamic>?)
               ?.map((e) => DailyReportSurah.fromJson(e as Map<String, dynamic>))
@@ -116,7 +138,12 @@ class DailyReportRecitationEntry {
   }
 
   bool get isEmpty =>
-      pages.isEmpty && surahs.isEmpty && ayahRanges.isEmpty && juzExams.isEmpty;
+      pages.isEmpty &&
+      segments.isEmpty &&
+      surahs.isEmpty &&
+      ayahRanges.isEmpty &&
+      juzExams.isEmpty &&
+      awqafExams.isEmpty;
 }
 
 class DailyReportRecitationsByRating {
@@ -135,23 +162,35 @@ class DailyReportRecitationsByRating {
   bool get hasNoRecitations =>
       excellent.isEmpty && veryGood.isEmpty && good.isEmpty && failed.isEmpty;
 
-  factory DailyReportRecitationsByRating.fromJson(Map<String, dynamic> json) {
-    List<DailyReportRecitationEntry> _parseList(dynamic raw) =>
-        (raw as List<dynamic>?)
-            ?.map(
-              (e) => DailyReportRecitationEntry.fromJson(
-                e as Map<String, dynamic>,
-              ),
-            )
-            .where((e) => !e.isEmpty)
-            .toList() ??
-        [];
+  factory DailyReportRecitationsByRating.fromJson(
+    Map<String, dynamic> json, {
+    List<dynamic> awqafExams = const [],
+  }) {
+    List<DailyReportRecitationEntry> parseList(String rating) => [
+      ...(json[rating] as List<dynamic>?)
+              ?.map(
+                (e) => DailyReportRecitationEntry.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .where((e) => !e.isEmpty) ??
+          const [],
+      for (final exam in awqafExams.cast<Map<String, dynamic>>())
+        if (exam['rating'] == rating)
+          DailyReportRecitationEntry.awqaf([
+            [
+              'أوقاف',
+              ?exam['range_label'],
+              ?scoreLabel(exam['score'] as num?, exam['max_score'] as num?),
+            ].join('، '),
+          ]),
+    ];
 
     return DailyReportRecitationsByRating(
-      excellent: _parseList(json['excellent']),
-      veryGood: _parseList(json['very_good']),
-      good: _parseList(json['good']),
-      failed: _parseList(json['failed']),
+      excellent: parseList('excellent'),
+      veryGood: parseList('very_good'),
+      good: parseList('good'),
+      failed: parseList('failed'),
     );
   }
 }
@@ -184,6 +223,7 @@ class DailyReportStudentModel {
       lastRecitationDate: json['last_recitation_date'] as String?,
       recitationsByRating: DailyReportRecitationsByRating.fromJson(
         json['recitations_by_rating'] as Map<String, dynamic>? ?? {},
+        awqafExams: json['awqaf_exams'] as List? ?? const [],
       ),
     );
   }

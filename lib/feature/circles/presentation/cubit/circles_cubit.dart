@@ -1,27 +1,29 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/feature/circles/data_source/remote/circles_service.dart';
-import 'package:masjid/feature/circles/presentation/cubit/circles_state.dart';
+import 'package:masjid/core/local_db/app_database.dart';
+import 'package:masjid/feature/circles/data/circles_repository.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/live_list_cubit.dart';
 
-class CirclesCubit extends Cubit<CirclesState> {
-  final CirclesService circlesService;
+class CirclesCubit extends LiveListCubit<CircleSummary> {
+  CirclesCubit({required this.repository});
 
-  CirclesCubit({required this.circlesService}) : super(CirclesInitialState());
+  final CirclesRepository repository;
 
-  Future<void> getMyCircles() async {
-    emit(GetCirclesLoadingState());
-    final result = await circlesService.getMyCircles();
-    result.fold(
-      (err) => emit(GetCirclesFailureState(errMessage: err)),
-      (circles) => emit(GetCirclesSuccessState(circles: circles)),
-    );
-  }
+  @override
+  Stream<List<CircleSummary>?> watch() => repository.watchCircles();
 
-  Future<void> getCircleStudents({required int circleId}) async {
-    emit(GetStudentsLoadingState());
-    final result = await circlesService.getCircleStudents(circleId: circleId);
-    result.fold(
-      (err) => emit(GetStudentsFailureState(errMessage: err)),
-      (students) => emit(GetStudentsSuccessState(students: students)),
-    );
-  }
+  @override
+  Future<Failure?> fetch() => repository.refresh();
+}
+
+class CircleStudentsCubit extends LiveListCubit<LocalStudent> {
+  CircleStudentsCubit({required this.repository, required this.circleId});
+
+  final CirclesRepository repository;
+  final int circleId;
+
+  @override
+  Stream<List<LocalStudent>?> watch() => repository.watchStudents(circleId);
+
+  @override
+  Future<Failure?> fetch() => repository.refresh();
 }

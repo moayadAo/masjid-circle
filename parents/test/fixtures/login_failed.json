@@ -1,0 +1,12 @@
+{
+    "data": {
+        "phone": [
+            "رقم الهاتف أو كلمة المرور غير صحيحة."
+        ]
+    },
+    "status": false,
+    "message": "رقم الهاتف أو كلمة المرور غير صحيحة.",
+    "code": 422,
+    "meta": [],
+    "error_code": "guardian_login_failed"
+}

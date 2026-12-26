@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 
 class AttendanceSessionCardShimmer extends StatelessWidget {
   const AttendanceSessionCardShimmer({super.key});
@@ -8,15 +7,15 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColor.surfaceContainerLow,
-      highlightColor: AppColor.surfaceContainerHighest,
+      baseColor: context.colors.muted,
+      highlightColor: context.colors.muted,
       child: Container(
         // FIXED: Changed background to transparent so it doesn't block out the inner widgets
         decoration: BoxDecoration(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: const Border(
-            right: BorderSide(color: Colors.white, width: 4),
+          border: Border(
+            right: BorderSide(color: context.colors.card, width: 4),
           ),
         ),
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -71,7 +70,7 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
 
             // FIXED: Using an actual solid container for the divider line
             // standard Divider widget might not catch the shimmer properly
-            Container(height: 1, color: Colors.white),
+            Container(height: 1, color: context.colors.card),
 
             const SizedBox(height: AppSpacing.xs),
 
@@ -98,7 +97,7 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.light.card,
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -108,8 +107,8 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.light.card,
         shape: BoxShape.circle,
       ),
     );
@@ -124,8 +123,8 @@ class AttendanceSessionListShimmer extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: 6,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, __) => const AttendanceSessionCardShimmer(),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (_, _) => const AttendanceSessionCardShimmer(),
     );
   }
 }

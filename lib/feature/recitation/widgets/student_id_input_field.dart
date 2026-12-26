@@ -1,11 +1,10 @@
 // student_id_input_field.dart
 import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-
-import '../../../core/design_app/spacing_system/radius.dart';
-import '../../../core/design_app/spacing_system/spacing.dart';
-import '../../../core/design_app/typography/style_app.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class StudentIdInputField extends StatelessWidget {
   final TextEditingController controller;
@@ -35,42 +34,22 @@ class StudentIdInputField extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: context.colors.card,
             hintText: 'أدخل رقم الطالب هنا...',
             hintStyle: AppTextStyle.bodyMd(
               context,
-            ).copyWith(color: AppColor.outline, fontSize: 14.sp),
-            // suffixIcon: Padding(
-            //   padding: EdgeInsets.all(AppSpacing.xs.r),
-            //   child: Container(
-            //     padding: EdgeInsets.symmetric(
-            //       horizontal: AppSpacing.xs.w,
-            //       vertical: AppSpacing.xs.h,
-            //     ),
-            //     decoration: BoxDecoration(
-            //       color: AppColor.surfaceVariant,
-            //       borderRadius: BorderRadius.circular(AppRadius.xs.r),
-            //     ),
-            //     child: Text(
-            //       '123',
-            //       style: AppTextStyle.bodyMd(context).copyWith(
-            //         color: AppColor.outline,
-            //         fontSize: 11.sp,
-            //       ),
-            //     ),
-            //   ),
-            // ),
+            ).copyWith(color: context.colors.mutedForeground, fontSize: 14.sp),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.border),
+              borderSide: BorderSide(color: context.colors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.border),
+              borderSide: BorderSide(color: context.colors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.primary, width: 1.2),
+              borderSide: BorderSide(color: context.colors.primary, width: 1.2),
             ),
           ),
         ),

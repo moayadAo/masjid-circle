@@ -4,11 +4,10 @@
 // Used exclusively for image capture so the exported image contains
 // every student row, not just the ones currently visible on screen.
 
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_header_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_record_row_widget.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class AttendanceFullTableCapture extends StatelessWidget {
   final AttendanceSessionModel session;
@@ -27,10 +26,10 @@ class AttendanceFullTableCapture extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
-        color: AppColor.background,
+        color: context.colors.background,
         child: Container(
           width: 480, // Fixed width for consistent capture results
-          color: AppColor.background,
+          color: context.colors.background,
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -75,7 +74,7 @@ class _CaptureColumnLabelsRow extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColor.primaryContainer,
+        color: context.colors.primary,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(
@@ -84,14 +83,18 @@ class _CaptureColumnLabelsRow extends StatelessWidget {
             flex: 4,
             child: Text(
               'الطالب',
-              style: AppTextStyle.labelLg(context, AppColor.onPrimary, null),
+              style: AppTextStyle.labelLg(
+                context,
+                context.colors.onPrimary,
+                null,
+              ),
             ),
           ),
-          Expanded(
+          const Expanded(
             flex: 5,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: const [
+              children: [
                 _CaptureColLabel(
                   icon: Icons.check_circle_outline,
                   label: 'حاضر',
@@ -118,11 +121,11 @@ class _CaptureColLabel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, color: AppColor.onPrimary, size: AppIconSize.sm),
+        Icon(icon, color: context.colors.onPrimary, size: AppIconSize.sm),
         const SizedBox(height: 2),
         Text(
           label,
-          style: AppTextStyle.labelLg(context, AppColor.onPrimary, 10),
+          style: AppTextStyle.labelLg(context, context.colors.onPrimary, 10),
         ),
       ],
     );

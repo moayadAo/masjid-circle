@@ -1,107 +1,94 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
-import 'package:masjid/feature/attendance/data_source/remote/attendance_service.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_repository.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_state.dart';
 
+/// Marking one session.
 class AttendanceDetailCubit extends Cubit<AttendanceDetailState> {
-  final AttendanceService attendanceService;
+  AttendanceDetailCubit({required this.repository, required this.localId})
+    : super(const AttendanceDetailState());
 
-  AttendanceDetailCubit({required this.attendanceService})
-    : super(AttendanceDetailInitialState());
+  final AttendanceRepository repository;
+  final String localId;
 
-  AttendanceSessionModel? _session;
-  AttendanceSessionModel? get session => _session;
+  AttendanceSessionModel? _original;
 
-  // ── Load session (from API or prefilled after creation) ──
-  Future<void> loadSession({required int sessionId}) async {
-    emit(LoadSessionLoadingState());
-    final result = await attendanceService.getSession(sessionId: sessionId);
-    result.fold((err) => emit(LoadSessionFailureState(errMessage: err)), (
-      session,
-    ) {
-      _session = session;
-      emit(LoadSessionSuccessState(session: session));
-    });
+  bool get hasUnsavedChanges {
+    final session = state.session;
+    final original = _original;
+    return session != null &&
+        original != null &&
+        !session.isDraft &&
+        session.changedSince(original).isNotEmpty;
   }
 
-  /// Called when session just got created — no need to fetch again
-  void loadFromSession(AttendanceSessionModel session) {
-    _session = session;
-    emit(LoadSessionSuccessState(session: session));
+  Future<void> load() async {
+    emit(const AttendanceDetailState());
+    final result = await repository.session(localId);
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
+        AttendanceDetailState(step: AttendanceStep.ready, loadFailure: failure),
+      ),
+      (session) {
+        _original = session;
+        emit(
+          AttendanceDetailState(step: AttendanceStep.ready, session: session),
+        );
+      },
+    );
   }
 
-  // ── Optimistic local status change ───────────────────────
-  void changeRecordStatus({required int studentId, required String newStatus}) {
-    if (_session == null) return;
-    for (final record in _session!.records) {
-      if (record.studentId == studentId) {
-        record.status = newStatus;
-        break;
-      }
+  Future<void> mark(int studentId, String status) =>
+      setMarks({studentId: status});
+
+  /// Marks several students at once. Those not in [marks] stay as they are.
+  Future<void> setMarks(Map<int, String> marks) async {
+    if (isClosed) return;
+    final session = state.session;
+    if (session == null || !session.canEdit) return;
+    if (state.step != AttendanceStep.ready) return;
+    final marked = session.copyWith(
+      records: [
+        for (final r in session.records)
+          if (marks[r.studentId] case final status?)
+            r.withStatus(status)
+          else
+            r,
+      ],
+    );
+    emit(AttendanceDetailState(step: AttendanceStep.ready, session: marked));
+    if (session.isDraft) {
+      await repository.keepDraftMarks(localId, marks);
     }
-    emit(RecordStatusChangedState(session: _session!));
   }
 
-  // ── Bulk submit all records ───────────────────────────────
-  Future<void> submitAllRecords() async {
-    if (_session == null) return;
-    emit(SubmitRecordsLoadingState());
-    final result = await attendanceService.submitRecords(
-      sessionId: _session!.id,
-      records: _session!.records,
+  Future<void> save() async {
+    final session = state.session;
+    final original = _original;
+    if (session == null || original == null) return;
+    if (state.step != AttendanceStep.ready || !session.canEdit) return;
+
+    emit(AttendanceDetailState(step: AttendanceStep.saving, session: session));
+    final outcome = await repository.save(session, original);
+    if (isClosed) return;
+    emit(
+      AttendanceDetailState(
+        // After a refusal the marks stay on screen, ready to save again.
+        step: outcome is SaveRefused
+            ? AttendanceStep.ready
+            : AttendanceStep.saved,
+        session: session,
+        outcome: outcome,
+      ),
     );
-    result.fold((err) => emit(SubmitRecordsFailureState(errMessage: err)), (
-      updatedSession,
-    ) {
-      _session = updatedSession;
-      emit(SubmitRecordsSuccessState(session: updatedSession));
-    });
   }
 
-  // ── Update single record (PATCH) — used for quick tap ────
-  Future<void> updateSingleRecord({
-    required int recordId,
-    required String status,
-    String? note,
-  }) async {
-    emit(UpdateRecordLoadingState(recordId: recordId));
-    final result = await attendanceService.updateSingleRecord(
-      recordId: recordId,
-      status: status,
-      note: note,
-    );
-    result.fold((err) => emit(UpdateRecordFailureState(errMessage: err)), (
-      updatedRecord,
-    ) {
-      // Patch locally
-      if (_session != null) {
-        for (var i = 0; i < _session!.records.length; i++) {
-          if (_session!.records[i].id == recordId) {
-            _session!.records[i].status = updatedRecord.status;
-            _session!.records[i].note = updatedRecord.note;
-            break;
-          }
-        }
-      }
-      emit(UpdateRecordSuccessState(record: updatedRecord));
-    });
-  }
-
-  // ── Bulk update session + records (PATCH session) ────────
-  Future<void> updateSessionBulk({String? date, String? notes}) async {
-    if (_session == null) return;
-    emit(SubmitRecordsLoadingState());
-    final result = await attendanceService.updateSession(
-      sessionId: _session!.id,
-      date: date,
-      notes: notes,
-      records: _session!.records,
-    );
-    result.fold((err) => emit(SubmitRecordsFailureState(errMessage: err)), (
-      updatedSession,
-    ) {
-      _session = updatedSession;
-      emit(SubmitRecordsSuccessState(session: updatedSession));
-    });
+  Future<void> discardDraft() async {
+    await repository.discardDraft(localId);
+    if (!isClosed) {
+      emit(const AttendanceDetailState(step: AttendanceStep.discarded));
+    }
   }
 }

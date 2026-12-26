@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/assets_manager.dart';
-import 'package:masjid/core/design_app/spacing_system/radius.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-import 'package:masjid/core/design_app/typography/style_app.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class LoginHeaderWidget extends StatelessWidget {
   const LoginHeaderWidget({super.key});
@@ -24,8 +24,8 @@ class LoginHeaderWidget extends StatelessWidget {
             height: 200,
             width: double.infinity,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
-                Container(height: 200, color: AppColor.primaryContainer),
+            errorBuilder: (_, _, _) =>
+                Container(height: 200, color: context.colors.primary),
           ),
         ),
         // Dark gradient overlay
@@ -40,8 +40,8 @@ class LoginHeaderWidget extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColor.primary.withOpacity(0.3),
-                AppColor.primary.withOpacity(0.85),
+                context.colors.primary.withValues(alpha: 0.3),
+                context.colors.primary.withValues(alpha: 0.85),
               ],
             ),
           ),
@@ -57,7 +57,7 @@ class LoginHeaderWidget extends StatelessWidget {
                 'أثرٌ ... يبقى',
                 style: AppTextStyle.headlineLg(
                   context,
-                ).copyWith(color: AppColor.onPrimary),
+                ).copyWith(color: context.colors.onPrimary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -65,7 +65,7 @@ class LoginHeaderWidget extends StatelessWidget {
                 'إلهي أنت مقصودي ورضاك مطلوبي',
                 style: AppTextStyle.headlineMd(
                   context,
-                ).copyWith(color: AppColor.onPrimaryContainer),
+                ).copyWith(color: context.colors.onPrimary),
                 textAlign: TextAlign.center,
               ),
             ],

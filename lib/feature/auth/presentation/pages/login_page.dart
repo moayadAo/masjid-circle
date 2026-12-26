@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive_flutter/adapters.dart';
-import 'package:masjid/core/design_app/app_toast/app_toast.dart';
-import 'package:masjid/core/design_app/spacing_system/icon_sizes.dart';
-import 'package:masjid/core/design_app/spacing_system/radius.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-import 'package:masjid/core/design_app/typography/style_app.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
-import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/storage/hive_boxes.dart';
-import 'package:masjid/core/storage/hive_helper.dart';
-import 'package:masjid/core/storage/hive_key.dart';
+import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/feature/auth/widgets/login_form_widget.dart';
 import 'package:masjid/feature/auth/widgets/login_header_widget.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
+import 'package:masjid_core/design_app/app_toast/app_toast.dart';
+import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -36,38 +33,12 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  Future<void> _handleStateChanges(
-    BuildContext context,
-    AuthState state,
-  ) async {
+  void _handleStateChanges(BuildContext context, AuthState state) {
     if (state is LoginSuccessState) {
       AppToast.success(context, 'تم تسجيل الدخول بنجاح');
-      final roles = state.authData.roles;
-      final isAssistant = roles.contains('assistant_teacher');
-      final isExaminer = roles.contains('examiner');
-      final role = isAssistant
-          ? 'assistant'
-          : (isExaminer ? 'examiner' : 'main');
-
-      // Persist role for router redirect on cold start
-      await getIt<HiveHelper>().saveData(
-        HiveBoxes.appBox,
-        HiveKey.userRole,
-        role,
-      );
-
-      if (!context.mounted) return;
-
-      if (isAssistant) {
-        context.go(Routes.generalRecitation);
-      } else if (isExaminer) {
-        context.go(Routes.examinerHome);
-      } else {
-        context.go(Routes.myCircles);
-      }
-      // context.go('/home');
+      context.go(RouteAccess.homeFor(UserSession.access));
     } else if (state is LoginFailureState) {
-      AppToast.error(context, state.errMessage);
+      AppToast.error(context, state.failure.message);
     }
   }
 
@@ -76,7 +47,7 @@ class _LoginPageState extends State<LoginPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
+        backgroundColor: context.colors.background,
         body: BlocListener<AuthCubit, AuthState>(
           listener: _handleStateChanges,
           child: SafeArea(
@@ -85,11 +56,11 @@ class _LoginPageState extends State<LoginPage> {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColor.surfaceContainerLowest,
+                    color: context.colors.card,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColor.primary.withOpacity(0.05),
+                        color: context.colors.primary.withValues(alpha: 0.05),
                         blurRadius: 20,
                         offset: const Offset(0, 4),
                       ),
@@ -110,12 +81,12 @@ class _LoginPageState extends State<LoginPage> {
                               width: 64,
                               height: 64,
                               decoration: BoxDecoration(
-                                color: AppColor.surfaceContainerLow,
+                                color: context.colors.muted,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.menu_book,
-                                color: AppColor.primaryContainer,
+                                color: context.colors.primary,
                                 size: AppIconSize.lg,
                               ),
                             ),
@@ -124,14 +95,14 @@ class _LoginPageState extends State<LoginPage> {
                               'تسجيل الدخول',
                               style: AppTextStyle.headlineMd(
                                 context,
-                              ).copyWith(color: AppColor.primary),
+                              ).copyWith(color: context.colors.primary),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               'مرحباً بك مجدداً في تطبيق الأستاذ',
                               style: AppTextStyle.bodyMd(
                                 context,
-                              ).copyWith(color: AppColor.outline),
+                              ).copyWith(color: context.colors.mutedForeground),
                             ),
                             const SizedBox(height: AppSpacing.xl),
 

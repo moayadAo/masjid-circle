@@ -1,7 +1,6 @@
 // student_profile_shimmer.dart
 
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:shimmer/shimmer.dart';
 
 class StudentProfileShimmer extends StatelessWidget {
@@ -10,35 +9,35 @@ class StudentProfileShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColor.surfaceContainerHigh,
-      highlightColor: AppColor.surfaceContainerLowest,
-      child: SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.md),
+      baseColor: context.colors.muted,
+      highlightColor: context.colors.card,
+      child: const SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // ── Profile header card ───────────────────────
             _ShimmerBox(height: 160, borderRadius: AppRadius.xl),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
 
             // ── Three info cards ──────────────────────────
             _ShimmerBox(height: 140, borderRadius: AppRadius.xl),
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.sm),
             _ShimmerBox(height: 140, borderRadius: AppRadius.xl),
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.sm),
             _ShimmerBox(height: 140, borderRadius: AppRadius.xl),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
 
             // ── Recitations section header ────────────────
             _ShimmerBox(height: 28, width: 140, borderRadius: AppRadius.lg),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.md),
 
             // ── Recitation cards ──────────────────────────
             _ShimmerBox(height: 110, borderRadius: AppRadius.xl),
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.sm),
             _ShimmerBox(height: 110, borderRadius: AppRadius.xl),
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: AppSpacing.sm),
             _ShimmerBox(height: 110, borderRadius: AppRadius.xl),
           ],
         ),
@@ -64,7 +63,7 @@ class _ShimmerBox extends StatelessWidget {
       width: width ?? double.infinity,
       height: height,
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerHigh,
+        color: context.colors.muted,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
     );

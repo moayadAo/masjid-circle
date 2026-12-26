@@ -1,114 +1,129 @@
-// recitation_form_cubit.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/error/messages/error_message_converter.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
+import 'package:masjid/feature/recitation/data/recitations_repository.dart';
+import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
+import 'package:masjid/feature/recitation_form/data/models/recitation_input.dart';
+import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
 import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_form_state.dart';
-
-import '../../../recitation_form/data/remote/recitation_form_service.dart';
-import '../../data/models/surah_model.dart';
+import 'package:masjid/shared/quran/page_range.dart';
+import 'package:uuid/uuid.dart';
 
 class RecitationFormCubit extends Cubit<RecitationFormState> {
-  final RecitationFormService recitationService;
+  RecitationFormCubit({required this.repository, required this.args})
+    : super(RecitationFormState());
 
-  static const int _minPage = 1;
-  static const int _maxPage =
-      604; // Adjust to your preferred max boundary if higher
+  final RecitationsRepository repository;
+  final RecitationFormArgs args;
 
-  RecitationFormCubit({required this.recitationService})
-    : super(const RecitationFormState());
+  /// One form is one recitation, however often it is sent.
+  final String _clientUuid = const Uuid().v4();
 
-  // ── Tabs ────────────────────────────────────────────────────────────────
-
-  void changeTab(RecitationFormTab tab) {
-    emit(state.copyWith(selectedTab: tab));
+  /// Fills the form with the recitation to correct or edit, if there is one.
+  Future<void> start({
+    required Future<List<SurahModel>> Function() surahs,
+  }) async {
+    final input = args.initial;
+    if (input == null) return;
+    final part = input.part;
+    emit(
+      RecitationFormState(
+        selectedTab: switch (part) {
+          RecitedSurah() => RecitationFormTab.surah,
+          RecitedAyahs() => RecitationFormTab.ayahs,
+          RecitedPages() || null => RecitationFormTab.pages,
+        },
+        pages: part is RecitedPages ? part.range : null,
+        fromAyah: part is RecitedAyahs ? part.from : 1,
+        toAyah: part is RecitedAyahs ? part.to : 1,
+        rating: RecitationRating.of(input.rating),
+      ),
+    );
+    final surahId = switch (part) {
+      RecitedSurah(:final surahId) || RecitedAyahs(:final surahId) => surahId,
+      _ => null,
+    };
+    if (surahId == null) return;
+    final surah = (await surahs()).where((s) => s.id == surahId).firstOrNull;
+    if (surah != null && !isClosed && state.surah == null) {
+      emit(state.copyWith(surah: surah));
+    }
   }
 
-  // ── Pages counters ─────────────────────────────────────────────────────
+  void changeTab(RecitationFormTab tab) =>
+      emit(state.copyWith(selectedTab: tab));
 
-  void incrementFromPage() {
-    final next = (state.fromPage + 1).clamp(_minPage, _maxPage);
-    emit(state.copyWith(fromPage: next));
-  }
-
-  void decrementFromPage() {
-    final next = (state.fromPage - 1).clamp(_minPage, _maxPage);
-    emit(state.copyWith(fromPage: next));
-  }
-
-  void incrementToPage() {
-    final next = (state.toPage + 1).clamp(_minPage, _maxPage);
-    emit(state.copyWith(toPage: next));
-  }
-
-  void decrementToPage() {
-    final next = (state.toPage - 1).clamp(_minPage, _maxPage);
-    emit(state.copyWith(toPage: next));
-  }
-
-  // New: Handle manual input typing updates safely
-  void updateFromPage(int value) {
-    final target = value.clamp(_minPage, _maxPage);
-    emit(state.copyWith(fromPage: target));
-  }
-
-  // New: Handle manual input typing updates safely
-  void updateToPage(int value) {
-    final target = value.clamp(_minPage, _maxPage);
-    emit(state.copyWith(toPage: target));
-  }
-
-  // ── Surah ───────────────────────────────────────────────────────────────
+  void updatePages(PageRange pages) => emit(
+    state.copyWith(
+      pages: pages,
+      // The server checks both ends together, so any of them may hold the
+      // error.
+      edited: RecitationFormTab.pages.fields,
+    ),
+  );
 
   void selectSurah(SurahModel surah) {
-    emit(state.copyWith(selectedSurah: surah));
+    if (surah.id == state.surah?.id) return;
+    emit(
+      state.copyWith(
+        surah: surah,
+        fromAyah: 1,
+        toAyah: 1,
+        edited: RecitationFormTab.ayahs.fields,
+      ),
+    );
   }
 
-  // ── Rating ──────────────────────────────────────────────────────────────
+  void updateAyahs({int? from, int? to}) => emit(
+    state.copyWith(
+      fromAyah: from,
+      toAyah: to,
+      edited: const {'from_ayah', 'to_ayah'},
+    ),
+  );
 
-  void selectRating(RecitationRating rating) {
-    emit(state.copyWith(rating: rating));
+  void selectRating(RecitationRating rating) =>
+      emit(state.copyWith(rating: rating, edited: const {'rating'}));
+
+  /// For inputs the page keeps itself (date, notes).
+  void fieldEdited(String field) {
+    if (state.fieldErrors.containsKey(field)) {
+      emit(state.copyWith(edited: {field}));
+    }
   }
 
-  // ── Submit ──────────────────────────────────────────────────────────────
-
-  Future<void> submit({
-    required int cycleId,
-    required int circleId,
-    required int studentId,
-    required String recitedAt,
-    String? notes,
-  }) async {
+  Future<void> submit({required String recitedAt, String notes = ''}) async {
     if (!state.canSubmit) return;
 
-    emit(state.withStatus(status: RecitationSubmissionStatus.loading));
-
-    final isPages = state.selectedTab == RecitationFormTab.pages;
-
-    final response = await recitationService.createRecitation(
-      cycleId: cycleId,
-      circleId: circleId,
-      studentId: studentId,
-      recitationType: isPages ? 'pages' : 'surah',
+    final note = notes.trim();
+    final input = RecitationInput(
+      cycleId: args.cycleId,
+      circleId: args.circleId,
+      studentId: args.studentId,
+      part: state.part,
       rating: state.rating!.apiValue,
       recitedAt: recitedAt,
-      fromPage: isPages ? state.fromPage : null,
-      toPage: isPages ? state.toPage : null,
-      pagesCount: isPages ? (state.toPage - state.fromPage + 1) : null,
-      surahId: isPages ? null : state.selectedSurah!.id,
-      notes: (notes == null || notes.trim().isEmpty) ? null : notes.trim(),
+      notes: note.isEmpty ? null : note,
     );
+    emit(state.withStatus(status: RecitationSubmissionStatus.loading));
 
-    response.fold(
-      (errMessage) => emit(
-        state.withStatus(
-          status: RecitationSubmissionStatus.failure,
-          errorMessage: ErrorMessageConverter.toArabic(errMessage),
-        ),
-      ),
-      (result) => emit(
-        state.withStatus(
-          status: RecitationSubmissionStatus.success,
-          result: result,
-        ),
+    final edits = args.edits;
+    final outcome = edits == null
+        ? await repository.create(
+            input,
+            clientUuid: _clientUuid,
+            studentName: args.studentName,
+            replaces: args.replaces,
+          )
+        : await repository.update(edits, input, studentName: args.studentName);
+    if (isClosed) return;
+
+    emit(
+      state.withStatus(
+        status: outcome is SaveRefused
+            ? RecitationSubmissionStatus.failure
+            : RecitationSubmissionStatus.success,
+        failure: outcome is SaveRefused ? outcome.failure : null,
+        outcome: outcome,
       ),
     );
   }

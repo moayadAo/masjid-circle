@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/spacing_system/icon_sizes.dart';
-import 'package:masjid/core/design_app/spacing_system/radius.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-import 'package:masjid/core/design_app/typography/style_app.dart';
+import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class AuthTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -39,20 +39,22 @@ class AuthTextField extends StatelessWidget {
 
       textDirection: TextDirection.rtl,
       validator: validator,
-      style: AppTextStyle.bodyMd(context).copyWith(color: AppColor.onSurface),
+      style: AppTextStyle.bodyMd(
+        context,
+      ).copyWith(color: context.colors.foreground),
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: AppTextStyle.bodyMd(
           context,
-        ).copyWith(color: AppColor.outline),
+        ).copyWith(color: context.colors.mutedForeground),
         filled: true,
-        fillColor: const Color(0xFFF7F3EF),
+        fillColor: context.colors.muted,
         prefixIcon:
             prefixWidget ??
             (prefixIcon != null
                 ? Icon(
                     prefixIcon,
-                    color: AppColor.outline,
+                    color: context.colors.mutedForeground,
                     size: AppIconSize.md,
                   )
                 : null),
@@ -61,32 +63,29 @@ class AuthTextField extends StatelessWidget {
             (suffixIcon != null
                 ? Icon(
                     suffixIcon,
-                    color: AppColor.outline,
+                    color: context.colors.mutedForeground,
                     size: AppIconSize.md,
                   )
                 : null),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: AppColor.border),
+          borderSide: BorderSide(color: context.colors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: AppColor.border),
+          borderSide: BorderSide(color: context.colors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(
-            color: AppColor.primaryContainer,
-            width: 1.5,
-          ),
+          borderSide: BorderSide(color: context.colors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: Colors.red),
+          borderSide: BorderSide(color: context.colors.danger),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          borderSide: BorderSide(color: context.colors.danger, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,

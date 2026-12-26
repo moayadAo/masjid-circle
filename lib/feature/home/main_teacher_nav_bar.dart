@@ -1,112 +1,57 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
-class MainTeacherNavBar extends StatelessWidget {
-  final int currentIndex;
+enum HomeArea {
+  circles(Icons.groups_outlined, Icons.groups, 'الحلقات', Routes.myCircles),
+  recitation(
+    Icons.menu_book_outlined,
+    Icons.menu_book,
+    'التسميع',
+    Routes.generalRecitationMain,
+  ),
+  exams(Icons.quiz_outlined, Icons.quiz, 'الاختبارات', Routes.examinerHome);
 
-  const MainTeacherNavBar({super.key, required this.currentIndex});
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColor.surfaceContainerLowest,
-          boxShadow: [
-            BoxShadow(
-              color: AppColor.primary.withOpacity(0.05),
-              blurRadius: 20,
-              offset: const Offset(0, -4),
-            ),
-          ],
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(20),
-            topRight: Radius.circular(20),
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _NavItem(
-                  icon: Icons.groups_outlined,
-                  activeIcon: Icons.groups,
-                  label: 'الحلقات',
-                  isActive: currentIndex == 0,
-                  onTap: () {
-                    if (currentIndex != 0) {
-                      context.go(Routes.myCircles);
-                    }
-                  },
-                ),
-                _NavItem(
-                  icon: Icons.menu_book_outlined,
-                  activeIcon: Icons.menu_book,
-                  label: 'التسميع',
-                  isActive: currentIndex == 1,
-                  onTap: () {
-                    context.go(Routes.generalRecitationMain);
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  const HomeArea(this.icon, this.openIcon, this.label, this.route);
+  final IconData icon;
+  final IconData openIcon;
+  final String label;
+  final String route;
 }
 
-class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
+/// The parts of the app this user has, at the bottom of the main screens.
+class MainTeacherNavBar extends StatelessWidget {
+  const MainTeacherNavBar({super.key, required this.current});
 
-  const _NavItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
+  final HomeArea current;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        decoration: BoxDecoration(
-          color: isActive ? AppColor.secondaryContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(50),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isActive ? activeIcon : icon,
-              color: isActive ? AppColor.primary : AppColor.outline,
-              size: 24,
+  Widget build(BuildContext context) => AccessBuilder(
+    builder: (context, access) {
+      final areas = [
+        if (RouteAccess.hasCirclesArea(access)) HomeArea.circles,
+        if (RouteAccess.hasRecitationArea(access)) HomeArea.recitation,
+        if (RouteAccess.hasExaminerArea(access)) HomeArea.exams,
+      ];
+      // One destination is no choice.
+      if (areas.length < 2 || !areas.contains(current)) {
+        return const SizedBox.shrink();
+      }
+      return NavigationBar(
+        selectedIndex: areas.indexOf(current),
+        onDestinationSelected: (index) {
+          if (areas[index] != current) context.go(areas[index].route);
+        },
+        destinations: [
+          for (final area in areas)
+            NavigationDestination(
+              icon: Icon(area.icon),
+              selectedIcon: Icon(area.openIcon, color: context.colors.primary),
+              label: area.label,
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: AppTextStyle.labelLg(
-                context,
-                isActive ? AppColor.primary : AppColor.outline,
-                null,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+        ],
+      );
+    },
+  );
 }

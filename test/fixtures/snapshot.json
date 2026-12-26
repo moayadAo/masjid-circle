@@ -1,0 +1,333 @@
+{
+  "data": {
+    "server_time": "2026-12-24T14:00:00+00:00",
+    "snapshot_version": "e8ab6a05cc18d080bf4afdc86c46dcc92e0548d7",
+    "user": {
+      "id": 2,
+      "name": "الأستاذ أحمد"
+    },
+    "permissions": [
+      "access mobile",
+      "index students",
+      "show students",
+      "index circles",
+      "show circles",
+      "index attendance sessions",
+      "show attendance sessions",
+      "create attendance sessions",
+      "update attendance sessions",
+      "index recitations",
+      "show recitations",
+      "create recitations",
+      "update recitations",
+      "delete recitations",
+      "index juz exams",
+      "show juz exams",
+      "index teacher rewards",
+      "create teacher rewards",
+      "create teacher deductions",
+      "create bug reports",
+      "index circle reports"
+    ],
+    "abilities": {
+      "can_access_dashboard": false,
+      "can_access_mobile_app": true,
+      "can_view_students": true,
+      "can_create_students": false,
+      "can_update_students": false,
+      "can_delete_students": false,
+      "can_enroll_students": false,
+      "can_take_attendance": true,
+      "can_update_attendance": true,
+      "can_view_attendance": true,
+      "can_create_recitation": true,
+      "can_update_recitation": true,
+      "can_delete_recitation": true,
+      "can_view_recitations": true,
+      "can_create_juz_exam": false,
+      "can_update_juz_exam": false,
+      "can_delete_juz_exam": false,
+      "can_create_awqaf_exam": false,
+      "can_view_guardian_links": false,
+      "can_manage_guardian_links": false,
+      "can_view_recitation_helpers": false,
+      "can_manage_recitation_helpers": false,
+      "can_update_awqaf_exam": false,
+      "can_view_points": false,
+      "can_create_manual_points": false,
+      "can_update_manual_points": false,
+      "can_delete_manual_points": false,
+      "can_view_reports": false,
+      "can_manage_cycles": false,
+      "can_manage_circles": false,
+      "can_manage_users": false,
+      "can_manage_admins": false,
+      "can_manage_roles": false,
+      "can_assign_roles": false,
+      "can_view_audit_logs": false,
+      "can_view_rewards": true,
+      "can_grant_rewards": true,
+      "can_reverse_rewards": false,
+      "can_manage_reward_policy": false,
+      "can_view_deductions": false,
+      "can_deduct_points": true,
+      "can_reverse_deductions": false,
+      "can_manage_deduction_policy": false,
+      "can_handle_objections": false,
+      "can_report_bugs": true,
+      "can_review_bug_reports": false,
+      "can_manage_points_years": false,
+      "can_close_points_years": false
+    },
+    "features": {
+      "dashboard": false,
+      "dashboard_users": false,
+      "dashboard_admins": false,
+      "dashboard_students": true,
+      "dashboard_circles": true,
+      "dashboard_cycles": false,
+      "dashboard_points": false,
+      "dashboard_manual_points": false,
+      "dashboard_reports": false,
+      "dashboard_scoring": false,
+      "dashboard_roles": false,
+      "dashboard_audit_logs": false,
+      "dashboard_rewards": false,
+      "dashboard_deductions": false,
+      "dashboard_bug_reports": false,
+      "dashboard_points_years": false,
+      "mobile_app": true,
+      "mobile_my_circles": true,
+      "mobile_attendance": true,
+      "mobile_recitation": true,
+      "mobile_recitations": true,
+      "mobile_examiner": false,
+      "mobile_student_profile": true,
+      "mobile_rewards": true,
+      "mobile_deductions": true,
+      "mobile_helper_recitation": true
+    },
+    "active_cycle": {
+      "id": 2,
+      "name": "الدورة الشتوية 2026",
+      "starts_at": "2026-10-01",
+      "ends_at": "2027-02-28",
+      "status": "active",
+      "points_year_id": 1
+    },
+    "active_points_year": {
+      "id": 1,
+      "name": "2026 – 2027"
+    },
+    "circles": [
+      {
+        "id": 1,
+        "name": "حلقة النور",
+        "teacher_role": "main",
+        "category_id": 1,
+        "schedules": [
+          {
+            "id": 1,
+            "day_of_week": "thursday",
+            "start_time": "16:00",
+            "end_time": "17:30",
+            "label": "بعد العصر"
+          }
+        ],
+        "students": [
+          {
+            "id": 1,
+            "full_name": "أنس الخطيب",
+            "public_code": "STU-ANAS0001",
+            "status": "active",
+            "joined_at": "2026-10-01",
+            "points_total": 180
+          },
+          {
+            "id": 3,
+            "full_name": "زيد المصري",
+            "public_code": "STU-ZAID0003",
+            "status": "active",
+            "joined_at": "2026-10-01",
+            "points_total": 5
+          },
+          {
+            "id": 2,
+            "full_name": "عمر الحلبي",
+            "public_code": "STU-OMAR0002",
+            "status": "active",
+            "joined_at": "2026-10-01",
+            "points_total": 28
+          }
+        ]
+      }
+    ],
+    "recent_sessions": [
+      {
+        "id": 2,
+        "client_uuid": null,
+        "circle_id": 1,
+        "date": "2026-12-23",
+        "status": "submitted",
+        "updated_at": "2026-12-24T14:00:00+00:00",
+        "records": [
+          {
+            "id": 5,
+            "client_uuid": null,
+            "student_id": 1,
+            "status": "present",
+            "note": null,
+            "updated_at": "2026-12-24T14:00:00+00:00",
+            "updated_by": null
+          },
+          {
+            "id": 6,
+            "client_uuid": null,
+            "student_id": 2,
+            "status": "late",
+            "note": "تأخر 15 دقيقة",
+            "updated_at": "2026-12-24T14:00:00+00:00",
+            "updated_by": null
+          },
+          {
+            "id": 7,
+            "client_uuid": null,
+            "student_id": 3,
+            "status": "absent",
+            "note": null,
+            "updated_at": "2026-12-24T14:00:00+00:00",
+            "updated_by": null
+          },
+          {
+            "id": 8,
+            "client_uuid": null,
+            "student_id": 7,
+            "status": "absent",
+            "note": null,
+            "updated_at": "2026-12-24T14:00:00+00:00",
+            "updated_by": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "client_uuid": null,
+        "circle_id": 1,
+        "date": "2026-12-22",
+        "status": "submitted",
+        "updated_at": "2026-12-24T14:00:00+00:00",
+        "records": [
+          {
+            "id": 1,
+            "client_uuid": null,
+            "student_id": 1,
+            "status": "absent",
+            "note": null,
+            "updated_at": "2026-12-24T14:00:00+00:00",
+            "updated_by": null
+          },
+          {
+            "id": 2,
+            "client_uuid": null,
+            "student_id": 2,
+            "status": "present",
+            "note": null,
+            "updated_at": "2026-12-24T14:00:00+00:00",
+            "updated_by": null
+          },
+          {
+            "id": 3,
+            "client_uuid": null,
+            "student_id": 3,
+            "status": "present",
+            "note": null,
+            "updated_at": "2026-12-24T14:00:00+00:00",
+            "updated_by": null
+          },
+          {
+            "id": 4,
+            "client_uuid": null,
+            "student_id": 7,
+            "status": "absent",
+            "note": null,
+            "updated_at": "2026-12-24T14:00:00+00:00",
+            "updated_by": null
+          }
+        ]
+      }
+    ],
+    "recent_recitations": [
+      {
+        "id": 3,
+        "client_uuid": null,
+        "circle_id": 1,
+        "student_id": 2,
+        "teacher_id": 3,
+        "recitation_type": "pages",
+        "from_page": 582,
+        "from_half": null,
+        "to_page": 583,
+        "to_half": null,
+        "surah_id": null,
+        "from_ayah": null,
+        "to_ayah": null,
+        "pages_count": 2,
+        "rating": "good",
+        "points_awarded": 20,
+        "recited_at": "2026-12-24",
+        "notes": null,
+        "updated_at": "2026-12-24T14:00:00+00:00"
+      },
+      {
+        "id": 2,
+        "client_uuid": null,
+        "circle_id": 1,
+        "student_id": 1,
+        "teacher_id": 3,
+        "recitation_type": "pages",
+        "from_page": 4,
+        "from_half": null,
+        "to_page": 5,
+        "to_half": null,
+        "surah_id": null,
+        "from_ayah": null,
+        "to_ayah": null,
+        "pages_count": 2,
+        "rating": "very_good",
+        "points_awarded": 30,
+        "recited_at": "2026-12-24",
+        "notes": null,
+        "updated_at": "2026-12-24T14:00:00+00:00"
+      },
+      {
+        "id": 1,
+        "client_uuid": null,
+        "circle_id": 1,
+        "student_id": 1,
+        "teacher_id": 2,
+        "recitation_type": "pages",
+        "from_page": 1,
+        "from_half": null,
+        "to_page": 3,
+        "to_half": null,
+        "surah_id": null,
+        "from_ayah": null,
+        "to_ayah": null,
+        "pages_count": 3,
+        "rating": "excellent",
+        "points_awarded": 60,
+        "recited_at": "2026-12-23",
+        "notes": null,
+        "updated_at": "2026-12-24T14:00:00+00:00"
+      }
+    ],
+    "config": {
+      "max_op_age_days": 7,
+      "max_batch_size": 100
+    }
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

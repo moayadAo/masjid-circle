@@ -1,8 +1,5 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
-/// Big primary action to launch the QR scanner.
-/// Wire [onTap] to your scanner package of choice (e.g. mobile_scanner),
-/// then feed the decoded string into ExaminerStudentsCubit.lookupByBarcode.
 class QrScanButton extends StatelessWidget {
   final VoidCallback onTap;
 
@@ -11,7 +8,7 @@ class QrScanButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColor.primary,
+      color: context.colors.primary,
       borderRadius: BorderRadius.circular(16.r),
       child: InkWell(
         borderRadius: BorderRadius.circular(16.r),
@@ -25,12 +22,12 @@ class QrScanButton extends StatelessWidget {
                 width: 64.w,
                 height: 64.w,
                 decoration: BoxDecoration(
-                  color: AppColor.primaryContainer,
+                  color: context.colors.onPrimary.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.qr_code_scanner_rounded,
-                  color: AppColor.onPrimaryContainer,
+                  color: context.colors.onPrimary,
                   size: 36.sp,
                 ),
               ),
@@ -39,14 +36,14 @@ class QrScanButton extends StatelessWidget {
                 'بدء مسح QR',
                 style: AppTextStyle.headlineMd(
                   context,
-                ).copyWith(color: AppColor.onPrimary),
+                ).copyWith(color: context.colors.onPrimary),
               ),
               4.sbH,
               Text(
-                'امسح بطاقة الطالب لبدء الاختبار فوراً',
+                'امسح بطاقة الطالب للاختبار أو التسميع',
                 style: AppTextStyle.labelLg(
                   context,
-                  AppColor.onPrimary.withOpacity(0.8),
+                  context.colors.onPrimary,
                   13,
                 ),
               ),

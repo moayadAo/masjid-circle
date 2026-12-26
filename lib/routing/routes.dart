@@ -2,6 +2,7 @@ class Routes {
   // Auth
   static const splash = '/';
   static const login = '/login';
+  static const noAccess = '/no-access';
 
   // Main Teacher
   static const generalRecitation = '/general-recitation';
@@ -9,22 +10,46 @@ class Routes {
   static const recitationForm = '/recitation-form';
   static const myCircles = '/my-circles';
   static const circleDetails = '/my-circles/:circleId';
+  static const helperCircle = '/helper-circles/:circleId';
   static const attendanceSession = '/attendance-session/:sessionId';
 
-  // Assistant Teacher
-  static const assistantHome = '/assistant-home';
-
   // Helpers
-  static String circleDetailsPath(int circleId) => '/my-circles/$circleId';
+  static String circleDetailsPath(int circleId, {String? tab}) =>
+      '/my-circles/$circleId${tab == null ? '' : '?tab=$tab'}';
 
-  static String attendanceSessionPath(int sessionId) =>
-      '/attendance-session/$sessionId';
+  static String helperCirclePath(int circleId) => '/helper-circles/$circleId';
+
+  static String attendanceSessionPath(String localId) =>
+      '/attendance-session/$localId';
 
   static const studentProfile = '/student/:studentId';
   static String studentProfilePath(int studentId) => '/student/$studentId';
 
+  static const studentExams = '/student/:studentId/exams';
+  static String studentExamsPath(int studentId) => '/student/$studentId/exams';
+
+  // Points
+  static const pointsLedger = '/student/:studentId/points';
+  static String pointsLedgerPath(int studentId) => '/student/$studentId/points';
+  static const rewardGrants = '/circles/:circleId/rewards';
+  static String rewardGrantsPath(int circleId) => '/circles/$circleId/rewards';
+
+  // Reports
+  static const studentReport = '/circles/:circleId/students/:studentId/report';
+  static String studentReportPath(int circleId, int studentId) =>
+      '/circles/$circleId/students/$studentId/report';
+
+  // Saves on their way to the server
+  static const syncCenter = '/sync-center';
+
+  static const notifications = '/notifications';
+
+  // Problem reports
+  static const bugReports = '/bug-reports';
+  static const newBugReport = '/bug-reports/new';
+
   // Examiner
   static const examinerHome = '/examiner-home';
   static const studentJuzExams = '/examiner-students/:studentId/juz-exams';
-  static const juzExamForm = '/juz-exam-form';
+  static const examForm = '/exam-form';
 }

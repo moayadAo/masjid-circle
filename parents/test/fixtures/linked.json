@@ -1,0 +1,46 @@
+{
+    "data": {
+        "children": [
+            {
+                "id": 1,
+                "name": "أنس الخطيب",
+                "status": "active",
+                "relationship": "father",
+                "relationship_label": "الأب",
+                "circle": {
+                    "id": 1,
+                    "name": "حلقة النور",
+                    "teacher_name": "الأستاذ أحمد"
+                },
+                "cycle": {
+                    "id": 2,
+                    "name": "الدورة الشتوية 2026"
+                },
+                "points_total": 180,
+                "attendance_rate_30d": 50
+            },
+            {
+                "id": 2,
+                "name": "عمر الحلبي",
+                "status": "active",
+                "relationship": "father",
+                "relationship_label": "الأب",
+                "circle": {
+                    "id": 1,
+                    "name": "حلقة النور",
+                    "teacher_name": "الأستاذ أحمد"
+                },
+                "cycle": {
+                    "id": 2,
+                    "name": "الدورة الشتوية 2026"
+                },
+                "points_total": 28,
+                "attendance_rate_30d": 100
+            }
+        ]
+    },
+    "status": true,
+    "message": "تم ربط الطالب بحسابك.",
+    "code": 201,
+    "meta": []
+}

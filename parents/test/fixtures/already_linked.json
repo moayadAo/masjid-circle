@@ -1,0 +1,12 @@
+{
+    "data": {
+        "code": [
+            "هذا الطالب مرتبط بحسابك مسبقاً."
+        ]
+    },
+    "status": false,
+    "message": "هذا الطالب مرتبط بحسابك مسبقاً.",
+    "code": 422,
+    "meta": [],
+    "error_code": "guardian_already_linked"
+}

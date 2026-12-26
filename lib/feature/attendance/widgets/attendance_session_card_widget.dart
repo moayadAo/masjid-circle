@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/widgets/sync_mark_chip.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class AttendanceSessionCardWidget extends StatelessWidget {
   final AttendanceSessionModel session;
@@ -12,46 +12,56 @@ class AttendanceSessionCardWidget extends StatelessWidget {
     required this.onTap,
   });
 
-  Color get _accentColor {
+  Color _accentColor(BuildContext context) {
     return switch (session.status) {
-      'submitted' => AppColor.primaryContainer,
-      'draft' => AppColor.tertiary,
-      'locked' => AppColor.outline,
-      _ => AppColor.outline,
+      'submitted' => context.colors.primary,
+      'draft' => context.colors.accentStrong,
+      'locked' => context.colors.mutedForeground,
+      _ => context.colors.mutedForeground,
     };
   }
 
-  (String, Color, Color) get _badgeConfig {
+  (String, Color, Color) _badgeConfig(BuildContext context) {
     return switch (session.status) {
       'submitted' => (
         'تم التسليم',
-        AppColor.secondaryContainer,
-        AppColor.secondary,
+        context.colors.primarySurface,
+        context.colors.primary,
       ),
       'draft' => (
-        'مسودة',
-        AppColor.tertiaryContainer,
-        AppColor.onTertiaryContainer,
+        session.isDraft ? 'لم تُحفظ بعد' : 'مسودة',
+        context.colors.accentSurface,
+        context.colors.accentStrong,
       ),
-      'locked' => ('مقفلة', AppColor.surfaceVariant, AppColor.outline),
-      _ => (session.statusLabel, AppColor.surfaceVariant, AppColor.outline),
+      'locked' => (
+        'مقفلة',
+        context.colors.muted,
+        context.colors.mutedForeground,
+      ),
+      _ => (
+        session.status,
+        context.colors.muted,
+        context.colors.mutedForeground,
+      ),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final (badgeLabel, badgeBg, badgeText) = _badgeConfig;
+    final (badgeLabel, badgeBg, badgeText) = _badgeConfig(context);
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColor.surfaceContainerLowest,
+          color: context.colors.card,
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: Border(right: BorderSide(color: _accentColor, width: 4)),
+          border: Border(
+            right: BorderSide(color: _accentColor(context), width: 4),
+          ),
           boxShadow: [
             BoxShadow(
-              color: AppColor.primary.withOpacity(0.05),
+              color: context.colors.primary.withValues(alpha: 0.05),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -65,25 +75,13 @@ class AttendanceSessionCardWidget extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      '#${session.id}',
-                      style: AppTextStyle.labelLg(
-                        context,
-                        AppColor.primary,
-                        null,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      session.date,
-                      style: AppTextStyle.headlineMd(
-                        context,
-                      ).copyWith(color: AppColor.primary, fontSize: 16),
-                    ),
-                  ],
+                Text(
+                  session.date,
+                  style: AppTextStyle.headlineMd(
+                    context,
+                  ).copyWith(color: context.colors.primary, fontSize: 16),
                 ),
+
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
@@ -103,37 +101,21 @@ class AttendanceSessionCardWidget extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: AppSpacing.sm),
-
-            // ── Meta row ─────────────────────────────────────
-            Row(
-              children: [
-                Expanded(
-                  child: _MetaItem(
-                    icon: Icons.person_outline,
-                    text: session.openedBy.name,
-                  ),
-                ),
-                //! add it when the info of number of student we are own
-                // Expanded(
-                //   child: _MetaItem(
-                //     icon: Icons.groups_outlined,
-                //     text:
-                //         '${session.recordsCount ?? session.records.length} طلاب',
-                //   ),
-                // ),
-              ],
-            ),
+            if (session.openedBy != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _MetaItem(icon: Icons.person_outline, text: session.openedBy!),
+            ],
+            SyncMarkChip(mark: session.sync),
 
             // ── Notes ─────────────────────────────────────────
             if (session.notes != null && session.notes!.isNotEmpty) ...[
               const Divider(height: AppSpacing.md),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.notes_outlined,
                     size: AppIconSize.sm,
-                    color: AppColor.outline,
+                    color: context.colors.mutedForeground,
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Expanded(
@@ -141,7 +123,7 @@ class AttendanceSessionCardWidget extends StatelessWidget {
                       session.notes!,
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.outline,
+                        context.colors.mutedForeground,
                         null,
                       ),
                       maxLines: 1,
@@ -167,14 +149,14 @@ class _MetaItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: AppIconSize.sm, color: AppColor.outline),
+        Icon(icon, size: AppIconSize.sm, color: context.colors.mutedForeground),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
           child: Text(
             text,
             style: AppTextStyle.bodyMd(
               context,
-            ).copyWith(color: AppColor.outline),
+            ).copyWith(color: context.colors.mutedForeground),
             overflow: TextOverflow.ellipsis,
           ),
         ),

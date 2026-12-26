@@ -18,9 +18,121 @@ The target users are teachers and assistant teachers, many of whom may not be hi
 
 The application is Arabic-first and all interfaces must be fully RTL.
 
+The parents' app is in [parents/](parents/README.md).
+
 ---
 
 # Release Notes
+
+## Version 1.15.0
+
+Needs the V1.2 server.
+
+* New app id, `com.alzahraa.masjidteachers`. A test build installed before is another app now: send its waiting work, then remove it
+* مظهر داكن يتبع إعداد الهاتف
+* ألوان التطبيق هي ألوان لوحة التحكم نفسها، من مصدر واحد
+* رسائل التنبيه أوضح للقراءة
+* Shared pictures of reports stay light on every phone
+* The name, logo and font are unchanged until the management chooses the identity
+
+## Version 1.14.0
+
+Needs the V1.2 server.
+
+* الشاشة الرئيسية تقول ما بقي من عمل اليوم: درس اليوم، وهل أُخذ الحضور، وأزرار مباشرة للحضور والتسميع
+* الحضور بأزرار كبيرة عليها أسماؤها، و«الكل حاضر» بلمسة مع إمكان التراجع، والأعداد وزر الحفظ ظاهرة دائمًا
+* الضغط على الطالب يفتح التسميع مباشرة، وملفه من أيقونة بجانبه
+* نموذج التسميع يعرض آخر ما سمّعه الطالب، ويكمل من بعده بلمسة، وزر الحفظ ظاهر دائمًا
+* شكل واحد للأزرار والأشرطة ورسائل الخطأ والشاشات الفارغة في التطبيق كله
+* All text and buttons meet the contrast and size guidelines, also for screen readers
+
+## Version 1.13.0
+
+Needs the V1.2 server. Needs iOS 15 or newer.
+
+* صندوق الإشعارات: يعرف الأستاذ عندما يسمّع أحد طلابه أو يُختبر عند غيره، ويفتح الطالب بلمسة
+* جرس في الشاشات الرئيسية بعدد غير المقروء، وتحديد الكل كمقروء
+* ما حُذف سجله بعد الإشعار يظهر باهتًا ولا يُفتح
+* إشعارات على الهاتف نفسه عند إعداد Firebase للنسخة، وتتوقف عند تسجيل الخروج
+
+## Version 1.12.0
+
+Needs the V1.2 server.
+
+* إبلاغ عن مشكلة من قائمة الشاشات الرئيسية، أو مباشرة من رسالة خطأ الخادم، مع صورة للشاشة
+* التطبيق يرفق وحده الإصدار ونوع الجهاز والشاشة وآخر خطأ، ويعرضها قبل الإرسال
+* دون إنترنت يبقى البلاغ على الجهاز ويُرسل عند عودة الاتصال، وما لم يُرسل لا يضيع
+* «بلاغاتي»: رقم كل بلاغ وحالته
+* تسجيل الخروج صار داخل قائمة «المزيد» في أعلى الشاشة
+
+## Version 1.11.0
+
+Needs the V1.2 server.
+
+* تقارير الحلقة: الحضور والتسميع والاختبارات والنقاط لليوم أو الأسبوع أو الشهر أو الدورة أو فترة يختارها الأستاذ
+* ترتيب الطلاب حسب النقاط أو الحضور أو الصفحات، ومعرفة من لم يسمّع بلمسة واحدة
+* تقرير كل طالب عن الفترة نفسها
+* مشاركة التقرير كصور
+* Dates, marks and percentages keep their order inside Arabic text
+
+## Version 1.10.0
+
+Needs the V1.2 server.
+
+* اختبارات الأوقاف: مجموعة أجزاء بدرجة واسم المختبِر، وتُحفظ دون إنترنت مثل اختبار الجزء
+* الأستاذ يرى اختبارات طلابه: تبويب في الحلقة، وقسم في ملف الطالب
+* المختبر: تعديل الاختبار وحذفه في الدورة الحالية لمن له الصلاحية، وتصحيح اختبار رفضه الخادم
+* تصفية الاختبارات حسب النوع والتقييم والجزء والفترة والترتيب
+* اختبارات الأوقاف تظهر في التقرير اليومي
+* A failed refresh keeps the list that is on screen
+* Errors are shown in full, also with large text
+
+## Version 1.9.0
+
+Needs the V1.2 server.
+
+* رصيد نقاط السنة في قائمة الطلاب وملف الطالب وشاشة التسميع، مع ترتيب القائمة حسب النقاط
+* سجل نقاط الطالب: كم، ولماذا، ومن منحها، مع التصفية حسب النوع والتاريخ
+* منح مكافأة لطالب أو لعدة طلاب معًا ضمن رصيد الأستاذ للفترة، وسجل ما منحه
+* خصم نقاط بسبب واضح وبعد التأكيد، مع إمكان التراجع خلال المدة المسموحة
+* If the answer to a reward or a deduction is lost, only the same save can be repeated, so nothing is given twice
+* The profile, the student list and the points screens fit small phones with large text
+
+## Version 1.8.0
+
+Needs the V1.2 server with circle names for helpers in `/sync/bootstrap`.
+
+* تسميع نصف صفحة في جزأي عم وتبارك
+* تسميع مجموعة آيات من السورة
+* تعديل التسميع وحذفه لمن له الصلاحية، ويعمل دون إنترنت
+* حلقات المساعدة: الأستاذ المساعد يرى الحلقات التي يساعد فيها ويسجل التسميع لطلابها
+* المختبر: البحث بالاسم، والاختبار أو التسميع من القائمة نفسها، وعرض غير النشطين لمن له الصلاحية
+* رسالة واضحة عند مسح بطاقة طالب غير نشط أو مؤرشف أو غير مسجل في الدورة
+* The app now shows its own font (IBM Plex Sans Arabic). Before, most screens used the phone's font
+* Back and forward arrows point the right way in Arabic
+
+## Version 1.7.0
+
+Needs the V1.2 server.
+
+* الحضور والتسميع واختبارات الأجزاء تُحفظ دون إنترنت، وتُرسل وحدها عند عودة الاتصال
+* الحلقات والطلاب وآخر أسبوعين من السجلات تُفتح دون إنترنت
+* مركز المزامنة: ما ينتظر الإرسال، وما رفضه الخادم مع السبب، وما عدّله شخص آخر لاختيار القيمة الصحيحة
+* جلسة الحضور الجديدة تبقى على الجهاز حتى تُحفظ، فلا تظهر الحلقة كلها غائبة أثناء التسجيل
+* تسجيل الخروج يعمل دون إنترنت، وينبّه إلى ما لم يُرسل، ويمسح بيانات الطلاب من الجهاز
+* The sign-in token moved to the phone's secure storage
+
+## Version 1.6.0
+
+Needs the V1.2 server.
+
+* رسائل أخطاء أوضح: كل خطأ يظهر تحت حقله، ولا يُمسح النموذج عند الفشل
+* Screens and buttons follow the permissions set by the management, not the role name
+* A refused action (403) no longer signs the user out; an expired session (401) goes to login
+* Retrying a save after a lost connection never stores it twice
+* Signing in works when there is no active cycle
+* If the day's attendance session is already open, the app offers to open it
+
 
 ## Version 1.3.0
 
@@ -183,6 +295,8 @@ The teacher records:
 
 * Starting page
 * Ending page
+
+In juz Amma and Tabarak (pages 562 to 604) a range can start or end in the middle of a page.
 
 The application calculates page count automatically.
 
@@ -369,3 +483,51 @@ Key design principles:
 The application should feel calm, trustworthy, and easy to use, even for users with limited technical experience.
 
 The most important UX objective is reducing the number of taps and decisions required to complete attendance and recitation tasks.
+
+---
+
+# Development
+
+Standards: [code](docs/STANDARDS.md) · [tests](docs/TESTING.md)
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+```
+
+## Test and production builds
+
+The server is chosen when building:
+
+```bash
+cp env/staging.example.json env/staging.json   # then write the staging address
+flutter run --dart-define-from-file=env/staging.json
+flutter build apk --dart-define-from-file=env/staging.json
+flutter build apk                              # production
+```
+
+### Notifications on the phone (Firebase)
+
+The inbox works without this. To also get notifications on the phone, create one Firebase project and register the apps in it:
+
+1. Android: `com.alzahraa.masjidteachers` and, for staging, `com.alzahraa.masjidteachers.staging`. iPhone: `com.alzahraa.masjidteachers`. The id cannot be changed once the app is in a store.
+2. Copy the values from the console's `google-services.json` and `GoogleService-Info.plist` into the `FIREBASE_…` lines of `env/staging.json`. The files themselves are not needed. A production build needs the same lines: `flutter build apk --dart-define-from-file=env/production.json`.
+3. iPhone only: upload an APNs key to Firebase, and turn on *Push Notifications* for the Runner target in Xcode.
+4. The service-account key goes on the server only (`FIREBASE_CREDENTIALS`). Never put it in the app.
+
+A build without these lines has no push, and everything else works.
+
+On Android a staging build is a separate app named «أثر تجريبي», installed next to the real one, with a «تجريبي» ribbon on every screen. On iPhone it has the ribbon but replaces the real app.
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| Which server | `packages/masjid_core/lib/env/app_env.dart` |
+| Every request failure, as one type | `packages/masjid_core/lib/error/failure.dart` |
+| Reaction to 401 and 403 | `lib/feature/auth/session/session_coordinator.dart` |
+| What the user may do | `UserSession.access`, `AccessBuilder` |
+| Which screen needs which permission | `lib/routing/route_access.dart` |
+| Notifications from Firebase | `lib/feature/notifications/data/push/` |
+| No duplicate saves | `packages/masjid_core/lib/network/submission_key.dart` |

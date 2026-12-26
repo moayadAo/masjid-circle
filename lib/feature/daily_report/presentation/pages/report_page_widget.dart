@@ -3,12 +3,10 @@
 // One "page" of the daily report. Rendered off-screen via RepaintBoundary
 // for image capture. Fixed width 800px to produce a clean high-res image.
 
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
-
-import '../../widgets/report_student_row.dart';
-import '../../widgets/report_table_header_row.dart';
+import 'package:masjid/feature/daily_report/widgets/report_student_row.dart';
+import 'package:masjid/feature/daily_report/widgets/report_table_header_row.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// Width used for all off-screen report renders.
 const double kReportWidth = 800.0;
@@ -37,7 +35,7 @@ class ReportPageWidget extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Container(
         width: kReportWidth,
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -88,7 +86,7 @@ class _ReportHeader extends StatelessWidget {
               Text(
                 'تقرير التسميع اليومي',
                 style: AppTextStyle.headlineMd(context).copyWith(
-                  color: AppColor.primaryContainer,
+                  color: context.colors.primary,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                 ),
@@ -97,7 +95,7 @@ class _ReportHeader extends StatelessWidget {
               Text(
                 'إلهي أنت مقصودي ورضاك مطلوبي',
                 style: AppTextStyle.bodyMd(context).copyWith(
-                  color: AppColor.onSurfaceVariant,
+                  color: context.colors.mutedForeground,
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
                 ),
@@ -110,9 +108,11 @@ class _ReportHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColor.surfaceContainerLow,
+            color: context.colors.muted,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColor.outlineVariant.withOpacity(0.4)),
+            border: Border.all(
+              color: context.colors.border.withValues(alpha: 0.4),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -136,13 +136,17 @@ class _MetaRow extends StatelessWidget {
       children: [
         Text(
           '$label: ',
-          style: AppTextStyle.labelLg(context, AppColor.onSurfaceVariant, 11),
+          style: AppTextStyle.labelLg(
+            context,
+            context.colors.mutedForeground,
+            11,
+          ),
         ),
         Text(
           value,
           style: AppTextStyle.labelLg(
             context,
-            AppColor.onSurface,
+            context.colors.foreground,
             11,
           ).copyWith(fontWeight: FontWeight.w700),
         ),
@@ -164,9 +168,9 @@ class _InfoSummaryBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColor.outlineVariant.withOpacity(0.4)),
+        border: Border.all(color: context.colors.border.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
@@ -192,14 +196,18 @@ class _SummaryItem extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTextStyle.labelLg(context, AppColor.onSurfaceVariant, 11),
+            style: AppTextStyle.labelLg(
+              context,
+              context.colors.mutedForeground,
+              11,
+            ),
           ),
           const SizedBox(height: 3),
           Text(
             value,
             style: AppTextStyle.headlineMd(
               context,
-            ).copyWith(color: AppColor.primaryContainer, fontSize: 15),
+            ).copyWith(color: context.colors.primary, fontSize: 15),
           ),
         ],
       ),
@@ -214,7 +222,7 @@ class _SummaryDivider extends StatelessWidget {
       width: 1,
       height: 36,
       margin: const EdgeInsets.symmetric(horizontal: 12),
-      color: AppColor.outlineVariant.withOpacity(0.4),
+      color: context.colors.border.withValues(alpha: 0.4),
     );
   }
 }
@@ -230,7 +238,7 @@ class _ReportTable extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColor.outlineVariant.withOpacity(0.4)),
+        border: Border.all(color: context.colors.border.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -268,11 +276,19 @@ class _ReportFooter extends StatelessWidget {
       children: [
         Text(
           'إجمالي الطلاب: $totalStudents',
-          style: AppTextStyle.labelLg(context, AppColor.onSurfaceVariant, 11),
+          style: AppTextStyle.labelLg(
+            context,
+            context.colors.mutedForeground,
+            11,
+          ),
         ),
         Text(
           'الصفحة $pageNumber من $totalPages',
-          style: AppTextStyle.labelLg(context, AppColor.onSurfaceVariant, 11),
+          style: AppTextStyle.labelLg(
+            context,
+            context.colors.mutedForeground,
+            11,
+          ),
         ),
       ],
     );

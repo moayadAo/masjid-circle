@@ -1,82 +1,67 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:async';
 
-import '../../data/models/examiner_student_model.dart';
-import '../../data_source/remote/examiner_service.dart';
-import 'examiner_students_state.dart';
+import 'package:dartz/dartz.dart';
+import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
+import 'package:masjid/feature/examiner/data_source/remote/examiner_service.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/paged_list_cubit.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
 
-class ExaminerStudentsCubit extends Cubit<ExaminerStudentsState> {
-  final ExaminerService examinerService;
+/// All students of the mosque, for the examiner. They are on the server only.
+class ExaminerStudentsCubit extends PagedListCubit<ExaminerStudentModel> {
+  ExaminerStudentsCubit({
+    required this.service,
+    this.typingPause = const Duration(milliseconds: 350),
+  });
 
-  ExaminerStudentsCubit({required this.examinerService})
-    : super(ExaminerStudentsInitialState());
+  final ExaminerService service;
 
-  static const int _perPage = 15;
+  /// How long to wait for the next letter before asking the server.
+  final Duration typingPause;
 
+  Timer? _typing;
   String _search = '';
-  String get currentSearch => _search;
+  bool _includeInactive = false;
 
-  final List<ExaminerStudentModel> _lastStudents = [];
-  List<ExaminerStudentModel> get lastStudents => _lastStudents;
+  bool get isSearching => _search.isNotEmpty;
+  bool get includeInactive => _includeInactive;
 
-  int _page = 1;
-  bool _hasMore = true;
-
-  Future<void> loadStudents({String? search, bool loadMore = false}) async {
-    _search = search ?? _search;
-
-    if (!loadMore) {
-      _page = 1;
-      _hasMore = true;
-      _lastStudents.clear();
-      emit(ExaminerStudentsLoadingState());
-    } else {
-      if (!_hasMore) return;
-      emit(ExaminerStudentsLoadingMoreState(students: List.from(_lastStudents)));
-      _page += 1;
-    }
-
-    final result = await examinerService.getStudents(
-      search: _search.isEmpty ? null : _search,
-      page: _page,
-      perPage: _perPage,
-      orderBy: 'full_name',
-    );
-
-    result.fold(
-      (err) {
-        if (loadMore) {
-          _page = _page > 1 ? _page - 1 : 1;
-        }
-        emit(ExaminerStudentsFailureState(errMessage: err));
-      },
-      (paginated) {
-        _lastStudents.addAll(paginated.items);
-        _hasMore = paginated.meta.hasNextPage;
-        emit(
-          ExaminerStudentsSuccessState(
-            students: List.from(_lastStudents),
-            hasMore: _hasMore,
-            meta: paginated.meta,
-          ),
-        );
-      },
-    );
+  void search(String text) {
+    _typing?.cancel();
+    _typing = Timer(typingPause, () {
+      final search = text.trim();
+      if (isClosed || search == _search) return;
+      _search = search;
+      // The old names stay until the answer, so the search box keeps its place.
+      unawaited(refresh(keep: false));
+    });
   }
 
-  Future<void> loadMore() async {
-    await loadStudents(loadMore: true);
+  Future<void> showInactive({required bool show}) {
+    _includeInactive = show;
+    return refresh(keep: false);
   }
 
-  // ── Resolve a student by scanned / typed public_code ─────
-  Future<void> lookupByBarcode(String publicCode) async {
-    if (publicCode.trim().isEmpty) return;
-    emit(ExaminerBarcodeLoadingState());
-    final result = await examinerService.getStudentByBarcode(
-      publicCode: publicCode.trim(),
-    );
-    result.fold(
-      (err) => emit(ExaminerBarcodeFailureState(errMessage: err)),
-      (student) => emit(ExaminerBarcodeSuccessState(student: student)),
-    );
+  @override
+  Future<List<ExaminerStudentModel>?> localItems() async => null;
+
+  @override
+  Future<Either<Failure, PaginatedResult<ExaminerStudentModel>>> fetchPage(
+    int page,
+  ) => service.getStudents(
+    search: _search,
+    includeInactive: _includeInactive,
+    page: page,
+  );
+
+  @override
+  Future<List<ExaminerStudentModel>> withLocalChanges(
+    List<ExaminerStudentModel> server,
+  ) async => server;
+
+  @override
+  Future<void> close() {
+    _typing?.cancel();
+    return super.close();
   }
 }

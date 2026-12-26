@@ -1,8 +1,7 @@
 // report_rating_chip.dart
 
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 enum ReportRating { excellent, veryGood, good, failed }
 
@@ -16,25 +15,25 @@ class ReportRatingChip extends StatelessWidget {
     required this.rating,
   });
 
-  Color get _bg => switch (rating) {
-    ReportRating.excellent => AppColor.tertiaryFixed,
-    ReportRating.veryGood => AppColor.secondaryContainer,
-    ReportRating.good => AppColor.surfaceContainerHigh,
-    ReportRating.failed => AppColor.errorContainer,
+  Color _bg(BuildContext context) => switch (rating) {
+    ReportRating.excellent => context.colors.accentSurface,
+    ReportRating.veryGood => context.colors.primarySurface,
+    ReportRating.good => context.colors.muted,
+    ReportRating.failed => context.colors.dangerSurface,
   };
 
-  Color get _fg => switch (rating) {
-    ReportRating.excellent => AppColor.onTertiaryContainer,
-    ReportRating.veryGood => AppColor.onSecondaryContainer,
-    ReportRating.good => AppColor.onSurface,
-    ReportRating.failed => AppColor.onErrorContainer,
+  Color _fg(BuildContext context) => switch (rating) {
+    ReportRating.excellent => context.colors.accentStrong,
+    ReportRating.veryGood => context.colors.primaryStrong,
+    ReportRating.good => context.colors.foreground,
+    ReportRating.failed => context.colors.dangerStrong,
   };
 
-  Color get _border => switch (rating) {
-    ReportRating.excellent => AppColor.tertiaryFixedDim,
-    ReportRating.veryGood => AppColor.secondaryFixed,
-    ReportRating.good => AppColor.outlineVariant,
-    ReportRating.failed => AppColor.error,
+  Color _border(BuildContext context) => switch (rating) {
+    ReportRating.excellent => context.colors.accentSurface,
+    ReportRating.veryGood => context.colors.primarySurface,
+    ReportRating.good => context.colors.border,
+    ReportRating.failed => context.colors.danger,
   };
 
   IconData? get _icon => switch (rating) {
@@ -86,6 +85,9 @@ class ReportRatingChip extends StatelessWidget {
   }
 
   String _buildLabel() {
+    if (entry.segments.isNotEmpty) {
+      return entry.segments.map((s) => 'ص $s').join('، ');
+    }
     if (entry.recitationType == 'pages' && entry.pages.isNotEmpty) {
       return _buildPagesLabel(entry.pages);
     }
@@ -99,10 +101,9 @@ class ReportRatingChip extends StatelessWidget {
     if (entry.recitationType == 'juz_exam' && entry.juzExams.isNotEmpty) {
       return entry.juzExams
           .map((j) => j.name) // j.nameArabic ?? 'جزء ${j.id}')
-          // j.nameArabic ?? 'جزء ${j.id}')
           .join('، ');
     }
-    return '';
+    return entry.awqafExams.join('، ');
   }
 
   @override
@@ -116,21 +117,21 @@ class ReportRatingChip extends StatelessWidget {
         vertical: 5,
       ),
       decoration: BoxDecoration(
-        color: _bg,
+        color: _bg(context),
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: _border),
+        border: Border.all(color: _border(context)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_icon != null) ...[
-            Icon(_icon, size: 13, color: _fg),
+            Icon(_icon, size: 13, color: _fg(context)),
             const SizedBox(width: 4),
           ],
           Flexible(
             child: Text(
               label,
-              style: AppTextStyle.labelLg(context, _fg, 11),
+              style: AppTextStyle.labelLg(context, _fg(context), 11),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

@@ -4,9 +4,8 @@
 // Personal Info, Guardian Info, Contact Info.
 // The accent strip on the right edge uses a customisable color.
 
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/student_profile/widgets/student_info_card.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// A single labeled row inside a [StudentInfoCard].
 class InfoRow extends StatelessWidget {
@@ -34,19 +33,23 @@ class InfoRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: AppTextStyle.labelLg(context, AppColor.outline, 11),
+                  style: AppTextStyle.labelLg(
+                    context,
+                    context.colors.mutedForeground,
+                    13,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.onSurface, fontSize: 14),
+                  ).copyWith(color: context.colors.foreground, fontSize: 14),
                 ),
               ],
             ),
           ),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
     );

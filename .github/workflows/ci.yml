@@ -1,0 +1,87 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, staging, V1.2]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.44.0, cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+
+  shared:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: packages/masjid_core }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.44.0, cache: true }
+      - run: flutter pub get && (cd ../masjid_test && flutter pub get)
+      - run: dart format --output=none --set-exit-if-changed . ../masjid_test
+      - run: flutter analyze . ../masjid_test
+      - run: flutter test
+
+  parents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: parents }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.44.0, cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
+  # Settings, plugins and permissions of Android are only checked by building.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [".", parents]
+    defaults:
+      run: { working-directory: "${{ matrix.app }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.44.0, cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - run: >
+          flutter build apk --debug
+          --dart-define=FIREBASE_PROJECT_ID=check
+          --dart-define=FIREBASE_ANDROID_APP_ID=1:1:android:1
+          --dart-define=FIREBASE_ANDROID_API_KEY=check
+          --dart-define=FIREBASE_SENDER_ID=1
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.44.0, cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test

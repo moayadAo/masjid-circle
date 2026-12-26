@@ -1,44 +1,32 @@
 // qr_scan_card.dart
 import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-
-import '../../../core/design_app/spacing_system/radius.dart';
-import '../../../core/design_app/spacing_system/spacing.dart';
-import '../../../core/design_app/typography/style_app.dart';
-import '../presentation/pages/qr_scanner_page.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class QrScanCard extends StatelessWidget {
-  final ValueChanged<String> onCodeScanned;
+  final VoidCallback onTap;
 
-  const QrScanCard({super.key, required this.onCodeScanned});
-
-  Future<void> _openScanner(BuildContext context) async {
-    final code = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const QrScannerPage()),
-    );
-    if (code != null && code.isNotEmpty) {
-      onCodeScanned(code);
-    }
-  }
+  const QrScanCard({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => _openScanner(context),
+      onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg.r),
       child: CustomPaint(
         painter: _ViewfinderBorderPainter(
-          dashColor: AppColor.border,
-          cornerColor: AppColor.secondary,
+          dashColor: context.colors.border,
+          cornerColor: context.colors.primary,
           radius: AppRadius.lg.r,
         ),
         child: Container(
           width: double.infinity,
           padding: EdgeInsets.symmetric(vertical: AppSpacing.xl.h),
           decoration: BoxDecoration(
-            color: AppColor.surfaceContainerLow,
+            color: context.colors.muted,
             borderRadius: BorderRadius.circular(AppRadius.lg.r),
           ),
           child: Column(
@@ -47,13 +35,16 @@ class QrScanCard extends StatelessWidget {
               Icon(
                 Icons.qr_code_2_rounded,
                 size: 72.sp,
-                color: AppColor.secondary,
+                color: context.colors.primary,
               ),
               AppSpacing.md.sbH,
               Text(
                 'مسح رمز الطالب',
-                style: AppTextStyle.labelLg(context, AppColor.secondary, 16.sp)
-                    .copyWith(fontWeight: FontWeight.w700),
+                style: AppTextStyle.labelLg(
+                  context,
+                  context.colors.primary,
+                  16.sp,
+                ).copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -109,25 +100,41 @@ class _ViewfinderBorderPainter extends CustomPainter {
       Path()
         ..moveTo(r, len)
         ..lineTo(r, r)
-        ..arcToPoint(Offset(r + r, r), radius: Radius.circular(r), clockwise: true)
+        ..arcToPoint(
+          Offset(r + r, r),
+          radius: Radius.circular(r),
+          clockwise: true,
+        )
         ..lineTo(len, r),
       // Top-right
       Path()
         ..moveTo(w - len, r)
         ..lineTo(w - r, r)
-        ..arcToPoint(Offset(w - r, r + r), radius: Radius.circular(r), clockwise: true)
+        ..arcToPoint(
+          Offset(w - r, r + r),
+          radius: Radius.circular(r),
+          clockwise: true,
+        )
         ..lineTo(w - r, len),
       // Bottom-left
       Path()
         ..moveTo(len, h - r)
         ..lineTo(r, h - r)
-        ..arcToPoint(Offset(r, h - r - r), radius: Radius.circular(r), clockwise: false)
+        ..arcToPoint(
+          Offset(r, h - r - r),
+          radius: Radius.circular(r),
+          clockwise: false,
+        )
         ..lineTo(r, h - len),
       // Bottom-right
       Path()
         ..moveTo(w - r, h - len)
         ..lineTo(w - r, h - r)
-        ..arcToPoint(Offset(w - r - r, h - r), radius: Radius.circular(r), clockwise: false)
+        ..arcToPoint(
+          Offset(w - r - r, h - r),
+          radius: Radius.circular(r),
+          clockwise: false,
+        )
         ..lineTo(w - len, h - r),
     ];
 

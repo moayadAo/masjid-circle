@@ -1,0 +1,8 @@
+{
+    "data": null,
+    "status": false,
+    "message": "العنصر المطلوب غير موجود، ربما حُذف. حدّث الصفحة وأعد المحاولة.",
+    "code": 404,
+    "meta": [],
+    "error_code": "not_found"
+}

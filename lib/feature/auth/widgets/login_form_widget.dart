@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/design_app/spacing_system/icon_sizes.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/feature/auth/widgets/auth_text_field.dart';
 import 'package:masjid/feature/auth/widgets/login_button.dart';
+import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
 
 class LoginFormWidget extends StatefulWidget {
   final GlobalKey<FormState> formKey;
@@ -25,8 +25,6 @@ class LoginFormWidget extends StatefulWidget {
 }
 
 class _LoginFormWidgetState extends State<LoginFormWidget> {
-  // bool _rememberMe = false;
-
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -61,7 +59,7 @@ class _LoginFormWidgetState extends State<LoginFormWidget> {
                     isVisible
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
-                    color: AppColor.outline,
+                    color: context.colors.mutedForeground,
                     size: AppIconSize.md,
                   ),
                 ),
@@ -72,46 +70,6 @@ class _LoginFormWidgetState extends State<LoginFormWidget> {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Remember me + Forgot password
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //   children: [
-          //     // Forgot password
-          //     GestureDetector(
-          //       onTap: () {
-          //         // TODO: navigate to forgot password
-          //       },
-          //       child: Text(
-          //         'نسيت كلمة المرور؟',
-          //         style: AppTextStyle.bodyMd(context).copyWith(
-          //           color: AppColor.primaryContainer,
-          //           decoration: TextDecoration.underline,
-          //         ),
-          //       ),
-          //     ),
-          //     // Remember me
-          //     Row(
-          //       children: [
-          //         Text(
-          //           'تذكرني',
-          //           style: AppTextStyle.bodyMd(
-          //             context,
-          //           ).copyWith(color: AppColor.outline),
-          //         ),
-          //         const SizedBox(width: AppSpacing.xs),
-          //         Checkbox(
-          //           value: _rememberMe,
-          //           onChanged: (v) => setState(() => _rememberMe = v ?? false),
-          //           activeColor: AppColor.primaryContainer,
-          //           shape: RoundedRectangleBorder(
-          //             borderRadius: BorderRadius.circular(AppRadius.xs),
-          //           ),
-          //           side: const BorderSide(color: AppColor.outline),
-          //         ),
-          //       ],
-          //     ),
-          //   ],
-          // ),
           const SizedBox(height: AppSpacing.lg),
 
           // Login button
@@ -119,18 +77,23 @@ class _LoginFormWidgetState extends State<LoginFormWidget> {
             buildWhen: (_, state) =>
                 state is LoginLoadingState ||
                 state is LoginSuccessState ||
-                state is LoginFailureState,
+                state is LoginFailureState ||
+                state is LoginReadyState,
             builder: (context, state) {
+              final coolingDown =
+                  state is LoginFailureState && state.coolingDown;
               return LoginButton(
                 isLoading: state is LoginLoadingState,
-                onPressed: () {
-                  if (widget.formKey.currentState?.validate() ?? false) {
-                    context.read<AuthCubit>().login(
-                      username: widget.usernameController.text.trim(),
-                      password: widget.passwordController.text,
-                    );
-                  }
-                },
+                onPressed: coolingDown
+                    ? null
+                    : () {
+                        if (widget.formKey.currentState?.validate() ?? false) {
+                          context.read<AuthCubit>().login(
+                            username: widget.usernameController.text.trim(),
+                            password: widget.passwordController.text,
+                          );
+                        }
+                      },
               );
             },
           ),

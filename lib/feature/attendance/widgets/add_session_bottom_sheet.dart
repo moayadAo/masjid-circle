@@ -1,10 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_cubit.dart';
-import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_state.dart';
+import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/sync/sync_engine.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/attendance_repository.dart';
+import 'package:masjid/feature/attendance/presentation/cubit/new_session_cubit.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/error/form_failure.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/failure_toast.dart';
+import 'package:masjid_core/widgets/form_errors.dart';
 
+/// Starts a session. Closes with the session to go to, or null if cancelled.
 class AddSessionBottomSheet extends StatefulWidget {
   final int circleId;
 
@@ -16,7 +24,11 @@ class AddSessionBottomSheet extends StatefulWidget {
 
 class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
   final _notesController = TextEditingController();
-  DateTime _selectedDate = DateTime.now();
+  // By the server's clock: the phone's may be wrong.
+  final _today = DateUtils.dateOnly(getIt<SyncEngine>().now().toLocal());
+  late DateTime _selectedDate = _today;
+
+  static const _fields = {'date', 'notes'};
 
   @override
   void dispose() {
@@ -29,38 +41,64 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(2024),
-      lastDate: DateTime.now(),
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: AppColor.primaryContainer,
-            onPrimary: AppColor.onPrimary,
-          ),
-        ),
-        child: child!,
-      ),
+      lastDate: _today,
     );
-    if (picked != null) setState(() => _selectedDate = picked);
+    if (picked == null) return;
+    if (!mounted) return;
+    setState(() => _selectedDate = picked);
+    context.read<NewSessionCubit>().dateChanged();
   }
 
   void _submit() {
-    context.read<AttendanceSessionsCubit>().openSession(
+    context.read<NewSessionCubit>().start(
       circleId: widget.circleId,
-      date: DateFormat('yyyy-MM-dd').format(_selectedDate),
+      date: isoDate(_selectedDate),
       notes: _notesController.text.trim().isEmpty
           ? null
           : _notesController.text.trim(),
     );
   }
 
+  void _onState(BuildContext context, NewSessionState state) {
+    switch (state.result) {
+      case SessionStarted(:final session):
+        Navigator.pop(context, session);
+      case SessionNotStarted(:final failure):
+        if (failure.toast != null) showFailure(context, failure);
+      case SessionExists() || null:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    return BlocConsumer<NewSessionCubit, NewSessionState>(
+      listener: _onState,
+      builder: _buildSheet,
+    );
+  }
+
+  Widget _buildSheet(BuildContext context, NewSessionState state) {
+    final Failure? failure;
+    final AttendanceSessionModel? existing;
+    switch (state.result) {
+      case SessionNotStarted(failure: final f):
+        (failure, existing) = (f, null);
+      case SessionExists(:final session):
+        (failure, existing) = (null, session);
+      case SessionStarted() || null:
+        (failure, existing) = (null, null);
+    }
+    final errors = {
+      ...?failure?.errorsFor(_fields),
+      if (existing != null) 'date': 'توجد جلسة لهذا اليوم في هذه الحلقة.',
+    };
     return Directionality(
       textDirection: .rtl,
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColor.surfaceContainerLowest,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: context.colors.card,
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(AppRadius.xxl),
             topRight: Radius.circular(AppRadius.xxl),
           ),
@@ -77,7 +115,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
               width: 48,
               height: 6,
               decoration: BoxDecoration(
-                color: AppColor.outlineVariant,
+                color: context.colors.border,
                 borderRadius: BorderRadius.circular(AppRadius.xxl),
               ),
             ),
@@ -92,7 +130,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                     'إضافة جلسة حضور جديدة',
                     style: AppTextStyle.headlineMd(
                       context,
-                    ).copyWith(color: AppColor.primary),
+                    ).copyWith(color: context.colors.primary),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -100,51 +138,66 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                     'يرجى تحديد التاريخ وإضافة أي ملاحظات للجلسة',
                     style: AppTextStyle.bodyMd(
                       context,
-                    ).copyWith(color: AppColor.outline),
+                    ).copyWith(color: context.colors.mutedForeground),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.lg),
+
+                  FormFailureBanner(
+                    failure: failure,
+                    visibleFields: _fields,
+                    onRetry: _submit,
+                  ),
 
                   // ── Date picker ─────────────────────────────
                   Text(
                     'التاريخ *',
                     style: AppTextStyle.labelLg(
                       context,
-                      AppColor.outline,
+                      context.colors.mutedForeground,
                       null,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  GestureDetector(
-                    onTap: _pickDate,
-                    child: Container(
-                      height: 56,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF7F3EF),
-                        border: Border.all(color: AppColor.border),
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            DateFormat('yyyy/MM/dd').format(_selectedDate),
-                            style: AppTextStyle.bodyMd(
-                              context,
-                            ).copyWith(color: AppColor.onSurface),
-                          ),
-                          const Icon(
-                            Icons.calendar_today_outlined,
-                            color: AppColor.outline,
-                            size: AppIconSize.sm,
-                          ),
-                        ],
+                  FieldErrorSlot(
+                    error: errors['date'],
+                    child: GestureDetector(
+                      onTap: _pickDate,
+                      child: Container(
+                        height: 56,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.colors.muted,
+                          border: Border.all(color: context.colors.border),
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              isoDate(_selectedDate),
+                              style: AppTextStyle.bodyMd(
+                                context,
+                              ).copyWith(color: context.colors.foreground),
+                            ),
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              color: context.colors.mutedForeground,
+                              size: AppIconSize.sm,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
+                  if (existing != null)
+                    TextButton.icon(
+                      onPressed: () => Navigator.pop(context, existing),
+                      icon: const Icon(Icons.open_in_new_rounded),
+                      label: const Text('فتح الجلسة الموجودة'),
+                    ),
 
                   const SizedBox(height: AppSpacing.md),
 
@@ -153,36 +206,39 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                     'ملاحظات (اختياري)',
                     style: AppTextStyle.labelLg(
                       context,
-                      AppColor.outline,
+                      context.colors.mutedForeground,
                       null,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  TextField(
-                    controller: _notesController,
-                    maxLines: 3,
-                    textAlign: TextAlign.right,
-                    style: AppTextStyle.bodyMd(context),
-                    decoration: InputDecoration(
-                      hintText: 'أدخل أي ملاحظات خاصة بالجلسة...',
-                      hintStyle: AppTextStyle.bodyMd(
-                        context,
-                      ).copyWith(color: AppColor.outline),
-                      filled: true,
-                      fillColor: const Color(0xFFF7F3EF),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColor.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColor.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(
-                          color: AppColor.primaryContainer,
-                          width: 1.5,
+                  FieldErrorSlot(
+                    error: errors['notes'],
+                    child: TextField(
+                      controller: _notesController,
+                      maxLines: 3,
+                      textAlign: TextAlign.right,
+                      style: AppTextStyle.bodyMd(context),
+                      decoration: InputDecoration(
+                        hintText: 'أدخل أي ملاحظات خاصة بالجلسة...',
+                        hintStyle: AppTextStyle.bodyMd(
+                          context,
+                        ).copyWith(color: context.colors.mutedForeground),
+                        filled: true,
+                        fillColor: context.colors.muted,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          borderSide: BorderSide(color: context.colors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          borderSide: BorderSide(color: context.colors.border),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          borderSide: BorderSide(
+                            color: context.colors.primary,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),
@@ -191,54 +247,11 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                   const SizedBox(height: AppSpacing.lg),
 
                   // ── Submit button ────────────────────────────
-                  BlocConsumer<
-                    AttendanceSessionsCubit,
-                    AttendanceSessionsState
-                  >(
-                    listener: (context, state) {
-                      if (state is OpenSessionSuccessState) {
-                        Navigator.pop(context);
-                      }
-                      if (state is OpenSessionFailureState) {
-                        AppToast.error(context, state.errMessage);
-                      }
-                    },
-                    buildWhen: (_, state) =>
-                        state is OpenSessionLoadingState ||
-                        state is OpenSessionSuccessState ||
-                        state is OpenSessionFailureState,
-                    builder: (context, state) {
-                      final isLoading = state is OpenSessionLoadingState;
-                      return SizedBox(
-                        height: 60,
-                        child: ElevatedButton.icon(
-                          onPressed: isLoading ? null : _submit,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColor.primaryContainer,
-                            foregroundColor: AppColor.onPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(AppRadius.xl),
-                            ),
-                          ),
-                          icon: isLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    color: AppColor.onPrimary,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.add_circle_outline),
-                          label: Text(
-                            'إنشاء الجلسة',
-                            style: AppTextStyle.headlineMd(
-                              context,
-                            ).copyWith(color: AppColor.onPrimary, fontSize: 16),
-                          ),
-                        ),
-                      );
-                    },
+                  AppButton(
+                    label: 'بدء التسجيل',
+                    icon: Icons.add_circle_outline,
+                    loading: state.starting,
+                    onPressed: _submit,
                   ),
 
                   const SizedBox(height: AppSpacing.sm),
@@ -250,7 +263,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                       'إلغاء',
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.outline,
+                        context.colors.mutedForeground,
                         null,
                       ),
                     ),

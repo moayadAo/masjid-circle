@@ -1,11 +1,10 @@
 // surah_search_field.dart
 import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-
-import '../../../../core/design_app/spacing_system/icon_sizes.dart';
-import '../../../../core/design_app/spacing_system/radius.dart';
-import '../../../../core/design_app/typography/style_app.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class SurahSearchField extends StatelessWidget {
   final TextEditingController controller;
@@ -28,15 +27,14 @@ class SurahSearchField extends StatelessWidget {
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: AppColor.surfaceContainerLow,
+        fillColor: context.colors.muted,
         hintText: 'ابحث عن سورة...',
-        hintStyle: AppTextStyle.bodyMd(context).copyWith(
-          color: AppColor.outline,
-          fontSize: 14.sp,
-        ),
+        hintStyle: AppTextStyle.bodyMd(
+          context,
+        ).copyWith(color: context.colors.mutedForeground, fontSize: 14.sp),
         prefixIcon: Icon(
           Icons.search_rounded,
-          color: AppColor.outline,
+          color: context.colors.mutedForeground,
           size: AppIconSize.md.sp,
         ),
         border: OutlineInputBorder(
@@ -49,7 +47,7 @@ class SurahSearchField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md.r),
-          borderSide: const BorderSide(color: AppColor.primary, width: 1.2),
+          borderSide: BorderSide(color: context.colors.primary, width: 1.2),
         ),
       ),
     );

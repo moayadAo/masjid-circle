@@ -1,53 +1,23 @@
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
+import 'package:masjid/core/sync/save_outcome.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid_core/error/failure.dart';
 
-abstract class AttendanceDetailState {}
+enum AttendanceStep { loading, ready, saving, saved, discarded }
 
-class AttendanceDetailInitialState extends AttendanceDetailState {}
+class AttendanceDetailState {
+  const AttendanceDetailState({
+    this.step = AttendanceStep.loading,
+    this.session,
+    this.loadFailure,
+    this.outcome,
+  });
 
-// ── Load session ──────────────────────────────────────────
-class LoadSessionLoadingState extends AttendanceDetailState {}
+  final AttendanceStep step;
 
-class LoadSessionSuccessState extends AttendanceDetailState {
-  final AttendanceSessionModel session;
-  LoadSessionSuccessState({required this.session});
-}
+  /// As marked on screen.
+  final AttendanceSessionModel? session;
+  final Failure? loadFailure;
 
-class LoadSessionFailureState extends AttendanceDetailState {
-  final String errMessage;
-  LoadSessionFailureState({required this.errMessage});
-}
-
-// ── Local record status changed (optimistic UI) ───────────
-class RecordStatusChangedState extends AttendanceDetailState {
-  final AttendanceSessionModel session;
-  RecordStatusChangedState({required this.session});
-}
-
-// ── Submit bulk records ───────────────────────────────────
-class SubmitRecordsLoadingState extends AttendanceDetailState {}
-
-class SubmitRecordsSuccessState extends AttendanceDetailState {
-  final AttendanceSessionModel session;
-  SubmitRecordsSuccessState({required this.session});
-}
-
-class SubmitRecordsFailureState extends AttendanceDetailState {
-  final String errMessage;
-  SubmitRecordsFailureState({required this.errMessage});
-}
-
-// ── Update single record ──────────────────────────────────
-class UpdateRecordLoadingState extends AttendanceDetailState {
-  final int recordId;
-  UpdateRecordLoadingState({required this.recordId});
-}
-
-class UpdateRecordSuccessState extends AttendanceDetailState {
-  final AttendanceRecordModel record;
-  UpdateRecordSuccessState({required this.record});
-}
-
-class UpdateRecordFailureState extends AttendanceDetailState {
-  final String errMessage;
-  UpdateRecordFailureState({required this.errMessage});
+  /// What became of the last save.
+  final SaveOutcome? outcome;
 }

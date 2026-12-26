@@ -1,13 +1,12 @@
 // surah_recitation_tab.dart
 import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-
-import '../../../../core/design_app/spacing_system/icon_sizes.dart';
-import '../../../../core/design_app/spacing_system/radius.dart';
-import '../../../../core/design_app/spacing_system/spacing.dart';
-import '../../../../core/design_app/typography/style_app.dart';
-import '../../data/models/surah_model.dart';
+import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class SurahRecitationTab extends StatelessWidget {
   final SurahModel? selectedSurah;
@@ -31,15 +30,15 @@ class SurahRecitationTab extends StatelessWidget {
           vertical: AppSpacing.md.h,
         ),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colors.card,
           borderRadius: BorderRadius.circular(AppRadius.md.r),
-          border: Border.all(color: AppColor.border),
+          border: Border.all(color: context.colors.border),
         ),
         child: Row(
           children: [
             Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: AppColor.outline,
+              color: context.colors.mutedForeground,
               size: AppIconSize.md.sp,
             ),
             Expanded(
@@ -48,14 +47,14 @@ class SurahRecitationTab extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: AppTextStyle.labelLg(
                   context,
-                  selectedSurah == null ? AppColor.outline : null,
+                  selectedSurah == null ? context.colors.mutedForeground : null,
                   15.sp,
                 ),
               ),
             ),
             Icon(
               Icons.menu_book_rounded,
-              color: AppColor.secondary,
+              color: context.colors.primary,
               size: AppIconSize.md.sp,
             ),
           ],

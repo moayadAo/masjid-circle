@@ -1,41 +1,22 @@
-// student_profile_header.dart
-
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_detail_model.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/student_status_badge.dart';
 
 class StudentProfileHeader extends StatelessWidget {
   final StudentDetailModel student;
-  final VoidCallback? onRecitationTap;
 
-  const StudentProfileHeader({
-    super.key,
-    required this.student,
-    this.onRecitationTap,
-  });
+  const StudentProfileHeader({super.key, required this.student});
 
-  Color get _statusBg => switch (student.status) {
-    'active' => AppColor.secondaryContainer,
-    'inactive' => AppColor.surfaceVariant,
-    _ => AppColor.errorContainer,
+  Color _avatarBg(BuildContext context) => switch (student.status) {
+    'active' => context.colors.primarySurface,
+    'inactive' => context.colors.muted,
+    _ => context.colors.dangerSurface,
   };
 
-  Color get _statusFg => switch (student.status) {
-    'active' => AppColor.secondary,
-    'inactive' => AppColor.outline,
-    _ => AppColor.error,
-  };
-
-  Color get _avatarBg => switch (student.status) {
-    'active' => AppColor.primaryFixed,
-    'inactive' => AppColor.surfaceVariant,
-    _ => AppColor.errorContainer,
-  };
-
-  Color get _avatarFg => switch (student.status) {
-    'active' => AppColor.primary,
-    'inactive' => AppColor.outline,
-    _ => AppColor.error,
+  Color _avatarFg(BuildContext context) => switch (student.status) {
+    'active' => context.colors.primary,
+    'inactive' => context.colors.mutedForeground,
+    _ => context.colors.danger,
   };
 
   @override
@@ -43,11 +24,11 @@ class StudentProfileHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primary.withOpacity(0.06),
+            color: context.colors.primary.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -60,10 +41,10 @@ class StudentProfileHeader extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: _avatarBg,
+              color: _avatarBg(context),
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppColor.primaryContainer.withOpacity(0.2),
+                color: context.colors.primary.withValues(alpha: 0.2),
                 width: 2,
               ),
             ),
@@ -72,7 +53,7 @@ class StudentProfileHeader extends StatelessWidget {
               student.avatarLetter,
               style: AppTextStyle.headlineMd(
                 context,
-              ).copyWith(color: _avatarFg, fontSize: 28),
+              ).copyWith(color: _avatarFg(context), fontSize: 28),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -86,7 +67,7 @@ class StudentProfileHeader extends StatelessWidget {
                   student.fullName,
                   style: AppTextStyle.headlineMd(
                     context,
-                  ).copyWith(color: AppColor.onSurface, fontSize: 18),
+                  ).copyWith(color: context.colors.foreground, fontSize: 18),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -96,32 +77,20 @@ class StudentProfileHeader extends StatelessWidget {
                     Icon(
                       Icons.badge_outlined,
                       size: AppIconSize.xs,
-                      color: AppColor.outline,
+                      color: context.colors.mutedForeground,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       student.publicCode,
-                      style: AppTextStyle.bodyMd(
-                        context,
-                      ).copyWith(color: AppColor.outline, fontSize: 12),
+                      style: AppTextStyle.bodyMd(context).copyWith(
+                        color: context.colors.mutedForeground,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _statusBg,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: Text(
-                    student.statusLabel,
-                    style: AppTextStyle.labelLg(context, _statusFg, 11),
-                  ),
-                ),
+                StudentStatusBadge(status: student.status),
               ],
             ),
           ),

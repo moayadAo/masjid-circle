@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-
-import '../../../data/models/examiner_student_model.dart';
+import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/student_status_badge.dart';
 
 class StudentHeaderCard extends StatelessWidget {
   final ExaminerStudentModel student;
@@ -10,13 +10,16 @@ class StudentHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.all(16.w),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
-          BoxShadow(color: AppColor.primary.withOpacity(0.05), blurRadius: 12),
+          BoxShadow(
+            color: context.colors.primary.withValues(alpha: 0.05),
+            blurRadius: 12,
+          ),
         ],
       ),
       child: Row(
@@ -25,13 +28,13 @@ class StudentHeaderCard extends StatelessWidget {
             width: 64.w,
             height: 64.w,
             decoration: BoxDecoration(
-              color: AppColor.primaryFixed,
+              color: context.colors.primarySurface,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Text(
               student.initials,
-              style: AppTextStyle.labelLg(context, AppColor.primary, 20),
+              style: AppTextStyle.labelLg(context, context.colors.primary, 20),
             ),
           ),
           12.sbW,
@@ -40,8 +43,15 @@ class StudentHeaderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(student.fullName, style: AppTextStyle.headlineMd(context)),
+                if (!student.isActive) ...[
+                  6.sbH,
+                  StudentStatusBadge(status: student.status),
+                ],
                 6.sbH,
-                Row(
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (student.circle != null)
                       Container(
@@ -50,24 +60,23 @@ class StudentHeaderCard extends StatelessWidget {
                           vertical: 3.h,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColor.secondaryContainer,
+                          color: context.colors.primarySurface,
                           borderRadius: BorderRadius.circular(999.r),
                         ),
                         child: Text(
                           student.circle!.name,
                           style: AppTextStyle.labelLg(
                             context,
-                            AppColor.onSecondaryContainer,
+                            context.colors.primaryStrong,
                             12,
                           ),
                         ),
                       ),
-                    8.sbW,
                     Text(
                       '#${student.publicCode}',
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.outline,
+                        context.colors.mutedForeground,
                         12,
                       ),
                     ),

@@ -1,10 +1,8 @@
 // report_student_row.dart
 
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
-
-import 'report_rating_chip.dart';
+import 'package:masjid/feature/daily_report/widgets/report_rating_chip.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class ReportStudentRow extends StatelessWidget {
   final DailyReportStudentModel student;
@@ -21,12 +19,14 @@ class ReportStudentRow extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: student.didNotReciteToday
-            ? AppColor.errorContainer.withOpacity(0.25)
+            ? context.colors.dangerSurface.withValues(alpha: 0.25)
             : isEvenRow
-            ? AppColor.surfaceContainerLowest
-            : AppColor.surfaceContainerLow,
+            ? context.colors.card
+            : context.colors.muted,
         border: Border(
-          bottom: BorderSide(color: AppColor.outlineVariant.withOpacity(0.4)),
+          bottom: BorderSide(
+            color: context.colors.border.withValues(alpha: 0.4),
+          ),
         ),
       ),
       child: IntrinsicHeight(
@@ -45,8 +45,8 @@ class ReportStudentRow extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       fontSize: 13,
                       color: student.didNotReciteToday
-                          ? AppColor.error
-                          : AppColor.onSurface,
+                          ? context.colors.danger
+                          : context.colors.foreground,
                     ),
                   ),
                   if (student.didNotReciteToday) ...[
@@ -56,14 +56,14 @@ class ReportStudentRow extends StatelessWidget {
                         Icon(
                           Icons.warning_amber_rounded,
                           size: 12,
-                          color: AppColor.error,
+                          color: context.colors.danger,
                         ),
                         const SizedBox(width: 3),
                         Text(
                           'لم يُسمِّع اليوم',
                           style: AppTextStyle.labelLg(
                             context,
-                            AppColor.error,
+                            context.colors.danger,
                             10,
                           ),
                         ),
@@ -117,16 +117,17 @@ class ReportStudentRow extends StatelessWidget {
                       children: [
                         Text(
                           student.lastRecitationDate!,
-                          style: AppTextStyle.bodyMd(
-                            context,
-                          ).copyWith(fontSize: 11, color: AppColor.onSurface),
+                          style: AppTextStyle.bodyMd(context).copyWith(
+                            fontSize: 11,
+                            color: context.colors.foreground,
+                          ),
                         ),
                       ],
                     )
                   : Text(
                       '—',
                       style: AppTextStyle.bodyMd(context).copyWith(
-                        color: AppColor.outlineVariant,
+                        color: context.colors.border,
                         fontStyle: FontStyle.italic,
                         fontSize: 12,
                       ),
@@ -153,7 +154,7 @@ class _RatingCell extends StatelessWidget {
         child: Text(
           '—',
           style: AppTextStyle.bodyMd(context).copyWith(
-            color: AppColor.outlineVariant,
+            color: context.colors.border,
             fontStyle: FontStyle.italic,
             fontSize: 12,
           ),
@@ -198,6 +199,9 @@ class _Cell extends StatelessWidget {
 class _VerticalDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, color: AppColor.outlineVariant.withOpacity(0.4));
+    return Container(
+      width: 1,
+      color: context.colors.border.withValues(alpha: 0.4),
+    );
   }
 }

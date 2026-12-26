@@ -1,6 +1,7 @@
 # Miscellaneous
 *.class
 *.lock
+!/parents/pubspec.lock
 *.log
 *.pyc
 *.swp
@@ -117,3 +118,8 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# Server addresses of each environment. Copy env/staging.example.json.
+/env/*.json
+!/env/*.example.json
+/test/failures/

@@ -1,16 +1,17 @@
 // notes_field.dart
 import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-
-import '../../../../core/design_app/spacing_system/radius.dart';
-import '../../../../core/design_app/spacing_system/spacing.dart';
-import '../../../../core/design_app/typography/style_app.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class NotesField extends StatelessWidget {
   final TextEditingController controller;
 
-  const NotesField({super.key, required this.controller});
+  final ValueChanged<String>? onChanged;
+
+  const NotesField({super.key, required this.controller, this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -24,29 +25,29 @@ class NotesField extends StatelessWidget {
         AppSpacing.sm.sbH,
         TextField(
           controller: controller,
+          onChanged: onChanged,
           maxLines: 3,
           textAlign: TextAlign.right,
           textDirection: TextDirection.rtl,
           style: AppTextStyle.bodyMd(context),
           decoration: InputDecoration(
             filled: true,
-            fillColor: Colors.white,
+            fillColor: context.colors.card,
             hintText: 'أضف ملاحظات حول التسميع...',
-            hintStyle: AppTextStyle.bodyMd(context).copyWith(
-              color: AppColor.outline,
-              fontSize: 14.sp,
-            ),
+            hintStyle: AppTextStyle.bodyMd(
+              context,
+            ).copyWith(color: context.colors.mutedForeground, fontSize: 14.sp),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.border),
+              borderSide: BorderSide(color: context.colors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.border),
+              borderSide: BorderSide(color: context.colors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: const BorderSide(color: AppColor.primary, width: 1.2),
+              borderSide: BorderSide(color: context.colors.primary, width: 1.2),
             ),
           ),
         ),

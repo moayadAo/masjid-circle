@@ -1,21 +1,30 @@
-// student_profile_page.dart
-
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/access/access_builder.dart';
+import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/widgets/app_error_widget.dart';
+import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid/feature/exams/data/model/exam_filter.dart';
+import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
+import 'package:masjid/feature/exams/widgets/student_exams_section.dart';
+import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_detail_model.dart';
-import 'package:masjid/feature/student_profile/presentation/cubit/student_info_cubit.dart';
-import 'package:masjid/feature/student_profile/presentation/cubit/student_info_state.dart';
-import 'package:masjid/feature/student_profile/presentation/cubit/student_recitations_cubit.dart';
+import 'package:masjid/feature/student_profile/data_source/remote/student_profile_service.dart';
 import 'package:masjid/feature/student_profile/widgets/info_row.dart';
 import 'package:masjid/feature/student_profile/widgets/phone_row.dart';
 import 'package:masjid/feature/student_profile/widgets/student_info_card.dart';
+import 'package:masjid/feature/student_profile/widgets/student_points_section.dart';
 import 'package:masjid/feature/student_profile/widgets/student_profile_header.dart';
 import 'package:masjid/feature/student_profile/widgets/student_profile_shimmer.dart';
 import 'package:masjid/feature/student_profile/widgets/student_recitations_section.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/remote/remote_cubit.dart';
+import 'package:masjid_core/widgets/page_app_bar.dart';
+import 'package:masjid_core/widgets/states/error_view.dart';
+
+typedef _StudentCubit = RemoteCubit<StudentDetailModel>;
 
 class StudentProfilePage extends StatelessWidget {
   final int studentId;
@@ -27,25 +36,31 @@ class StudentProfilePage extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) =>
-              StudentInfoCubit(service: getIt())
-                ..loadStudent(studentId: studentId),
+          create: (_) => _StudentCubit(
+            () => getIt<StudentProfileService>().getStudentDetail(
+              studentId: studentId,
+            ),
+          )..load(),
+        ),
+        BlocProvider(
+          create: (_) => RecitationsCubit.student(
+            repository: getIt(),
+            studentId: studentId,
+          )..load(),
         ),
         BlocProvider(
           create: (_) =>
-              StudentRecitationsCubit(service: getIt())
-                ..loadRecitations(studentId: studentId),
+              ExamsCubit(repository: getIt(), scope: OwnStudentExams(studentId))
+                ..load(),
         ),
       ],
-      child: _StudentProfileView(studentId: studentId),
+      child: const _StudentProfileView(),
     );
   }
 }
 
 class _StudentProfileView extends StatefulWidget {
-  final int studentId;
-
-  const _StudentProfileView({required this.studentId});
+  const _StudentProfileView();
 
   @override
   State<_StudentProfileView> createState() => _StudentProfileViewState();
@@ -64,7 +79,7 @@ class _StudentProfileViewState extends State<_StudentProfileView> {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
     if (pos.pixels >= pos.maxScrollExtent - 250) {
-      context.read<StudentRecitationsCubit>().loadMore();
+      context.read<RecitationsCubit>().loadMore();
     }
   }
 
@@ -80,32 +95,22 @@ class _StudentProfileViewState extends State<_StudentProfileView> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
-        body: BlocBuilder<StudentInfoCubit, StudentInfoState>(
-          builder: (context, infoState) {
-            if (infoState is StudentInfoLoadingState ||
-                infoState is StudentInfoInitialState) {
-              return const _LoadingScaffold();
-            }
-
-            if (infoState is StudentInfoFailureState) {
-              return _ErrorScaffold(
-                message: infoState.errMessage,
-                onRetry: () => context.read<StudentInfoCubit>().loadStudent(
-                  studentId: widget.studentId,
-                ),
-              );
-            }
-
-            if (infoState is StudentInfoSuccessState) {
+        backgroundColor: context.colors.background,
+        body: BlocBuilder<_StudentCubit, RemoteState<StudentDetailModel>>(
+          builder: (context, state) {
+            if (state.data case final student?) {
               return _StudentProfileScaffold(
-                student: infoState.student,
-                studentId: widget.studentId,
+                student: student,
                 scrollController: _scrollController,
               );
             }
-
-            return const SizedBox.shrink();
+            return switch (state.failure) {
+              final failure? => _ErrorScaffold(
+                failure: failure,
+                onRetry: context.read<_StudentCubit>().load,
+              ),
+              null => const _LoadingScaffold(),
+            };
           },
         ),
       ),
@@ -121,63 +126,45 @@ class _LoadingScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColor.background,
-      appBar: AppBar(
-        backgroundColor: AppColor.surfaceContainerLowest,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_forward, color: AppColor.primary),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'ملف الطالب',
-          style: AppTextStyle.headlineMd(
-            context,
-          ).copyWith(color: AppColor.primary),
-        ),
-      ),
+      backgroundColor: context.colors.background,
+      appBar: const PageAppBar(title: 'ملف الطالب'),
       body: const StudentProfileShimmer(),
     );
   }
 }
 
 class _ErrorScaffold extends StatelessWidget {
-  final String message;
+  final Failure failure;
   final VoidCallback onRetry;
 
-  const _ErrorScaffold({required this.message, required this.onRetry});
+  const _ErrorScaffold({required this.failure, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColor.background,
-      appBar: AppBar(
-        backgroundColor: AppColor.surfaceContainerLowest,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_forward, color: AppColor.primary),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(
-          'ملف الطالب',
-          style: AppTextStyle.headlineMd(
-            context,
-          ).copyWith(color: AppColor.primary),
-        ),
+      backgroundColor: context.colors.background,
+      appBar: const PageAppBar(title: 'ملف الطالب'),
+      // The recitations are on this phone even when the profile is not.
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          ErrorView(failure: failure, onRetry: onRetry),
+          const StudentRecitationsSection(),
+        ],
       ),
-      body: AppErrorWidget(message: message, onRetry: onRetry),
     );
   }
 }
 
+bool _seesExams(AccessContext access) =>
+    RouteAccess.allows(Routes.studentExams, access);
+
 class _StudentProfileScaffold extends StatelessWidget {
   final StudentDetailModel student;
-  final int studentId;
   final ScrollController scrollController;
 
   const _StudentProfileScaffold({
     required this.student,
-    required this.studentId,
     required this.scrollController,
   });
 
@@ -188,30 +175,23 @@ class _StudentProfileScaffold extends StatelessWidget {
       headerSliverBuilder: (context, _) => [
         SliverAppBar(
           pinned: true,
-          backgroundColor: AppColor.surfaceContainerLowest,
+          backgroundColor: context.colors.card,
           elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColor.primary),
-            onPressed: () => context.pop(),
-          ),
           title: Text(
             student.fullName,
-            style: AppTextStyle.headlineMd(
-              context,
-            ).copyWith(color: AppColor.primary, fontSize: 17),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
       ],
       body: RefreshIndicator(
-        color: AppColor.primary,
-        onRefresh: () async {
-          context.read<StudentInfoCubit>().loadStudent(studentId: studentId);
-          await context.read<StudentRecitationsCubit>().loadRecitations(
-            studentId: studentId,
-          );
-        },
+        color: context.colors.primary,
+        onRefresh: () => Future.wait([
+          context.read<_StudentCubit>().load(),
+          context.read<RecitationsCubit>().refresh(),
+          if (_seesExams(UserSession.access))
+            context.read<ExamsCubit>().refresh(),
+        ]),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
@@ -227,6 +207,16 @@ class _StudentProfileScaffold extends StatelessWidget {
               StudentProfileHeader(student: student),
               const SizedBox(height: AppSpacing.md),
 
+              if (student.points case final points?) ...[
+                StudentPointsSection(
+                  studentId: student.id,
+                  studentName: student.fullName,
+                  points: points,
+                  onChanged: context.read<_StudentCubit>().load,
+                ),
+                const SizedBox(height: AppSpacing.md),
+              ],
+
               // ── Personal info card ────────────────────────
               _PersonalInfoCard(student: student),
               const SizedBox(height: AppSpacing.sm),
@@ -239,11 +229,20 @@ class _StudentProfileScaffold extends StatelessWidget {
               _ContactCard(student: student),
               const SizedBox(height: AppSpacing.lg),
 
-              // ── Recitations section ───────────────────────
-              StudentRecitationsSection(
-                studentId: studentId,
-                pageContext: context,
+              AccessBuilder(
+                builder: (_, access) => _seesExams(access)
+                    ? Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                        child: StudentExamsSection(
+                          studentId: student.id,
+                          studentName: student.fullName,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
+
+              // ── Recitations section ───────────────────────
+              const StudentRecitationsSection(),
             ],
           ),
         ),
@@ -263,9 +262,9 @@ class _PersonalInfoCard extends StatelessWidget {
     return StudentInfoCard(
       icon: Icons.person_outline_rounded,
       title: 'المعلومات الشخصية',
-      accentColor: AppColor.primaryContainer,
-      iconBg: AppColor.primaryFixed,
-      iconFg: AppColor.primary,
+      accentColor: context.colors.primary,
+      iconBg: context.colors.primarySurface,
+      iconFg: context.colors.primary,
       children: [
         if (student.nickname != null)
           InfoRow(label: 'الكنية', value: student.nickname!),
@@ -289,11 +288,12 @@ class _GuardianInfoCard extends StatelessWidget {
     return StudentInfoCard(
       icon: Icons.family_restroom_rounded,
       title: 'بيانات الأهل',
-      accentColor: AppColor.secondary,
-      iconBg: AppColor.secondaryContainer,
-      iconFg: AppColor.secondary,
+      accentColor: context.colors.primary,
+      iconBg: context.colors.primarySurface,
+      iconFg: context.colors.primary,
       children: [
-        InfoRow(label: 'اسم الأب', value: student.fatherName),
+        if (student.fatherName.isNotEmpty)
+          InfoRow(label: 'اسم الأب', value: student.fatherName),
         if (student.motherName != null)
           InfoRow(label: 'اسم الأم', value: student.motherName!),
         if (student.hasFatherJob)
@@ -321,9 +321,9 @@ class _ContactCard extends StatelessWidget {
     return StudentInfoCard(
       icon: Icons.contact_phone_outlined,
       title: 'معلومات التواصل',
-      accentColor: AppColor.tertiary,
-      iconBg: AppColor.tertiaryFixed,
-      iconFg: AppColor.tertiary,
+      accentColor: context.colors.accentStrong,
+      iconBg: context.colors.accentSurface,
+      iconFg: context.colors.accentStrong,
       children: [
         if (student.fatherPhone != null)
           PhoneRow(label: 'جوال الأب', phone: student.fatherPhone!),

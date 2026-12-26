@@ -1,9 +1,9 @@
 // attendance_share_button.dart
 
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/attendance/data_source/model/attendance_models.dart';
-import './attendance_share_controller.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/feature/attendance/widgets/attendance_share/attendance_share_controller.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 class AttendanceShareButton extends StatefulWidget {
   final AttendanceSessionModel session;
@@ -51,7 +51,7 @@ class _AttendanceShareButtonState extends State<AttendanceShareButton> {
               'اختر طريقة المشاركة',
               style: AppTextStyle.headlineMd(
                 context,
-              ).copyWith(color: AppColor.onBackground),
+              ).copyWith(color: context.colors.foreground),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -83,39 +83,12 @@ class _AttendanceShareButtonState extends State<AttendanceShareButton> {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _showShareOptions,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppColor.primaryContainer.withOpacity(0.12),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppColor.primaryContainer.withOpacity(0.3),
-              width: 1,
-            ),
-          ),
-          child: _isSharing
-              ? SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColor.primary,
-                  ),
-                )
-              : const Icon(
-                  Icons.ios_share_rounded,
-                  color: AppColor.primary,
-                  size: AppIconSize.sm,
-                ),
-        ),
-      ),
+    return IconButton(
+      tooltip: 'مشاركة الحضور',
+      onPressed: _isSharing ? null : _showShareOptions,
+      icon: _isSharing
+          ? const LoadingIndicator(width: 20, height: 20)
+          : const Icon(Icons.ios_share_rounded),
     );
   }
 }
@@ -143,15 +116,12 @@ class _ShareOptionButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColor.outlineVariant,
-              width: 1,
-            ),
+            border: Border.all(color: context.colors.border, width: 1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
-              Icon(icon, color: AppColor.primary, size: 28),
+              Icon(icon, color: context.colors.primary, size: 28),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -159,12 +129,18 @@ class _ShareOptionButton extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTextStyle.labelLg(context, AppColor.onBackground, null),
+                      style: AppTextStyle.labelLg(
+                        context,
+                        context.colors.foreground,
+                        null,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: AppTextStyle.bodyMd(context).copyWith(color: AppColor.onSurfaceVariant),
+                      style: AppTextStyle.bodyMd(
+                        context,
+                      ).copyWith(color: context.colors.mutedForeground),
                     ),
                   ],
                 ),

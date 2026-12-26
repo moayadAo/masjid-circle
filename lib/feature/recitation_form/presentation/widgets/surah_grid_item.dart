@@ -1,13 +1,12 @@
 // surah_grid_item.dart
 import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-
-import '../../../../core/design_app/spacing_system/icon_sizes.dart';
-import '../../../../core/design_app/spacing_system/radius.dart';
-import '../../../../core/design_app/spacing_system/spacing.dart';
-import '../../../../core/design_app/typography/style_app.dart';
-import '../../data/models/surah_model.dart';
+import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class SurahGridItem extends StatelessWidget {
   final SurahModel surah;
@@ -29,10 +28,12 @@ class SurahGridItem extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.sm.h),
         decoration: BoxDecoration(
-          color: isSelected ? AppColor.secondaryContainer : Colors.white,
+          color: isSelected
+              ? context.colors.primarySurface
+              : context.colors.card,
           borderRadius: BorderRadius.circular(AppRadius.md.r),
           border: Border.all(
-            color: isSelected ? AppColor.secondary : AppColor.border,
+            color: isSelected ? context.colors.primary : context.colors.border,
           ),
         ),
         child: Column(
@@ -41,13 +42,15 @@ class SurahGridItem extends StatelessWidget {
             CircleAvatar(
               radius: AppIconSize.md.r,
               backgroundColor: isSelected
-                  ? AppColor.primary
-                  : AppColor.surfaceContainerLow,
+                  ? context.colors.primary
+                  : context.colors.muted,
               child: Text(
                 '${surah.id}',
                 style: AppTextStyle.labelLg(
                   context,
-                  isSelected ? AppColor.onPrimary : AppColor.outline,
+                  isSelected
+                      ? context.colors.onPrimary
+                      : context.colors.mutedForeground,
                   14.sp,
                 ),
               ),
@@ -60,7 +63,7 @@ class SurahGridItem extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyle.labelLg(
                 context,
-                isSelected ? AppColor.primary : null,
+                isSelected ? context.colors.primary : null,
                 18.sp,
               ),
             ),

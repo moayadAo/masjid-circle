@@ -1,26 +1,38 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:masjid/core/storage/hive_boxes.dart';
-import 'package:masjid/core/storage/hive_helper.dart';
-import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/storage/hive_key.dart';
+import 'package:masjid/core/diagnostics/diagnostics.dart';
+import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
+import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
+import 'package:masjid/feature/auth/presentation/pages/no_access_page.dart';
+import 'package:masjid/feature/bug_report/presentation/pages/bug_report_page.dart';
+import 'package:masjid/feature/bug_report/presentation/pages/bug_reports_page.dart';
+import 'package:masjid/feature/circle_reports/presentation/pages/student_report_page.dart';
+import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_details_tabs.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details_page.dart';
+import 'package:masjid/feature/circles/presentation/pages/helper_circle_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/my_circles_page.dart';
 import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
 import 'package:masjid/feature/examiner/presentation/pages/examiner_home_page.dart';
-import 'package:masjid/feature/examiner/presentation/pages/juz_exam_form_page.dart';
-import 'package:masjid/feature/examiner/presentation/pages/student_juz_exams_page.dart';
-import 'package:masjid/feature/home/assistant_home_page.dart';
-import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
-import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
-import 'package:masjid/feature/recitation/presentation/pages/recitation_page_main_nav.dart';
+import 'package:masjid/feature/examiner/presentation/pages/examiner_student_page.dart';
+import 'package:masjid/feature/exams/data/model/exam_form_args.dart';
+import 'package:masjid/feature/exams/presentation/pages/exam_form_page.dart';
+import 'package:masjid/feature/exams/presentation/pages/student_exams_page.dart';
+import 'package:masjid/feature/notifications/presentation/pages/notifications_page.dart';
+import 'package:masjid/feature/points/presentation/pages/points_ledger_page.dart';
+import 'package:masjid/feature/points/presentation/pages/reward_grants_page.dart';
+import 'package:masjid/feature/recitation/presentation/pages/recitation_page.dart';
+import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/splash/presentation/pages/splash_page.dart';
 import 'package:masjid/feature/student_profile/presentation/pages/student_profile_page.dart';
+import 'package:masjid/feature/sync_center/presentation/pages/sync_center_page.dart';
 import 'package:masjid/routing/export_route_files.dart';
+import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/shared/ui/error_page.dart';
 
-import '../feature/recitation/presentation/pages/recitation_page.dart';
 export 'package:go_router/go_router.dart';
+
 export 'routes.dart';
 
 class AppRouter {
@@ -29,7 +41,7 @@ class AppRouter {
   static final router = GoRouter(
     navigatorKey: navigatorKey,
     initialLocation: Routes.splash,
-    redirect: _roleGuard,
+    redirect: _guard,
     routes: [
       // ── Splash ──────────────────────────────────────────────────
       GoRoute(
@@ -44,6 +56,12 @@ class AppRouter {
         name: Routes.login,
         pageBuilder: (ctx, state) => _fade(state, const LoginPage()),
       ),
+      GoRoute(
+        path: Routes.noAccess,
+        name: Routes.noAccess,
+        pageBuilder: (ctx, state) =>
+            _fade(state, NoAccessPage(message: state.extra as String?)),
+      ),
 
       GoRoute(
         path: Routes.studentProfile,
@@ -52,6 +70,52 @@ class AppRouter {
           final studentId = int.parse(state.pathParameters['studentId']!);
           return _slide(state, StudentProfilePage(studentId: studentId));
         },
+      ),
+
+      GoRoute(
+        path: Routes.studentExams,
+        name: Routes.studentExams,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          StudentExamsPage(
+            studentId: int.parse(state.pathParameters['studentId']!),
+            studentName: state.extra as String? ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.pointsLedger,
+        name: Routes.pointsLedger,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          PointsLedgerPage(
+            studentId: int.parse(state.pathParameters['studentId']!),
+            studentName: state.extra as String? ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.rewardGrants,
+        name: Routes.rewardGrants,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          RewardGrantsPage(
+            circleId: int.parse(state.pathParameters['circleId']!),
+          ),
+        ),
+      ),
+
+      GoRoute(
+        path: Routes.studentReport,
+        name: Routes.studentReport,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          StudentReportPage(
+            circleId: int.parse(state.pathParameters['circleId']!),
+            studentId: int.parse(state.pathParameters['studentId']!),
+            args: state.extra as StudentReportArgs,
+          ),
+        ),
       ),
 
       GoRoute(
@@ -64,16 +128,39 @@ class AppRouter {
         name: Routes.studentJuzExams,
         pageBuilder: (ctx, state) {
           final student = state.extra as ExaminerStudentModel;
-          return _slide(state, StudentJuzExamsPage(student: student));
+          return _slide(state, ExaminerStudentPage(student: student));
         },
       ),
       GoRoute(
-        path: Routes.juzExamForm,
-        name: Routes.juzExamForm,
+        path: Routes.examForm,
+        name: Routes.examForm,
         pageBuilder: (ctx, state) {
-          final student = state.extra as ExaminerStudentModel;
-          return _fade(state, JuzExamFormPage(student: student));
+          final args = state.extra as ExamFormArgs;
+          return _fade(state, ExamFormPage(args: args));
         },
+      ),
+
+      GoRoute(
+        path: Routes.syncCenter,
+        name: Routes.syncCenter,
+        pageBuilder: (ctx, state) => _slide(state, const SyncCenterPage()),
+      ),
+
+      GoRoute(
+        path: Routes.notifications,
+        name: Routes.notifications,
+        pageBuilder: (ctx, state) => _slide(state, const NotificationsPage()),
+      ),
+      GoRoute(
+        path: Routes.bugReports,
+        name: Routes.bugReports,
+        pageBuilder: (ctx, state) => _slide(state, const BugReportsPage()),
+      ),
+      GoRoute(
+        path: Routes.newBugReport,
+        name: Routes.newBugReport,
+        pageBuilder: (ctx, state) =>
+            _slide(state, BugReportPage(errorCode: state.extra as String?)),
       ),
 
       // ── Main Teacher ─────────────────────────────────────────
@@ -92,27 +179,38 @@ class AppRouter {
                   : state.uri.queryParameters['name'] ?? '';
               return _slide(
                 state,
-                CircleDetailsPage(circleId: circleId, circleName: circleName),
+                CircleDetailsPage(
+                  circleId: circleId,
+                  circleName: circleName,
+                  initialTab: CircleTab.values
+                      .asNameMap()[state.uri.queryParameters['tab']],
+                ),
               );
             },
           ),
         ],
       ),
       GoRoute(
+        path: Routes.helperCircle,
+        name: Routes.helperCircle,
+        pageBuilder: (ctx, state) => _slide(
+          state,
+          HelperCirclePage(
+            circleId: int.parse(state.pathParameters['circleId']!),
+            circleName: state.extra as String? ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
         path: Routes.attendanceSession,
         name: Routes.attendanceSession,
         pageBuilder: (ctx, state) {
-          final sessionId = int.parse(state.pathParameters['sessionId']!);
-          return _slide(state, AttendanceSessionPage(sessionId: sessionId));
+          final localId = state.pathParameters['sessionId']!;
+          return _slide(state, AttendanceSessionPage(localId: localId));
         },
       ),
 
       // ── Assistant ────────────────────────────────────────────
-      GoRoute(
-        path: Routes.assistantHome,
-        name: Routes.assistantHome,
-        pageBuilder: (ctx, state) => _fade(state, const AssistantHomePage()),
-      ),
       GoRoute(
         path: Routes.generalRecitation,
         name: Routes.generalRecitation,
@@ -123,88 +221,46 @@ class AppRouter {
         path: Routes.generalRecitationMain,
         name: Routes.generalRecitationMain,
         pageBuilder: (context, state) =>
-            fadeScaleTransitionPage(state, const RecitationPageMainNav()),
+            fadeScaleTransitionPage(state, const RecitationPage()),
       ),
       GoRoute(
         path: Routes.recitationForm,
         name: Routes.recitationForm,
         pageBuilder: (context, state) {
-          final data = state.extra as Map<String, dynamic>;
-          return _fade(
-            state,
-            RecitationFormPage(
-              studentId: data['studentId'],
-              studentName: data['studentName'],
-              circleId: data['circleId'],
-              cycleId: data['cycleId'],
-            ),
-          );
+          final args = state.extra as RecitationFormArgs;
+          return _fade(state, RecitationFormPage(args: args));
         },
       ),
     ],
     errorBuilder: (ctx, state) =>
         const ErrorPage(message: 'حدث خطأ أثناء التنقل'),
-    debugLogDiagnostics: true,
+    debugLogDiagnostics: kDebugMode,
   );
 
-  // ── Role guard: redirect unauthenticated / wrong role ────────
-  static Future<String?> _roleGuard(
-    BuildContext context,
-    GoRouterState state,
-  ) async {
-    final hive = getIt<HiveHelper>();
-    final token =
-        await hive.getData(HiveBoxes.appBox, HiveKey.token) as String?;
-    final role =
-        await hive.getData(HiveBoxes.appBox, HiveKey.userRole) as String?;
-
-    final isOnSplash = state.matchedLocation == Routes.splash;
-    final isOnLogin = state.matchedLocation == Routes.login;
-
-    if (isOnSplash) {
-      return null;
-    }
-
-    if (token == null || token.trim().isEmpty) {
-      await hive.deleteData(HiveBoxes.appBox, HiveKey.userRole);
-      await hive.deleteData(HiveBoxes.appBox, HiveKey.cycleId);
-      return isOnLogin ? null : Routes.login;
-    }
-
-    if (isOnLogin) {
-      return homeByRole(role);
-    }
-
-    return null;
+  /// Tells [diagnostics] which screen is open, except those for reporting:
+  /// a report is about the screen the user came from.
+  static void trackScreens(Diagnostics diagnostics) {
+    router.routerDelegate.addListener(() {
+      final pattern = currentRoute;
+      if (pattern == null || pattern.startsWith(Routes.bugReports)) return;
+      diagnostics.onScreen(pattern, router.state.pathParameters);
+    });
   }
 
-  static String homeByRole(String? role) {
-    final normalizedRole = (role ?? '').toLowerCase().trim();
+  /// Pattern of the open screen, like `/my-circles/:circleId`. Null before the
+  /// first one.
+  static String? get currentRoute =>
+      router.routerDelegate.currentConfiguration.isEmpty
+      ? null
+      : router.state.fullPath;
 
-    if (normalizedRole.contains('assistant')) {
-      return Routes.generalRecitation;
-    }
-
-    if (normalizedRole.contains('examiner')) {
-      return Routes.examinerHome;
-    }
-
-    return Routes.myCircles;
-  }
-
-  static String homeByRoleFromRoles(List<String>? roles) {
-    if (roles == null || roles.isEmpty) {
-      return homeByRole(null);
-    }
-
-    for (final role in roles) {
-      final route = homeByRole(role);
-      if (route != Routes.myCircles || roles.length == 1) {
-        return route;
-      }
-    }
-
-    return Routes.myCircles;
+  // ── Guard: signed in, and allowed to open this screen ────────
+  static String? _guard(BuildContext context, GoRouterState state) {
+    return RouteAccess.redirect(
+      routePattern: state.fullPath,
+      signedIn: UserSession.isSignedIn,
+      access: UserSession.access,
+    );
   }
 
   // ── Page transitions ─────────────────────────────────────────
@@ -223,10 +279,13 @@ class AppRouter {
       child: child,
       transitionsBuilder: (_, animation, secondaryAnimation, childWidget) =>
           SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(-1.0, 0.0),
-              end: Offset.zero,
-            ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
+            position:
+                Tween<Offset>(
+                  begin: const Offset(-1.0, 0.0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+                ),
             child: childWidget,
           ),
     );

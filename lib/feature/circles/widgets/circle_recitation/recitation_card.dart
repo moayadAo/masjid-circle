@@ -1,42 +1,55 @@
-// recitation_card.dart
-
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/feature/circles/data_source/model/circle_recitation_model.dart';
-import 'package:masjid/feature/circles/widgets/circle_recitation/surah_name_lookup.dart';
-
-import 'recitation_rating_badge.dart';
+import 'package:masjid/core/widgets/sync_mark_chip.dart';
+import 'package:masjid/shared/models/recitation_model.dart';
+import 'package:masjid/shared/models/record_labels.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/rating_badge.dart';
 
 class RecitationCard extends StatelessWidget {
-  final CircleRecitationModel recitation;
+  final RecitationModel recitation;
 
-  const RecitationCard({super.key, required this.recitation});
+  /// Off where the whole list is about one student.
+  final bool showStudent;
 
-  Color get _borderColor {
+  /// What can be done with it, beside the rating.
+  final Widget? actions;
+
+  const RecitationCard({
+    super.key,
+    required this.recitation,
+    this.showStudent = true,
+    this.actions,
+  });
+
+  String get _typeLabel => switch (recitation.recitationType) {
+    'pages' => 'تسميع صفحات',
+    'ayah_range' => 'تسميع آيات',
+    _ => 'تسميع سورة',
+  };
+
+  Color _borderColor(BuildContext context) {
     switch (recitation.rating) {
       case 'excellent':
-        return AppColor.tertiaryContainer;
+        return context.colors.accentStrong;
       case 'very_good':
-        return AppColor.secondary;
+        return context.colors.primary;
       default:
-        return AppColor.outline;
+        return context.colors.mutedForeground;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 12.h),
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(16.r),
         border: Border(
-          right: BorderSide(color: _borderColor, width: 4.w),
+          right: BorderSide(color: _borderColor(context), width: 4.w),
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primaryContainer.withOpacity(0.05),
+            color: context.colors.primary.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -52,24 +65,30 @@ class RecitationCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      recitation.student.fullName,
-                      style: AppTextStyle.headlineMd(
-                        context,
-                      ).copyWith(color: AppColor.primary, fontSize: 18.sp),
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'المعلم: ${recitation.teacher.name}',
-                      style: AppTextStyle.bodyMd(context).copyWith(
-                        color: AppColor.onSurfaceVariant,
-                        fontSize: 13.sp,
+                    if (showStudent)
+                      Text(
+                        recitation.studentName ?? 'طالب لم يعد في الحلقة',
+                        style: AppTextStyle.headlineMd(context).copyWith(
+                          color: context.colors.primary,
+                          fontSize: 18.sp,
+                        ),
                       ),
-                    ),
+                    if (recitation.teacherName != null) ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        'المعلم: ${recitation.teacherName}',
+                        style: AppTextStyle.bodyMd(context).copyWith(
+                          color: context.colors.mutedForeground,
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ],
+                    SyncMarkChip(mark: recitation.sync),
                   ],
                 ),
               ),
-              RecitationRatingBadge(rating: recitation.rating),
+              RatingBadge(rating: recitation.rating),
+              ?actions,
             ],
           ),
           SizedBox(height: 10.h),
@@ -81,18 +100,12 @@ class RecitationCard extends StatelessWidget {
                 icon: recitation.isPages
                     ? Icons.menu_book_rounded
                     : Icons.auto_stories_rounded,
-                label: recitation.isPages ? 'تسميع صفحات' : 'تسميع سورة',
+                label: _typeLabel,
               ),
-              if (recitation.isPages)
+              if (recitation.rangeLabel case final range?)
                 _InfoChip(
                   icon: Icons.format_list_numbered_rounded,
-                  label:
-                      'من صفحة ${recitation.fromPage} إلى ${recitation.toPage}',
-                ),
-              if (recitation.isSurah)
-                _InfoChip(
-                  icon: Icons.description_outlined,
-                  label: 'سورة ${SurahNameLookup.nameOf(recitation.surahId)}',
+                  label: range,
                 ),
               _InfoChip(
                 icon: Icons.calendar_today_rounded,
@@ -106,9 +119,7 @@ class RecitationCard extends StatelessWidget {
             Container(
               padding: EdgeInsets.only(top: 10.h),
               decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: AppColor.surfaceContainer),
-                ),
+                border: Border(top: BorderSide(color: context.colors.muted)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +127,7 @@ class RecitationCard extends StatelessWidget {
                   Icon(
                     Icons.notes_rounded,
                     size: 16.sp,
-                    color: AppColor.onSurfaceVariant,
+                    color: context.colors.mutedForeground,
                   ),
                   SizedBox(width: 6.w),
                   Expanded(
@@ -124,7 +135,7 @@ class RecitationCard extends StatelessWidget {
                       recitation.notes!,
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.onSurfaceVariant,
+                        context.colors.mutedForeground,
                         13,
                       ).copyWith(fontStyle: FontStyle.italic),
                     ),
@@ -150,13 +161,13 @@ class _InfoChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15.sp, color: AppColor.onSurfaceVariant),
+        Icon(icon, size: 15.sp, color: context.colors.mutedForeground),
         SizedBox(width: 5.w),
         Text(
           label,
           style: AppTextStyle.bodyMd(
             context,
-          ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13.sp),
+          ).copyWith(color: context.colors.mutedForeground, fontSize: 13.sp),
         ),
       ],
     );
