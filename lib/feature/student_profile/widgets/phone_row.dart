@@ -51,7 +51,11 @@ class PhoneRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: AppTextStyle.labelLg(context, AppColor.outline, 11),
+                  style: AppTextStyle.labelLg(
+                    context,
+                    AppColor.onSurfaceVariant,
+                    13,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -64,25 +68,14 @@ class PhoneRow extends StatelessWidget {
               ],
             ),
           ),
-          InkWell(
-            onTap: () => _makePhoneCall(
-              context,
-              phone,
-            ), // caller wires up url_launcher if needed
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: const BoxDecoration(
-                color: AppColor.primaryFixed,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.call_rounded,
-                size: AppIconSize.sm,
-                color: AppColor.primary,
-              ),
+          IconButton(
+            tooltip: 'اتصال: $label',
+            onPressed: () => _makePhoneCall(context, phone),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColor.primaryFixed,
+              foregroundColor: AppColor.primary,
             ),
+            icon: const Icon(Icons.call_rounded, size: AppIconSize.sm),
           ),
         ],
       ),

@@ -4,8 +4,9 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
-import 'package:masjid/core/widgets/offline_notice.dart';
+import 'package:masjid/core/widgets/states/empty_view.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/offline_notice.dart';
 import 'package:masjid/feature/sync_center/presentation/cubit/sync_center_cubit.dart';
 import 'package:masjid/feature/sync_center/widgets/op_card.dart';
 
@@ -65,9 +66,6 @@ class _Tabs extends StatelessWidget {
             bottom: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
-              labelColor: AppColor.onPrimary,
-              unselectedLabelColor: AppColor.onPrimary.withValues(alpha: 0.7),
-              indicatorColor: AppColor.onPrimary,
               tabs: [
                 Tab(text: count('بانتظار المزامنة', state.waiting)),
                 Tab(text: count('فشلت', state.refused)),
@@ -155,11 +153,8 @@ class _Ops extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (ops.isEmpty) {
-      return Center(
-        child: Text(
-          empty,
-          style: AppTextStyle.bodyLg(context).copyWith(color: AppColor.outline),
-        ),
+      return SingleChildScrollView(
+        child: EmptyView(icon: Icons.cloud_done_outlined, title: empty),
       );
     }
     return ListView.separated(

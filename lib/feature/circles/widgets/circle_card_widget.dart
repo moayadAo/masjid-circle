@@ -1,175 +1,169 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/core/widgets/app_button.dart';
+import 'package:masjid/core/widgets/app_card.dart';
+import 'package:masjid/core/widgets/status_chip.dart';
+import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
 
+/// A circle, what is left to do in it today, and the short way to do it.
 class CircleCardWidget extends StatelessWidget {
-  final CircleSummary circle;
-  final VoidCallback onTap;
-
   const CircleCardWidget({
     super.key,
     required this.circle,
+    required this.today,
     required this.onTap,
+    this.attendance,
+    this.opening = false,
+    this.onAttendance,
+    this.onRecite,
   });
+
+  final CircleSummary circle;
+  final DateTime today;
+  final VoidCallback onTap;
+
+  /// Today's, once somebody began it.
+  final DayAttendance? attendance;
+  final bool opening;
+
+  /// Null when the user takes no attendance here.
+  final VoidCallback? onAttendance;
+
+  /// Null when the user records no recitations.
+  final VoidCallback? onRecite;
+
+  /// Without a lesson today there is no attendance to take, but one that was
+  /// begun can always be opened. A circle without a timetable meets any day.
+  bool get _offersAttendance =>
+      onAttendance != null &&
+      (attendance != null ||
+          circle.lessons.isEmpty ||
+          circle.lessonOn(today) != null);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
-        borderRadius: const BorderRadius.horizontal(
-          right: Radius.circular(AppRadius.xl),
-          left: Radius.zero,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColor.primary.withValues(alpha: 0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
-        border: Border.all(color: AppColor.surfaceVariant),
-      ),
-      child: Stack(
+    return AppCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Left accent bar
-          Positioned(
-            top: 0,
-            bottom: 0,
-            left: 0,
-            child: Container(
-              width: 4,
-              decoration: const BoxDecoration(
-                color: AppColor.primaryContainer,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(AppRadius.xl),
-                  bottomLeft: Radius.circular(AppRadius.xl),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          Row(
+            children: [
+              Expanded(
+                child: Text(
                   circle.name,
                   style: AppTextStyle.headlineMd(
                     context,
-                  ).copyWith(color: AppColor.onSurface),
+                  ).copyWith(fontSize: 20, fontWeight: FontWeight.w600),
                 ),
-
-                const SizedBox(height: AppSpacing.md),
-
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _StatCell(
-                      icon: Icons.group_outlined,
-                      label: 'الطلاب',
-                      value: circle.studentsCount == 0
-                          ? 'لا يوجد'
-                          : arabicCount(
-                              circle.studentsCount,
-                              one: 'طالب واحد',
-                              two: 'طالبان',
-                              few: 'طلاب',
-                              many: 'طالبًا',
-                            ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColor.onSurfaceVariant,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            [
+              circle.studentsCount == 0
+                  ? 'لا يوجد طلاب'
+                  : arabicCount(
+                      circle.studentsCount,
+                      one: 'طالب واحد',
+                      two: 'طالبان',
+                      few: 'طلاب',
+                      many: 'طالبًا',
                     ),
-                    if (circle.lessons.isNotEmpty) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      _StatCell(
-                        icon: Icons.schedule_outlined,
-                        label: 'المواعيد',
-                        value: circle.lessons.map((l) => l.label).join('\n'),
-                      ),
-                    ],
-                  ],
-                ),
-
-                const SizedBox(height: AppSpacing.md),
-
-                // ── Enter button ────────────────────────────
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: onTap,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColor.primaryContainer,
-                      foregroundColor: AppColor.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.lg),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.sm,
-                      ),
-                    ),
-                    icon: const Icon(Icons.arrow_forward, size: AppIconSize.sm),
-                    label: Text(
-                      'دخول للحلقة',
-                      style: AppTextStyle.labelLg(
-                        context,
-                        AppColor.onPrimary,
-                        null,
-                      ),
+              for (final lesson in circle.lessons) lesson.label,
+            ].join('، '),
+            style: AppTextStyle.bodyMd(
+              context,
+            ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 14),
+          ),
+          if (_offersAttendance) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _TodayChip(
+                attendance: attendance,
+                lesson: circle.lessonOn(today),
+              ),
+            ),
+          ],
+          if (_offersAttendance || onRecite != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                if (_offersAttendance) Expanded(child: _attendanceButton()),
+                if (_offersAttendance && onRecite != null)
+                  const SizedBox(width: AppSpacing.sm),
+                if (onRecite != null)
+                  Expanded(
+                    child: AppButton.secondary(
+                      label: 'تسميع',
+                      icon: Icons.menu_book_outlined,
+                      onPressed: onRecite,
                     ),
                   ),
-                ),
               ],
             ),
-          ),
+          ],
         ],
       ),
     );
   }
+
+  Widget _attendanceButton() => switch (attendance) {
+    null => AppButton(
+      label: 'أخذ الحضور',
+      icon: Icons.fact_check_outlined,
+      loading: opening,
+      onPressed: onAttendance,
+    ),
+    DayAttendance(isDraft: true) => AppButton(
+      label: 'متابعة الحضور',
+      icon: Icons.fact_check_outlined,
+      loading: opening,
+      onPressed: onAttendance,
+    ),
+    _ => AppButton.secondary(
+      label: 'الحضور',
+      icon: Icons.fact_check_outlined,
+      loading: opening,
+      onPressed: onAttendance,
+    ),
+  };
 }
 
-class _StatCell extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  const _StatCell({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+class _TodayChip extends StatelessWidget {
+  const _TodayChip({required this.attendance, required this.lesson});
+
+  final DayAttendance? attendance;
+  final Lesson? lesson;
 
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: AppColor.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: AppIconSize.xs, color: AppColor.outline),
-                const SizedBox(width: 4),
-                Text(
-                  label,
-                  style: AppTextStyle.bodyMd(
-                    context,
-                  ).copyWith(color: AppColor.outline, fontSize: 12),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: AppTextStyle.headlineMd(
-                context,
-              ).copyWith(color: AppColor.primary),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => switch (attendance) {
+    null => StatusChip(
+      icon: Icons.schedule_rounded,
+      label: lesson == null
+          ? 'لم يؤخذ حضور اليوم'
+          : 'درس اليوم ${lesson!.time}، لم يؤخذ الحضور',
+      background: AppColor.late,
+      foreground: AppColor.onLate,
+    ),
+    DayAttendance(isDraft: true) => const StatusChip(
+      icon: Icons.edit_outlined,
+      label: 'حضور اليوم لم يُحفظ بعد',
+      background: AppColor.late,
+      foreground: AppColor.onLate,
+    ),
+    DayAttendance(:final attended, :final total) => StatusChip(
+      icon: Icons.check_circle_rounded,
+      label: 'أُخذ حضور اليوم: $attended من $total',
+      background: AppColor.present,
+      foreground: AppColor.onPresent,
+    ),
+  };
 }

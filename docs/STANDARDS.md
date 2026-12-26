@@ -35,7 +35,7 @@ A call goes one way: **page → cubit → service or repository → server or lo
 | 6 | Every save carries an id made on the phone. Retrying sends the same one | Nothing is stored twice |
 | 7 | Points, balances and rankings are shown as the server sent them, never computed. The one exception is the preview «بعد الخصم», which the server's balance replaces after saving | One source of truth |
 | 8 | Dates are `yyyy-MM-dd` text in the mosque's time. No UTC conversion | An evening lesson must not move to another day |
-| 9 | Every list shows loading, empty, error with a retry, and data | An error must never look like "no students" |
+| 9 | Every list shows loading, empty, error with a retry, and data, with the widgets of `core/widgets/states/`. No other `CircularProgressIndicator` **[test]** | An error must never look like "no students" |
 | 10 | Addresses only in `EndPoint` and `AppEnv` **[test]** | Test builds must never reach production |
 | 11 | No `print`, `debugPrint` or `log` in features **[test]** | Logs would hold students' names and phones |
 | 12 | Colours, sizes and text styles from `core/design_app` | The new identity will change them in one place |
@@ -80,6 +80,10 @@ A call goes one way: **page → cubit → service or repository → server or lo
 - A date, mark or percentage inside an Arabic sentence goes through `ltr()`. Without it, `92 / 100` is shown as «100 / 92».
 - A refusal in a toast is shown with `showFailure`: when the server broke, it offers to report it.
 - A file is sent as an `UploadFile` in a request with `isFormData`.
+- A screen has one `AppButton`: what most people came to do. The others are `AppButton.secondary`, or `AppButton.destructive` for taking something away. While it works, pass `loading`.
+- A thing in a list sits on an `AppCard`; a state in a word is a `StatusChip`.
+- An `IconButton` has a `tooltip` **[test]**. Whatever can be pressed is at least 48 high.
+- Colours of app bars, buttons and tabs come from `buildAppTheme`. A screen does not set its own.
 - Pictures to share are made by `shareAsImages`.
 - Text uses `AppTextStyle`. A font name is written only in `FontApp`.
 - `onRefresh` returns the real future. Never a fake delay.

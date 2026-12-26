@@ -271,7 +271,7 @@ void main() {
       await tester.tap(excused);
       await tester.pumpAndSettle();
       expect(tester.getSemantics(excused), isSemantics(isSelected: true));
-      expect(find.text('حفظ سجل الحضور'), findsOneWidget);
+      expect(find.text('حفظ الحضور'), findsOneWidget);
       semantics.dispose();
       await stop(tester);
     });
@@ -286,7 +286,7 @@ void main() {
       );
       await openPage(tester);
       expect(find.text('أنس الخطيب'), findsOneWidget);
-      expect(find.text('حفظ سجل الحضور'), findsNothing);
+      expect(find.text('حفظ الحضور'), findsNothing);
       await stop(tester);
     });
 

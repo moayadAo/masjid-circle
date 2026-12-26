@@ -89,7 +89,6 @@ class GrantRewardSheet extends StatelessWidget {
                 cubit: cubit,
                 max: max,
                 reasons: budget.reasons,
-                color: AppColor.primaryContainer,
                 quickAmounts: _quickAmounts,
                 saveLabel: (points) => names.length == 1
                     ? 'منح ${pointsCount(points)}'

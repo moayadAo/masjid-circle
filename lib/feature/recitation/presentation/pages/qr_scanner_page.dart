@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:masjid/core/design_app/app_toast/app_toast.dart';
 import 'package:masjid/core/design_app/theme/app_colors.dart';
-import 'package:masjid/core/design_app/typography/style_app.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Opens the camera. Null when the user went back without a code.
@@ -71,16 +70,15 @@ class _QrScannerPageState extends State<QrScannerPage> {
         backgroundColor: AppColor.primary,
         appBar: AppBar(
           backgroundColor: AppColor.primary,
+          foregroundColor: AppColor.onPrimary,
           leading: IconButton(
             onPressed: _onClosePressed,
+            tooltip: 'رجوع',
             icon: const Icon(Icons.arrow_back_rounded),
-            color: AppColor.onPrimary,
           ),
-          title: Text(
+          title: const Text(
             'مسح رمز الطالب',
-            style: AppTextStyle.headlineMd(
-              context,
-            ).copyWith(color: AppColor.onPrimary),
+            style: TextStyle(color: AppColor.onPrimary),
           ),
         ),
         body: MobileScanner(controller: _controller, onDetect: _onDetect),

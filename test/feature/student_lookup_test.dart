@@ -4,12 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
 import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/widgets/app_button.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
 import 'package:masjid/feature/circles/presentation/pages/helper_circle_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/my_circles_page.dart';
 import 'package:masjid/feature/recitation/data/student_lookup_repository.dart';
 import 'package:masjid/feature/recitation/presentation/pages/recitation_page.dart';
-import 'package:masjid/feature/recitation/widgets/recitation_submit_button.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/routing/routes.dart';
 
@@ -150,8 +150,8 @@ void main() {
 
     Future<void> enterCode(WidgetTester tester) async {
       await tester.enterText(find.byType(TextField), 'STU-BILA0005');
-      await tester.ensureVisible(find.byType(RecitationSubmitButton));
-      await tester.tap(find.byType(RecitationSubmitButton));
+      await tester.ensureVisible(find.byType(AppButton));
+      await tester.tap(find.byType(AppButton));
       await settle(tester);
     }
 
@@ -205,13 +205,14 @@ void main() {
       phone.answer = FakePhone.withHelpedCircle;
       await show(tester, const MyCirclesPage());
       expect(find.text('حلقات أساعد فيها'), findsOneWidget);
-      await tester.ensureVisible(find.text('دخول للحلقة').last);
-      await tester.tap(find.text('دخول للحلقة').last);
+      await tester.ensureVisible(find.text('تسميع').last);
+      await tester.tap(find.text('تسميع').last);
       await settle(tester);
       expect(find.byType(HelperCirclePage), findsOneWidget);
       expect(find.byType(TabBar), findsNothing);
 
-      await tester.tap(find.byTooltip('تسجيل تسميع'));
+      expect(find.byTooltip('ملف الطالب'), findsNothing);
+      await tester.tap(find.text('بلال النجار'));
       await settle(tester);
       final args = opened! as RecitationFormArgs;
       expect((args.studentId, args.circleId, args.cycleId), (5, 3, 2));

@@ -8,6 +8,7 @@ import 'package:masjid/feature/auth/presentation/pages/no_access_page.dart';
 import 'package:masjid/feature/bug_report/presentation/pages/bug_report_page.dart';
 import 'package:masjid/feature/bug_report/presentation/pages/bug_reports_page.dart';
 import 'package:masjid/feature/circle_reports/presentation/pages/student_report_page.dart';
+import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_details_tabs.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/helper_circle_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/my_circles_page.dart';
@@ -179,7 +180,12 @@ class AppRouter {
                   : state.uri.queryParameters['name'] ?? '';
               return _slide(
                 state,
-                CircleDetailsPage(circleId: circleId, circleName: circleName),
+                CircleDetailsPage(
+                  circleId: circleId,
+                  circleName: circleName,
+                  initialTab: CircleTab.values
+                      .asNameMap()[state.uri.queryParameters['tab']],
+                ),
               );
             },
           ),

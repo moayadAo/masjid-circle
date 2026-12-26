@@ -1,29 +1,11 @@
-// student_profile_header.dart
-
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_detail_model.dart';
+import 'package:masjid/shared/ui/student_status_badge.dart';
 
 class StudentProfileHeader extends StatelessWidget {
   final StudentDetailModel student;
-  final VoidCallback? onRecitationTap;
 
-  const StudentProfileHeader({
-    super.key,
-    required this.student,
-    this.onRecitationTap,
-  });
-
-  Color get _statusBg => switch (student.status) {
-    'active' => AppColor.secondaryContainer,
-    'inactive' => AppColor.surfaceVariant,
-    _ => AppColor.errorContainer,
-  };
-
-  Color get _statusFg => switch (student.status) {
-    'active' => AppColor.secondary,
-    'inactive' => AppColor.outline,
-    _ => AppColor.error,
-  };
+  const StudentProfileHeader({super.key, required this.student});
 
   Color get _avatarBg => switch (student.status) {
     'active' => AppColor.primaryFixed,
@@ -102,25 +84,12 @@ class StudentProfileHeader extends StatelessWidget {
                       student.publicCode,
                       style: AppTextStyle.bodyMd(
                         context,
-                      ).copyWith(color: AppColor.outline, fontSize: 12),
+                      ).copyWith(color: AppColor.outline, fontSize: 13),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _statusBg,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: Text(
-                    student.statusLabel,
-                    style: AppTextStyle.labelLg(context, _statusFg, 11),
-                  ),
-                ),
+                StudentStatusBadge(status: student.status),
               ],
             ),
           ),

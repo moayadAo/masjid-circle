@@ -4,7 +4,7 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/widgets/date_range_sheet.dart';
 import 'package:masjid/core/widgets/filter_button.dart';
 import 'package:masjid/core/widgets/list_state_view.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitation_card.dart';
 import 'package:masjid/feature/daily_report/widgets/export_report_button.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';

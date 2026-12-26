@@ -1,9 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/widgets/app_error_widget.dart';
 import 'package:masjid/core/widgets/filter_button.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
-import 'package:masjid/core/widgets/offline_notice.dart';
+import 'package:masjid/core/widgets/states/empty_view.dart';
+import 'package:masjid/core/widgets/states/error_view.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/offline_notice.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_recitations_tab.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitation_card.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
@@ -68,7 +69,7 @@ class StudentRecitationsSection extends StatelessWidget {
         if (failure == null)
           const _RecitationsShimmer()
         else
-          AppErrorWidget(message: failure.message, onRetry: cubit.load),
+          ErrorView(failure: failure, onRetry: cubit.load),
       ];
     }
     return [
@@ -80,15 +81,9 @@ class StudentRecitationsSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
       ],
       if (items.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-          child: Text(
-            recitationsEmptyText(filtered: cubit.isFiltered),
-            textAlign: TextAlign.center,
-            style: AppTextStyle.bodyMd(
-              context,
-            ).copyWith(color: AppColor.onSurfaceVariant),
-          ),
+        EmptyView(
+          icon: Icons.menu_book_outlined,
+          title: recitationsEmptyText(filtered: cubit.isFiltered),
         ),
       for (final recitation in items) ...[
         RecitationCard(

@@ -6,7 +6,7 @@ import 'package:masjid/core/remote/remote_cubit.dart';
 import 'package:masjid/core/widgets/bottom_sheet_frame.dart';
 import 'package:masjid/core/widgets/confirm_dialog.dart';
 import 'package:masjid/core/widgets/failure_toast.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/points/data/model/deductions.dart';
 import 'package:masjid/feature/points/data/remote/deductions_service.dart';
 import 'package:masjid/feature/points/presentation/cubit/deduct_points_cubit.dart';
@@ -131,7 +131,7 @@ class DeductionSheet extends StatelessWidget {
       cubit: cubit,
       max: preview.maxAllowed,
       reasons: preview.reasons,
-      color: AppColor.error,
+      destructive: true,
       saveLabel: (points) => 'خصم ${pointsCount(points)}',
       info: (points) => _BalanceChange(
         before: preview.balance,

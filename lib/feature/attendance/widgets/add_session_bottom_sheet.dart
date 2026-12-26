@@ -3,9 +3,9 @@ import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/core/widgets/app_button.dart';
 import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/data/attendance_repository.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/new_session_cubit.dart';
@@ -252,31 +252,11 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                   const SizedBox(height: AppSpacing.lg),
 
                   // ── Submit button ────────────────────────────
-                  SizedBox(
-                    height: 60,
-                    child: ElevatedButton.icon(
-                      onPressed: state.starting ? null : _submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColor.primaryContainer,
-                        foregroundColor: AppColor.onPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.xl),
-                        ),
-                      ),
-                      icon: state.starting
-                          ? const LoadingIndicator(
-                              width: 20,
-                              height: 20,
-                              color: AppColor.onPrimary,
-                            )
-                          : const Icon(Icons.add_circle_outline),
-                      label: Text(
-                        'بدء التسجيل',
-                        style: AppTextStyle.headlineMd(
-                          context,
-                        ).copyWith(color: AppColor.onPrimary, fontSize: 16),
-                      ),
-                    ),
+                  AppButton(
+                    label: 'بدء التسجيل',
+                    icon: Icons.add_circle_outline,
+                    loading: state.starting,
+                    onPressed: _submit,
                   ),
 
                   const SizedBox(height: AppSpacing.sm),

@@ -363,7 +363,7 @@ void main() {
     testWidgets('the bell counts, up to 99', (tester) async {
       inbox['meta'] = {'unread_count': 120};
       await during(tester, () => repository().refreshUnread());
-      await pumpScreen(tester, const NotificationBell(color: Colors.black));
+      await pumpScreen(tester, const NotificationBell());
       expect(find.text('99+'), findsOneWidget);
       await during(tester, signIn);
       await tester.pump();

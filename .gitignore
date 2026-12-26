@@ -121,3 +121,4 @@ app.*.symbols
 # Server addresses of each environment. Copy env/staging.example.json.
 /env/*.json
 !/env/*.example.json
+/test/failures/

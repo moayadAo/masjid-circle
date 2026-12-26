@@ -104,6 +104,9 @@ class AttendanceSessionModel {
   /// A conflict has to be decided first, or the decision would be lost.
   bool get canEdit => !isLocked && sync != SyncMark.conflict;
 
+  int countOf(String status) =>
+      records.where((record) => record.status == status).length;
+
   List<AttendanceRecordModel> get sortedRecords =>
       ArabicSort.byName(records, (record) => record.studentName);
 
@@ -134,4 +137,24 @@ class AttendanceSessionModel {
           r,
     ];
   }
+}
+
+/// How far a circle's attendance is on one day.
+@immutable
+class DayAttendance {
+  const DayAttendance({
+    required this.localId,
+    required this.isDraft,
+    required this.attended,
+    required this.total,
+  });
+
+  final String localId;
+
+  /// Begun and not saved yet.
+  final bool isDraft;
+
+  /// Present, also when late.
+  final int attended;
+  final int total;
 }

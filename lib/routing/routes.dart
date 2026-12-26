@@ -14,7 +14,8 @@ class Routes {
   static const attendanceSession = '/attendance-session/:sessionId';
 
   // Helpers
-  static String circleDetailsPath(int circleId) => '/my-circles/$circleId';
+  static String circleDetailsPath(int circleId, {String? tab}) =>
+      '/my-circles/$circleId${tab == null ? '' : '?tab=$tab'}';
 
   static String helperCirclePath(int circleId) => '/helper-circles/$circleId';
 

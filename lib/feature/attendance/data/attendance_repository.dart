@@ -96,6 +96,38 @@ class AttendanceRepository {
     return _localSessions(db, circleId);
   }
 
+  /// The attendance of [date] in every circle that has any, by circle.
+  Stream<Map<int, DayAttendance>> watchDay(String date) {
+    final db = _db;
+    if (db == null) return const Stream.empty();
+    final total = db.attendanceRecords.studentId.count();
+    final attended = db.attendanceRecords.studentId.count(
+      filter: db.attendanceRecords.status.isIn(const ['present', 'late']),
+    );
+    final query =
+        db.select(db.sessions).join([
+            leftOuterJoin(
+              db.attendanceRecords,
+              db.attendanceRecords.sessionId.equalsExp(db.sessions.localId),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([total, attended])
+          ..where(db.sessions.date.equals(date))
+          ..groupBy([db.sessions.localId]);
+    return query.watch().map(
+      (rows) => {
+        for (final row in rows)
+          row.readTable(db.sessions).circleId: DayAttendance(
+            localId: row.readTable(db.sessions).localId,
+            isDraft: row.readTable(db.sessions).isDraft,
+            attended: row.read(attended) ?? 0,
+            total: row.read(total) ?? 0,
+          ),
+      },
+    );
+  }
+
   /// [server] with this phone's drafts and unsent sessions.
   Future<List<AttendanceSessionModel>> withUnsent(
     List<AttendanceSessionModel> server,
@@ -331,17 +363,18 @@ class AttendanceRepository {
   }
 
   /// Remembers one mark of a draft, in case the app is closed before saving.
-  Future<void> keepDraftMark(
-    String localId,
-    int studentId,
-    String status,
-  ) async {
-    final db = _db;
-    if (db == null) return;
-    await (db.update(db.attendanceRecords)..where(
-          (r) => r.sessionId.equals(localId) & r.studentId.equals(studentId),
-        ))
-        .write(AttendanceRecordsCompanion(status: Value(status)));
+  /// Keeps the marks of a draft, by student.
+  Future<void> keepDraftMarks(String localId, Map<int, String> marks) async {
+    await _db?.batch((batch) {
+      for (final MapEntry(key: studentId, value: status) in marks.entries) {
+        batch.update(
+          _db!.attendanceRecords,
+          AttendanceRecordsCompanion(status: Value(status)),
+          where: (r) =>
+              r.sessionId.equals(localId) & r.studentId.equals(studentId),
+        );
+      }
+    });
   }
 
   Future<void> discardDraft(String localId) async {

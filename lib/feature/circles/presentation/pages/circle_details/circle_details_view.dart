@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
@@ -17,11 +19,13 @@ import 'package:masjid/routing/app_router.dart';
 class CircleDetailsView extends StatefulWidget {
   final int circleId;
   final String circleName;
+  final CircleTab? initialTab;
 
   const CircleDetailsView({
     super.key,
     required this.circleId,
     required this.circleName,
+    this.initialTab,
   });
 
   @override
@@ -34,6 +38,7 @@ class _CircleDetailsViewState extends State<CircleDetailsView>
   late final List<CircleTab> _tabs = CircleTab.visibleFor(UserSession.access);
   late final TabController _tabController = TabController(
     length: _tabs.length,
+    initialIndex: math.max(0, _tabs.indexOf(widget.initialTab ?? _tabs.first)),
     vsync: this,
   )..addListener(() => setState(() {}));
 

@@ -16,9 +16,8 @@ enum _Item {
 
 /// What is not needed in every lesson, at the top of the main screens.
 class HomeMenu extends StatelessWidget {
-  const HomeMenu({super.key, required this.color, this.canSignOut = true});
+  const HomeMenu({super.key, this.canSignOut = true});
 
-  final Color color;
   final bool canSignOut;
 
   void _open(BuildContext context, _Item item) {
@@ -44,7 +43,7 @@ class HomeMenu extends StatelessWidget {
       ];
       if (items.isEmpty) return const SizedBox.shrink();
       return PopupMenuButton<_Item>(
-        icon: Icon(Icons.more_vert, color: color),
+        icon: const Icon(Icons.more_vert),
         tooltip: 'المزيد',
         onSelected: (item) => _open(context, item),
         itemBuilder: (_) => [

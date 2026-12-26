@@ -56,9 +56,13 @@ class _CounterFieldState extends State<CounterField> {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(widget.label, style: AppTextStyle.labelLg(context, null, 15.sp)),
+        Expanded(
+          child: Text(
+            widget.label,
+            style: AppTextStyle.labelLg(context, null, 15.sp),
+          ),
+        ),
         // Minus on the left and plus on the right, as on a number line.
         Directionality(
           textDirection: TextDirection.ltr,
@@ -71,8 +75,8 @@ class _CounterFieldState extends State<CounterField> {
                 onTap: () => _step(-1),
               ),
               Container(
-                width: 72.w,
-                height: 40.h,
+                width: 72,
+                height: 50,
                 margin: EdgeInsets.symmetric(horizontal: AppSpacing.xs.w),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -90,7 +94,7 @@ class _CounterFieldState extends State<CounterField> {
                     style: AppTextStyle.labelLg(context, null, 16.sp),
                     decoration: const InputDecoration(
                       isDense: true,
-                      contentPadding: EdgeInsets.symmetric(vertical: 8),
+                      contentPadding: EdgeInsets.symmetric(vertical: 14),
                       border: InputBorder.none,
                     ),
                     onChanged: (text) {
@@ -133,8 +137,8 @@ class _StepButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.sm.r),
         child: Container(
-          width: 40.w,
-          height: 40.h,
+          width: 48,
+          height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: AppColor.primary,

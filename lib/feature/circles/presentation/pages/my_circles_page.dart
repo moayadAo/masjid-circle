@@ -1,11 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:masjid/core/access/access_builder.dart';
+import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/lists/list_state.dart';
 import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/list_state_view.dart';
+import 'package:masjid/core/widgets/page_app_bar.dart';
+import 'package:masjid/feature/attendance/data/attendance_repository.dart';
+import 'package:masjid/feature/attendance/presentation/cubit/today_cubit.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
+import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_details_tabs.dart';
 import 'package:masjid/feature/circles/widgets/circle_card_shimmer.dart';
 import 'package:masjid/feature/circles/widgets/circle_card_widget.dart';
 import 'package:masjid/feature/home/home_menu.dart';
@@ -19,47 +28,91 @@ class MyCirclesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => CirclesCubit(repository: getIt())..load(),
-      child: Directionality(
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => CirclesCubit(repository: getIt())..load()),
+        BlocProvider(create: (_) => TodayCubit(repository: getIt())..watch()),
+      ],
+      child: const Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
           backgroundColor: AppColor.background,
-          appBar: AppBar(
-            backgroundColor: AppColor.surfaceContainerLowest,
-            elevation: 0,
-            title: Text(
-              'حلقاتي',
-              style: AppTextStyle.headlineMd(
-                context,
-              ).copyWith(color: AppColor.primary),
-            ),
-            centerTitle: false,
-            actions: [
-              const NotificationBell(color: AppColor.primary),
-              const SyncBadge(),
-              const HomeMenu(color: AppColor.primary),
-            ],
+          appBar: PageAppBar(
+            title: 'حلقاتي',
+            actions: [NotificationBell(), SyncBadge(), HomeMenu()],
           ),
-          body: BlocBuilder<CirclesCubit, ListState<CircleSummary>>(
-            builder: (context, state) => ListStateView(
-              state: state,
-              onRefresh: context.read<CirclesCubit>().refresh,
+          body: _Circles(),
+          bottomNavigationBar: MainTeacherNavBar(current: HomeArea.circles),
+        ),
+      ),
+    );
+  }
+}
+
+class _Circles extends StatefulWidget {
+  const _Circles();
+
+  @override
+  State<_Circles> createState() => _CirclesState();
+}
+
+class _CirclesState extends State<_Circles> {
+  TodayCubit get _today => context.read();
+
+  // Opened this morning, "today" is not yesterday any more.
+  late final _lifecycle = AppLifecycleListener(onResume: () => _today.watch());
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    unawaited(_today.watch());
+    await context.read<CirclesCubit>().refresh();
+  }
+
+  void _onOpened(BuildContext context, TodayState state) {
+    switch (state.opened!) {
+      case SessionStarted(:final session) || SessionExists(:final session):
+        context.push(Routes.attendanceSessionPath(session.localId));
+      case SessionNotStarted(:final failure):
+        showFailure(context, failure);
+    }
+  }
+
+  void _openCircle(CircleSummary circle, {CircleTab? tab}) => context.push(
+    circle.isHelper
+        ? Routes.helperCirclePath(circle.id)
+        : Routes.circleDetailsPath(circle.id, tab: tab?.name),
+    extra: circle.name,
+  );
+
+  @override
+  Widget build(BuildContext context) => AccessBuilder(
+    builder: (context, access) => BlocConsumer<TodayCubit, TodayState>(
+      listenWhen: (_, now) => now.opened != null,
+      listener: _onOpened,
+      builder: (context, today) =>
+          BlocBuilder<CirclesCubit, ListState<CircleSummary>>(
+            builder: (context, circles) => ListStateView(
+              state: circles,
+              onRefresh: _refresh,
               loading: const CircleListShimmer(),
+              emptyIcon: Icons.groups_outlined,
               emptyText: UserSession.access.hasActiveCycle
                   ? 'لا توجد حلقات مسندة إليك'
                   : 'لا توجد دورة فعّالة حاليًا',
               itemBuilder: (context, circle) {
-                final card = CircleCardWidget(
-                  circle: circle,
-                  onTap: () => context.push(
-                    circle.isHelper
-                        ? Routes.helperCirclePath(circle.id)
-                        : Routes.circleDetailsPath(circle.id),
-                    extra: circle.name,
-                  ),
-                );
-                final firstHelped = state.items
+                final card = _card(circle, today, access);
+                final firstHelped = circles.items
                     ?.where((c) => c.isHelper)
                     .firstOrNull;
                 return circle == firstHelped
@@ -68,11 +121,23 @@ class MyCirclesPage extends StatelessWidget {
               },
             ),
           ),
-          bottomNavigationBar: const MainTeacherNavBar(currentIndex: 0),
-        ),
-      ),
-    );
-  }
+    ),
+  );
+
+  Widget _card(CircleSummary circle, TodayState today, AccessContext access) =>
+      CircleCardWidget(
+        circle: circle,
+        today: today.day,
+        attendance: today.byCircle[circle.id],
+        opening: today.opening == circle.id,
+        onTap: () => _openCircle(circle),
+        onAttendance: !circle.isHelper && access.can('can_take_attendance')
+            ? () => _today.open(circle.id)
+            : null,
+        onRecite: access.can('can_create_recitation')
+            ? () => _openCircle(circle, tab: CircleTab.students)
+            : null,
+      );
 }
 
 /// The title above the circles the teacher only helps in.
@@ -85,7 +150,10 @@ class _HelpedCircles extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text('حلقات أساعد فيها', style: AppTextStyle.headlineMd(context)),
+      Text(
+        'حلقات أساعد فيها',
+        style: AppTextStyle.headlineMd(context).copyWith(fontSize: 18),
+      ),
       const SizedBox(height: AppSpacing.xs),
       Text(
         'لتسجيل التسميع فقط',

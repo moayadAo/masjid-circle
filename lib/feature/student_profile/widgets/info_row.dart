@@ -33,7 +33,11 @@ class InfoRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: AppTextStyle.labelLg(context, AppColor.outline, 11),
+                  style: AppTextStyle.labelLg(
+                    context,
+                    AppColor.onSurfaceVariant,
+                    13,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(

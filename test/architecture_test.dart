@@ -119,4 +119,41 @@ void main() {
       isEmpty,
     );
   });
+
+  test('waiting looks the same everywhere', () {
+    expect(
+      find(
+        RegExp(r'\bCircularProgressIndicator\('),
+        allowed: ['lib/core/widgets/states/'],
+      ),
+      isEmpty,
+    );
+  });
+
+  test('every icon button says what it does', () {
+    final silent = [
+      for (final file in files)
+        for (final match in RegExp(
+          r'\bIconButton(\.(filled|outlined|filledTonal))?\(',
+        ).allMatches(file.readAsStringSync()))
+          if (!_call(file.readAsStringSync(), match.end).contains('tooltip:'))
+            '${file.path}: ${match.group(0)}',
+    ];
+    expect(silent, isEmpty);
+  });
+}
+
+/// The arguments of a call, from just after its opening bracket.
+String _call(String source, int start) {
+  var depth = 1;
+  var end = start;
+  while (depth > 0 && end < source.length) {
+    depth += switch (source[end]) {
+      '(' => 1,
+      ')' => -1,
+      _ => 0,
+    };
+    end++;
+  }
+  return source.substring(start, end);
 }

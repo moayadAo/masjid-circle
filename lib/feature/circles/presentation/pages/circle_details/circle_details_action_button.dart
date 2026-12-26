@@ -18,7 +18,7 @@ class CircleDetailsActionButton extends StatelessWidget {
 
     return FloatingActionButton.extended(
       onPressed: onPressed,
-      backgroundColor: AppColor.primaryContainer,
+      backgroundColor: AppColor.primary,
       foregroundColor: AppColor.onPrimary,
       icon: const Icon(Icons.add),
       label: Text(

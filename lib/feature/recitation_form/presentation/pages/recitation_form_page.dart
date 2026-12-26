@@ -2,6 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/core/sync/sync_engine.dart';
+import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid/core/widgets/app_button.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
 import 'package:masjid/core/widgets/save_feedback.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
@@ -11,13 +14,13 @@ import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_for
 import 'package:masjid/feature/recitation_form/presentation/widgets/ayahs_recitation_tab.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/notes_field.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/pages_recitation_tab.dart';
-import 'package:masjid/feature/recitation_form/presentation/widgets/rating_selector.dart';
-import 'package:masjid/feature/recitation_form/presentation/widgets/recitation_confirm_button.dart';
+import 'package:masjid/feature/recitation_form/presentation/widgets/recent_recitations.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/recitation_form_header.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/recitation_type_tab_bar.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/recited_date_field.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/surah_picker_bottom_sheet.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/surah_recitation_tab.dart';
+import 'package:masjid/shared/ui/rating_choice.dart';
 
 /// Records a recitation, or changes one.
 class RecitationFormPage extends StatelessWidget {
@@ -48,7 +51,8 @@ class _RecitationFormView extends StatefulWidget {
 class _RecitationFormViewState extends State<_RecitationFormView> {
   late final _notes = TextEditingController(text: widget.args.initial?.notes);
   late DateTime _date =
-      DateTime.tryParse(widget.args.initial?.recitedAt ?? '') ?? DateTime.now();
+      DateTime.tryParse(widget.args.initial?.recitedAt ?? '') ??
+      getIt<SyncEngine>().now().toLocal();
 
   RecitationFormCubit get _cubit => context.read();
   bool get _isEdit => widget.args.edits != null;
@@ -101,14 +105,29 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
           top: false,
           child: BlocConsumer<RecitationFormCubit, RecitationFormState>(
             listener: _onOutcome,
-            builder: (context, state) => SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.md.w,
-                AppSpacing.md.h,
-                AppSpacing.md.w,
-                AppSpacing.lg.h,
-              ),
-              child: _fields(state),
+            builder: (context, state) => Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: _fields(state),
+                  ),
+                ),
+                // In sight from the first moment, not below the notes.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    AppSpacing.md,
+                    AppSpacing.md,
+                  ),
+                  child: AppButton(
+                    label: _isEdit ? 'حفظ التعديل' : 'حفظ التسميع',
+                    loading: state.isSaving,
+                    onPressed: state.canSubmit ? _submit : null,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -127,17 +146,24 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
           title: _isEdit ? 'تعديل التسميع' : 'تسجيل تسميع جديد',
           onClose: () => Navigator.pop(context),
         ),
-        AppSpacing.lg.sbH,
+        const SizedBox(height: AppSpacing.md),
         FormFailureBanner(
           failure: state.failure,
           visibleFields: state.visibleFields,
           onRetry: _submit,
         ),
+        if (!_isEdit && UserSession.can('can_view_recitations'))
+          RecentRecitations(
+            studentId: widget.args.studentId,
+            onContinue: (pages) => _cubit
+              ..changeTab(RecitationFormTab.pages)
+              ..updatePages(pages),
+          ),
         RecitationTypeTabBar(
           selectedTab: state.selectedTab,
           onChanged: _cubit.changeTab,
         ),
-        AppSpacing.lg.sbH,
+        const SizedBox(height: AppSpacing.md),
         switch (state.selectedTab) {
           RecitationFormTab.pages => PagesRecitationTab(
             range: state.pages,
@@ -160,31 +186,27 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
             ),
           ),
         },
-        AppSpacing.lg.sbH,
+        const SizedBox(height: AppSpacing.md),
         FieldErrorSlot(
           error: errors['recited_at'],
           child: RecitedDateField(date: _date, onChanged: _onDate),
         ),
-        AppSpacing.lg.sbH,
+        const SizedBox(height: AppSpacing.md),
         FieldErrorSlot(
           error: errors['rating'],
-          child: RatingSelector(
-            selected: state.rating,
-            onChanged: _cubit.selectRating,
+          child: RatingChoice(
+            value: state.rating?.apiValue,
+            onChanged: (rating) =>
+                _cubit.selectRating(RecitationRating.of(rating)!),
           ),
         ),
-        AppSpacing.lg.sbH,
+        const SizedBox(height: AppSpacing.md),
         FieldErrorSlot(
           error: errors['notes'],
           child: NotesField(
             controller: _notes,
             onChanged: (_) => _cubit.fieldEdited('notes'),
           ),
-        ),
-        AppSpacing.lg.sbH,
-        RecitationConfirmButton(
-          isLoading: state.isSaving,
-          onPressed: state.canSubmit ? _submit : null,
         ),
       ],
     );

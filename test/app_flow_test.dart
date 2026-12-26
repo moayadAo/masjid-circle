@@ -105,7 +105,7 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'user');
     await tester.enterText(fields.at(1), 'pass');
-    final button = find.byType(ElevatedButton).first;
+    final button = find.byType(FilledButton).first;
     await tester.ensureVisible(button);
     await tester.tap(button);
     await settle(tester);
@@ -199,7 +199,9 @@ void main() {
     await tester.tap(find.text('الطلاب'));
     await settle(tester);
     expect(find.text('أنس الخطيب'), findsOneWidget);
-    expect(find.byTooltip('تسجيل تسميع'), findsNothing);
+    await tester.tap(find.text('أنس الخطيب'));
+    await settle(tester);
+    expect(route(), Routes.studentProfile);
     await stop(tester);
   });
 

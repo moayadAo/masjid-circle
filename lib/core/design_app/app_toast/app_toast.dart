@@ -29,8 +29,11 @@ class AppToast {
   static void warning(BuildContext context, String message) =>
       _show(context, message, AppToastType.warning);
 
-  static void info(BuildContext context, String message) =>
-      _show(context, message, AppToastType.info);
+  static void info(
+    BuildContext context,
+    String message, {
+    ToastAction? action,
+  }) => infoOn(Overlay.of(context), message, action: action);
 
   /// For code that has no screen context, like the session coordinator.
   static void warningOn(OverlayState overlay, String message) =>
