@@ -11,7 +11,7 @@ class BugReportCard extends StatelessWidget {
   (Color, Color) get _colors => switch (report.status) {
     BugReportStatus.received ||
     BugReportStatus.inReview => (AppColor.late, AppColor.onTertiaryContainer),
-    BugReportStatus.forwarded => (AppColor.hadir, AppColor.primary),
+    BugReportStatus.forwarded => (AppColor.present, AppColor.onPresent),
     BugReportStatus.duplicate ||
     BugReportStatus.closed ||
     BugReportStatus.unknown => (

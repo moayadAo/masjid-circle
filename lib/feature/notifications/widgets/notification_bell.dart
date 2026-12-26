@@ -7,9 +7,7 @@ import 'package:masjid/routing/route_access.dart';
 
 /// Opens the inbox, and says how much of it is unread.
 class NotificationBell extends StatelessWidget {
-  const NotificationBell({super.key, required this.color});
-
-  final Color color;
+  const NotificationBell({super.key});
 
   @override
   Widget build(BuildContext context) => AccessBuilder(
@@ -27,7 +25,7 @@ class NotificationBell extends StatelessWidget {
                 backgroundColor: AppColor.error,
                 textColor: AppColor.onError,
                 label: Text(unread > 99 ? '99+' : '$unread'),
-                child: Icon(Icons.notifications_outlined, color: color),
+                child: const Icon(Icons.notifications_outlined),
               ),
             ),
           ),

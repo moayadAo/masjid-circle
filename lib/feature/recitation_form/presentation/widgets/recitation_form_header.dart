@@ -47,13 +47,13 @@ class RecitationFormHeader extends StatelessWidget {
                   studentName,
                   style: AppTextStyle.headlineMd(
                     context,
-                  ).copyWith(fontWeight: FontWeight.w700),
+                  ).copyWith(fontWeight: FontWeight.w700, fontSize: 20),
                 ),
                 Text(
                   title,
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.outline, fontSize: 16.sp),
+                  ).copyWith(color: AppColor.outline, fontSize: 14),
                 ),
               ],
             ),

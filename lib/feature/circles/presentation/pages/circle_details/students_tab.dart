@@ -146,6 +146,7 @@ class _StudentsTabState extends State<StudentsTab> {
             ),
             onRefresh: _refresh,
             loading: const StudentListShimmer(),
+            emptyIcon: Icons.groups_outlined,
             emptyText: 'لا يوجد طلاب في هذه الحلقة',
             spacing: AppSpacing.sm,
             header: widget.recitationsOnly
@@ -206,18 +207,20 @@ class _StudentsTabState extends State<StudentsTab> {
       return StudentListItemWidget(
         student: student,
         selected: chosen.contains(student.id),
-        onOpen: left > 0 ? () => _toggle(student) : null,
+        onTap: left > 0 ? () => _toggle(student) : null,
       );
     }
     final full = !widget.recitationsOnly;
+    final openProfile = full && access.hasFeature('mobile_student_profile')
+        ? () => context.push(Routes.studentProfilePath(student.id))
+        : null;
+    final recite = access.can('can_create_recitation')
+        ? () => _recite(student, access.cycleId)
+        : null;
     return StudentListItemWidget(
       student: student,
-      onOpen: full && access.hasFeature('mobile_student_profile')
-          ? () => context.push(Routes.studentProfilePath(student.id))
-          : null,
-      onRecite: access.can('can_create_recitation')
-          ? () => _recite(student, access.cycleId)
-          : null,
+      onTap: recite ?? openProfile,
+      onProfile: recite == null ? null : openProfile,
       onReward: full && canReward ? () => _reward([student]) : null,
       onDeduct: full && access.can('can_deduct_points')
           ? () => _deduct(student)

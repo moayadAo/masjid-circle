@@ -655,7 +655,7 @@ void main() {
       await settle(tester);
       expect(find.byType(ExamCard), findsWidgets);
       expect(find.byTooltip('المزيد'), findsOneWidget);
-      await tester.tap(find.text('طلاب المسجد').last);
+      await tester.tap(find.text('الطلاب').last);
       await settle(tester);
       await tester.tap(find.text('الاختبارات').last);
       await settle(tester);

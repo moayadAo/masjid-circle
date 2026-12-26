@@ -15,7 +15,7 @@ import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
 
 enum _HomeTab {
-  students('طلاب المسجد', Icons.group_rounded),
+  students('الطلاب', Icons.group_rounded),
   exams('الاختبارات', Icons.quiz_rounded);
 
   const _HomeTab(this.title, this.icon);
@@ -55,21 +55,18 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
       appBar: AppBar(
         title: Text(_tab.title),
         actions: [
-          const NotificationBell(color: AppColor.background),
-          const SyncBadge(color: AppColor.background),
+          const NotificationBell(),
+          const SyncBadge(),
           AccessBuilder(
             builder: (context, access) => RouteAccess.hasCirclesArea(access)
                 ? IconButton(
-                    icon: const Icon(
-                      Icons.groups_rounded,
-                      color: AppColor.background,
-                    ),
+                    icon: const Icon(Icons.groups_rounded),
                     tooltip: 'الحلقات',
                     onPressed: () => context.go(Routes.myCircles),
                   )
                 : const SizedBox.shrink(),
           ),
-          const HomeMenu(color: AppColor.background),
+          const HomeMenu(),
         ],
       ),
       body: IndexedStack(
@@ -82,8 +79,6 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab.index,
         onDestinationSelected: _open,
-        backgroundColor: AppColor.surface,
-        indicatorColor: AppColor.primaryFixed.withValues(alpha: 0.4),
         destinations: [
           for (final tab in _HomeTab.values)
             NavigationDestination(icon: Icon(tab.icon), label: tab.title),

@@ -1,4 +1,5 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/widgets/status_chip.dart';
 
 /// Whether a student is still active in the mosque, or in their circle.
 class StudentStatusBadge extends StatelessWidget {
@@ -38,16 +39,6 @@ class StudentStatusBadge extends StatelessWidget {
       ),
       _ => (status, AppColor.surfaceVariant, AppColor.onSurfaceVariant),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Text(label, style: AppTextStyle.labelLg(context, color, 12)),
-    );
+    return StatusChip(label: label, background: background, foreground: color);
   }
 }

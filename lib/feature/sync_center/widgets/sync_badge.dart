@@ -6,9 +6,7 @@ import 'package:masjid/routing/app_router.dart';
 
 /// Opens the sync centre, and says at a glance whether anything waits there.
 class SyncBadge extends StatelessWidget {
-  const SyncBadge({super.key, this.color = AppColor.primary});
-
-  final Color color;
+  const SyncBadge({super.key});
 
   static String _label(SyncStatus status) {
     if (status.needAttention > 0) return 'مركز المزامنة، عمليات تحتاج قرارك';
@@ -36,7 +34,6 @@ class SyncBadge extends StatelessWidget {
             label: Text('${status.waiting + status.needAttention}'),
             child: Icon(
               status.online ? Icons.sync_rounded : Icons.cloud_off_outlined,
-              color: color,
             ),
           ),
         );

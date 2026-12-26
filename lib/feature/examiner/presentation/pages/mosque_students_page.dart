@@ -3,7 +3,7 @@ import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/widgets/list_state_view.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
 import 'package:masjid/feature/examiner/data_source/remote/examiner_service.dart';
 import 'package:masjid/feature/examiner/presentation/cubit/examiner_students_cubit.dart';

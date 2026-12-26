@@ -1,9 +1,10 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/lists/list_state.dart';
-import 'package:masjid/core/widgets/app_error_widget.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
-import 'package:masjid/core/widgets/offline_notice.dart';
+import 'package:masjid/core/widgets/states/empty_view.dart';
+import 'package:masjid/core/widgets/states/error_view.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/offline_notice.dart';
 
 /// Every list in the app: loading, error with a retry, empty, or the items,
 /// with a note above them when they may be out of date.
@@ -15,6 +16,8 @@ class ListStateView<T> extends StatelessWidget {
     required this.itemBuilder,
     required this.loading,
     required this.emptyText,
+    this.emptyIcon = Icons.inbox_outlined,
+    this.emptyAction,
     this.onLoadMore,
     this.header,
     this.padding = const EdgeInsets.all(AppSpacing.md),
@@ -26,6 +29,10 @@ class ListStateView<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T item) itemBuilder;
   final Widget loading;
   final String emptyText;
+  final IconData emptyIcon;
+
+  /// The way out of an empty list, like adding the first item.
+  final Widget? emptyAction;
   final VoidCallback? onLoadMore;
 
   /// Stays above the list in every state.
@@ -51,9 +58,9 @@ class ListStateView<T> extends StatelessWidget {
     final top = [
       ?header,
       if (items != null && failure != null) _Note(failure: failure),
-      if (items == null)
-        AppErrorWidget(message: failure!.message, onRetry: onRefresh),
-      if (items != null && items.isEmpty) _Empty(text: emptyText),
+      if (items == null) ErrorView(failure: failure!, onRetry: onRefresh),
+      if (items != null && items.isEmpty)
+        EmptyView(icon: emptyIcon, title: emptyText, action: emptyAction),
     ];
     final count = items?.length ?? 0;
     return NotificationListener<ScrollNotification>(
@@ -93,19 +100,4 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) => failure.isUnreachable
       ? const OfflineNotice()
       : NoticeStrip(icon: Icons.info_outline, text: failure.message);
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: AppTextStyle.bodyLg(context).copyWith(color: AppColor.outline),
-    ),
-  );
 }

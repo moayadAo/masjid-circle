@@ -3,7 +3,7 @@ import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/lists/list_state.dart';
 import 'package:masjid/core/widgets/filter_button.dart';
 import 'package:masjid/core/widgets/list_state_view.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/feature/exams/data/model/exam_filter.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';

@@ -35,9 +35,7 @@ class RecitationFormCubit extends Cubit<RecitationFormState> {
         pages: part is RecitedPages ? part.range : null,
         fromAyah: part is RecitedAyahs ? part.from : 1,
         toAyah: part is RecitedAyahs ? part.to : 1,
-        rating: RecitationRating.values
-            .where((r) => r.apiValue == input.rating)
-            .firstOrNull,
+        rating: RecitationRating.of(input.rating),
       ),
     );
     final surahId = switch (part) {

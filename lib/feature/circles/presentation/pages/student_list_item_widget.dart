@@ -1,5 +1,6 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/local_db/app_database.dart';
+import 'package:masjid/core/widgets/app_card.dart';
 import 'package:masjid/feature/points/widgets/points_chip.dart';
 import 'package:masjid/shared/ui/student_status_badge.dart';
 
@@ -10,16 +11,18 @@ class StudentListItemWidget extends StatelessWidget {
   const StudentListItemWidget({
     super.key,
     required this.student,
-    this.onOpen,
-    this.onRecite,
+    this.onTap,
+    this.onProfile,
     this.onReward,
     this.onDeduct,
     this.selected,
   });
 
   final LocalStudent student;
-  final VoidCallback? onOpen;
-  final VoidCallback? onRecite;
+
+  /// What a teacher does with a student in a lesson.
+  final VoidCallback? onTap;
+  final VoidCallback? onProfile;
   final VoidCallback? onReward;
   final VoidCallback? onDeduct;
 
@@ -30,75 +33,72 @@ class StudentListItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final points = student.pointsTotal;
     final selected = this.selected;
-    return Material(
-      color: AppColor.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(AppRadius.xl),
-      child: InkWell(
-        onTap: onOpen,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              if (selected != null)
-                Checkbox(
-                  value: selected,
-                  onChanged: onOpen == null ? null : (_) => onOpen!(),
-                )
-              else
-                _StudentAvatar(
-                  letter: student.fullName.characters.firstOrNull ?? '؟',
-                  status: student.status,
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          if (selected != null)
+            Checkbox(
+              value: selected,
+              onChanged: onTap == null ? null : (_) => onTap!(),
+            )
+          else
+            _StudentAvatar(
+              letter: student.fullName.characters.firstOrNull ?? '؟',
+              status: student.status,
+            ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  student.fullName,
+                  style: AppTextStyle.headlineMd(
+                    context,
+                  ).copyWith(color: AppColor.primary, fontSize: 16),
                 ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    if (points != null) PointsChip(points: points),
                     Text(
-                      student.fullName,
-                      style: AppTextStyle.headlineMd(
+                      student.publicCode,
+                      style: AppTextStyle.bodyMd(
                         context,
-                      ).copyWith(color: AppColor.primary, fontSize: 16),
+                      ).copyWith(color: AppColor.outline, fontSize: 13),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (points != null) PointsChip(points: points),
-                        Text(
-                          student.publicCode,
-                          style: AppTextStyle.bodyMd(
-                            context,
-                          ).copyWith(color: AppColor.outline, fontSize: 13),
-                        ),
-                        // Nearly everyone is active. Only the others stand out.
-                        if (student.status != 'active')
-                          StudentStatusBadge(status: student.status),
-                      ],
-                    ),
+                    // Nearly everyone is active. Only the others stand out.
+                    if (student.status != 'active')
+                      StudentStatusBadge(status: student.status),
                   ],
                 ),
-              ),
-              if (selected == null) ..._actions(),
-            ],
+              ],
+            ),
           ),
-        ),
+          if (selected == null) ..._actions(),
+        ],
       ),
     );
   }
 
   List<Widget> _actions() => [
-    if (onRecite != null)
+    if (onProfile != null)
       IconButton(
-        onPressed: onRecite,
-        tooltip: 'تسجيل تسميع',
+        onPressed: onProfile,
+        tooltip: 'ملف الطالب',
         icon: const Icon(
-          Icons.chrome_reader_mode_outlined,
-          color: AppColor.inverseSurface,
-          size: AppIconSize.md,
+          Icons.badge_outlined,
+          color: AppColor.onSurfaceVariant,
         ),
       ),
     if (onReward != null || onDeduct != null)

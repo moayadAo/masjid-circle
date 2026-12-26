@@ -1,19 +1,23 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid/core/widgets/app_button.dart';
+import 'package:masjid/core/widgets/page_app_bar.dart';
+import 'package:masjid/feature/home/home_menu.dart';
 import 'package:masjid/feature/home/main_teacher_nav_bar.dart';
+import 'package:masjid/feature/notifications/widgets/notification_bell.dart';
 import 'package:masjid/feature/recitation/data/student_lookup_repository.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/student_lookup_cubit.dart';
 import 'package:masjid/feature/recitation/presentation/pages/qr_scanner_page.dart';
 import 'package:masjid/feature/recitation/widgets/lookup_dialogs.dart';
 import 'package:masjid/feature/recitation/widgets/or_divider.dart';
 import 'package:masjid/feature/recitation/widgets/qr_scan_card.dart';
-import 'package:masjid/feature/recitation/widgets/recitation_app_bar.dart';
-import 'package:masjid/feature/recitation/widgets/recitation_header_section.dart';
-import 'package:masjid/feature/recitation/widgets/recitation_submit_button.dart';
 import 'package:masjid/feature/recitation/widgets/student_id_input_field.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
+import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid/routing/route_access.dart';
 
 typedef _Lookup = StudentLookupCubit<FoundStudent>;
 typedef _LookupState = LookupState<FoundStudent>;
@@ -87,9 +91,19 @@ class _RecitationViewState extends State<_RecitationView> {
 
   @override
   Widget build(BuildContext context) {
+    // For someone who only recites, this is the home screen.
+    final isHome =
+        RouteAccess.homeFor(UserSession.access) == Routes.generalRecitation;
     return Scaffold(
       backgroundColor: AppColor.background,
-      appBar: const RecitationAppBar(),
+      appBar: PageAppBar(
+        title: 'تسجيل تسميع',
+        actions: [
+          const NotificationBell(),
+          const SyncBadge(),
+          HomeMenu(canSignOut: isHome),
+        ],
+      ),
       body: BlocConsumer<_Lookup, _LookupState>(
         listener: _onState,
         builder: (context, state) => Directionality(
@@ -99,8 +113,6 @@ class _RecitationViewState extends State<_RecitationView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const RecitationHeaderSection(),
-                AppSpacing.lg.sbH,
                 QrScanCard(onTap: _scan),
                 AppSpacing.lg.sbH,
                 const OrDivider(),
@@ -116,8 +128,9 @@ class _RecitationViewState extends State<_RecitationView> {
                     children: [
                       StudentIdInputField(controller: _code),
                       AppSpacing.md.sbH,
-                      RecitationSubmitButton(
-                        isLoading: state is LookupSearching,
+                      AppButton(
+                        label: 'متابعة',
+                        loading: state is LookupSearching,
                         onPressed: () => _cubit.lookup(_code.text),
                       ),
                     ],
@@ -128,7 +141,9 @@ class _RecitationViewState extends State<_RecitationView> {
           ),
         ),
       ),
-      bottomNavigationBar: const MainTeacherNavBar(currentIndex: 1),
+      bottomNavigationBar: const MainTeacherNavBar(
+        current: HomeArea.recitation,
+      ),
     );
   }
 }

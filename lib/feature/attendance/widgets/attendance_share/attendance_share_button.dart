@@ -1,6 +1,7 @@
 // attendance_share_button.dart
 
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import './attendance_share_controller.dart';
 
@@ -82,39 +83,12 @@ class _AttendanceShareButtonState extends State<AttendanceShareButton> {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _showShareOptions,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppColor.primaryContainer.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppColor.primaryContainer.withValues(alpha: 0.3),
-              width: 1,
-            ),
-          ),
-          child: _isSharing
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColor.primary,
-                  ),
-                )
-              : const Icon(
-                  Icons.ios_share_rounded,
-                  color: AppColor.primary,
-                  size: AppIconSize.sm,
-                ),
-        ),
-      ),
+    return IconButton(
+      tooltip: 'مشاركة الحضور',
+      onPressed: _isSharing ? null : _showShareOptions,
+      icon: _isSharing
+          ? const LoadingIndicator(width: 20, height: 20)
+          : const Icon(Icons.ios_share_rounded),
     );
   }
 }

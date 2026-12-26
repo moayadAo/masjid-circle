@@ -40,19 +40,27 @@ class AttendanceDetailCubit extends Cubit<AttendanceDetailState> {
     );
   }
 
-  Future<void> mark(int studentId, String status) async {
+  Future<void> mark(int studentId, String status) =>
+      setMarks({studentId: status});
+
+  /// Marks several students at once. Those not in [marks] stay as they are.
+  Future<void> setMarks(Map<int, String> marks) async {
+    if (isClosed) return;
     final session = state.session;
     if (session == null || !session.canEdit) return;
     if (state.step != AttendanceStep.ready) return;
     final marked = session.copyWith(
       records: [
         for (final r in session.records)
-          r.studentId == studentId ? r.withStatus(status) : r,
+          if (marks[r.studentId] case final status?)
+            r.withStatus(status)
+          else
+            r,
       ],
     );
     emit(AttendanceDetailState(step: AttendanceStep.ready, session: marked));
     if (session.isDraft) {
-      await repository.keepDraftMark(localId, studentId, status);
+      await repository.keepDraftMarks(localId, marks);
     }
   }
 

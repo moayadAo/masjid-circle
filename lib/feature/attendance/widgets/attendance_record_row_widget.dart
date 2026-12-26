@@ -1,178 +1,114 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/widgets/app_card.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/shared/models/record_labels.dart';
+import 'package:masjid/shared/ui/attendance_style.dart';
 
+/// One student, with a button for each status.
 class AttendanceRecordRowWidget extends StatelessWidget {
-  final AttendanceRecordModel record;
-  final ValueChanged<String> onStatusChanged;
-
   const AttendanceRecordRowWidget({
     super.key,
     required this.record,
     required this.onStatusChanged,
   });
 
-  static const _statuses = ['present', 'late', 'absent', 'excused'];
-  static const _icons = [
-    Icons.check_circle_outline,
-    Icons.schedule_outlined,
-    Icons.cancel_outlined,
-    Icons.history_outlined,
-  ];
+  final AttendanceRecordModel record;
 
-  static Color _activeColor(String status) {
-    return switch (status) {
-      'present' => AppColor.hadir,
-      'late' => AppColor.late,
-      'absent' => AppColor.absent,
-      'excused' => AppColor.excused,
-      _ => AppColor.surfaceVariant,
-    };
-  }
-
-  static Color _activeIconColor(String status) {
-    return switch (status) {
-      'present' => const Color(0xFF166534),
-      'late' => const Color(0xFF92400E),
-      'absent' => const Color(0xFF991B1B),
-      'excused' => const Color(0xFF1E40AF),
-      _ => AppColor.outline,
-    };
-  }
+  /// Null when the marks can only be read.
+  final ValueChanged<String>? onStatusChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: [
-          BoxShadow(
-            color: AppColor.primary.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+  Widget build(BuildContext context) => AppCard(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.sm,
+      AppSpacing.sm,
+      AppSpacing.sm,
+      AppSpacing.sm,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          child: Text(
+            record.studentName,
+            style: AppTextStyle.bodyMd(
+              context,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // ── Avatar + name ─────────────────────────────────
-          Expanded(
-            flex: 4,
-            child: Row(
-              children: [
-                _Avatar(
-                  letter: record.studentName.characters.firstOrNull ?? '؟',
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            for (final (i, style) in AttendanceStyle.values.indexed) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: _StatusButton(
+                  // Read aloud. Beside the name, the short word is enough.
+                  semanticLabel:
+                      '${record.studentName}، ${attendanceLabel(style.name)}',
+                  style: style,
+                  selected: record.status == style.name,
+                  onTap: onStatusChanged == null
+                      ? null
+                      : () => onStatusChanged!(style.name),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    record.studentName,
-                    style: AppTextStyle.bodyMd(
-                      context,
-                    ).copyWith(color: AppColor.onSurface),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Status buttons ────────────────────────────────
-          Expanded(
-            flex: 5,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(4, (i) {
-                final s = _statuses[i];
-                final isSelected = record.status == s;
-                return _StatusButton(
-                  label: '${record.studentName}، ${attendanceLabel(s)}',
-                  icon: _icons[i],
-                  isSelected: isSelected,
-                  activeColor: _activeColor(s),
-                  activeIconColor: _activeIconColor(s),
-                  onTap: () => onStatusChanged(s),
-                );
-              }),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  final String letter;
-  const _Avatar({required this.letter});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: const BoxDecoration(
-        color: AppColor.surfaceContainerLow,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        letter,
-        style: AppTextStyle.bodyMd(
-          context,
-        ).copyWith(color: AppColor.primary, fontWeight: FontWeight.bold),
-      ),
-    );
-  }
+              ),
+            ],
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 class _StatusButton extends StatelessWidget {
-  /// Read aloud: four icons in a row say nothing to a screen reader.
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final Color activeColor;
-  final Color activeIconColor;
-  final VoidCallback onTap;
-
   const _StatusButton({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.activeColor,
-    required this.activeIconColor,
+    required this.semanticLabel,
+    required this.style,
+    required this.selected,
     required this.onTap,
   });
 
+  final String semanticLabel;
+  final AttendanceStyle style;
+  final bool selected;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
+    final color = selected ? style.foreground : AppColor.onSurfaceVariant;
     return Semantics(
       container: true,
       button: true,
-      selected: isSelected,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isSelected ? activeColor : AppColor.surfaceContainerLow,
-            border: Border.all(
-              color: isSelected
-                  ? activeIconColor.withValues(alpha: 0.4)
-                  : Colors.transparent,
-              width: 1.5,
+      selected: selected,
+      label: semanticLabel,
+      child: Material(
+        color: selected ? style.background : AppColor.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          side: selected
+              ? BorderSide(color: style.foreground, width: 1.5)
+              : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: ExcludeSemantics(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(style.icon, size: AppIconSize.sm, color: color),
+                  Text(
+                    style.label,
+                    maxLines: 1,
+                    style: AppTextStyle.labelLg(context, color, 12),
+                  ),
+                ],
+              ),
             ),
-          ),
-          child: Icon(
-            icon,
-            size: AppIconSize.sm,
-            color: isSelected ? activeIconColor : AppColor.outline,
           ),
         ),
       ),

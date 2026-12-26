@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/error/form_failure.dart';
+import 'package:masjid/core/widgets/app_button.dart';
 import 'package:masjid/core/widgets/counter_field.dart';
 import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
 import 'package:masjid/feature/points/presentation/cubit/points_form_cubit.dart';
 
@@ -15,7 +16,7 @@ class PointsFormFields<T> extends StatelessWidget {
     required this.cubit,
     required this.max,
     required this.reasons,
-    required this.color,
+    this.destructive = false,
     required this.saveLabel,
     required this.onSave,
     this.quickAmounts = const [],
@@ -25,7 +26,9 @@ class PointsFormFields<T> extends StatelessWidget {
   final PointsFormCubit<T> cubit;
   final int max;
   final List<PointsReason> reasons;
-  final Color color;
+
+  /// Takes points away.
+  final bool destructive;
   final String Function(int points) saveLabel;
 
   /// Pressing the button. It is off until the form can be saved.
@@ -129,30 +132,18 @@ class PointsFormFields<T> extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: state.canSave(max: max) ? onSave : null,
-              style: FilledButton.styleFrom(
-                backgroundColor: color,
-                minimumSize: const Size.fromHeight(56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.xl),
-                ),
+            if (destructive)
+              AppButton.destructive(
+                label: saveLabel(state.points),
+                loading: state.saving,
+                onPressed: state.canSave(max: max) ? onSave : null,
+              )
+            else
+              AppButton(
+                label: saveLabel(state.points),
+                loading: state.saving,
+                onPressed: state.canSave(max: max) ? onSave : null,
               ),
-              child: state.saving
-                  ? const LoadingIndicator(
-                      width: 20,
-                      height: 20,
-                      color: AppColor.onPrimary,
-                    )
-                  : Text(
-                      saveLabel(state.points),
-                      style: AppTextStyle.labelLg(
-                        context,
-                        state.canSave(max: max) ? AppColor.onPrimary : null,
-                        16,
-                      ),
-                    ),
-            ),
           ],
         );
       },

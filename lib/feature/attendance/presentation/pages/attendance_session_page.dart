@@ -3,14 +3,15 @@ import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/sync/sync_status.dart';
-import 'package:masjid/core/widgets/app_error_widget.dart';
 import 'package:masjid/core/widgets/confirm_dialog.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
-import 'package:masjid/core/widgets/offline_notice.dart';
+import 'package:masjid/core/widgets/page_app_bar.dart';
 import 'package:masjid/core/widgets/save_feedback.dart';
+import 'package:masjid/core/widgets/states/error_view.dart';
+import 'package:masjid/core/widgets/states/offline_notice.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_cubit.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_state.dart';
+import 'package:masjid/feature/attendance/widgets/attendance_bottom_bar.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_header_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_record_row_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_session_page_shimmer.dart';
@@ -91,56 +92,32 @@ class _AttendanceView extends StatelessWidget {
             textDirection: TextDirection.rtl,
             child: Scaffold(
               backgroundColor: AppColor.background,
-              appBar: AppBar(
-                backgroundColor: AppColor.surfaceContainerLowest,
-                elevation: 0,
-                leading: const BackButton(color: AppColor.primary),
-                title: Text(
-                  'تسجيل الحضور',
-                  style: AppTextStyle.headlineMd(
-                    context,
-                  ).copyWith(color: AppColor.primary),
-                ),
+              appBar: PageAppBar(
+                title: 'تسجيل الحضور',
                 actions: [
                   if (session != null && session.isDraft)
                     IconButton(
                       onPressed: () => _discard(context),
                       tooltip: 'حذف الجلسة',
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        color: AppColor.primary,
-                      ),
+                      icon: const Icon(Icons.delete_outline),
                     ),
-                  if (session != null)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: AppSpacing.md,
-                      ),
-                      child: AttendanceShareButton(session: session),
-                    ),
+                  if (session != null) AttendanceShareButton(session: session),
                 ],
               ),
               body: switch ((session, state.loadFailure)) {
-                (final session?, _) => _Marks(session: session),
-                (null, final failure?) => AppErrorWidget(
-                  message: failure.message,
-                  onRetry: cubit.load,
+                (final session?, _) => AccessBuilder(
+                  builder: (context, access) => _Marks(
+                    session: session,
+                    saving: state.step == AttendanceStep.saving,
+                    canEdit:
+                        session.canEdit && access.can('can_take_attendance'),
+                  ),
+                ),
+                (null, final failure?) => SingleChildScrollView(
+                  child: ErrorView(failure: failure, onRetry: cubit.load),
                 ),
                 _ => const AttendanceSessionPageShimmer(),
               },
-              floatingActionButton: AccessBuilder(
-                builder: (context, access) =>
-                    session == null ||
-                        !session.canEdit ||
-                        !access.can('can_take_attendance')
-                    ? const SizedBox.shrink()
-                    : _SaveButton(
-                        saving: state.step == AttendanceStep.saving,
-                        onPressed: cubit.save,
-                      ),
-              ),
-              floatingActionButtonLocation:
-                  FloatingActionButtonLocation.endFloat,
             ),
           ),
         );
@@ -149,37 +126,29 @@ class _AttendanceView extends StatelessWidget {
   }
 }
 
-class _SaveButton extends StatelessWidget {
-  const _SaveButton({required this.saving, required this.onPressed});
-
-  final bool saving;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return FloatingActionButton.extended(
-      onPressed: saving ? null : onPressed,
-      backgroundColor: AppColor.primaryContainer,
-      foregroundColor: AppColor.onPrimary,
-      icon: saving
-          ? const LoadingIndicator(
-              width: 20,
-              height: 20,
-              color: AppColor.onPrimary,
-            )
-          : const Icon(Icons.save_outlined),
-      label: Text(
-        'حفظ سجل الحضور',
-        style: AppTextStyle.labelLg(context, AppColor.onPrimary, null),
-      ),
-    );
-  }
-}
-
 class _Marks extends StatelessWidget {
-  const _Marks({required this.session});
+  const _Marks({
+    required this.session,
+    required this.canEdit,
+    required this.saving,
+  });
 
   final AttendanceSessionModel session;
+  final bool canEdit;
+  final bool saving;
+
+  /// One press instead of twenty-five. The marks it replaced come back with
+  /// another.
+  void _allPresent(BuildContext context) {
+    final cubit = context.read<AttendanceDetailCubit>();
+    final before = {for (final r in session.records) r.studentId: r.status};
+    cubit.setMarks({for (final id in before.keys) id: 'present'});
+    AppToast.info(
+      context,
+      'سُجّل الجميع حاضرين. غيّر من تأخر أو غاب.',
+      action: (label: 'تراجع', onPressed: () => cubit.setMarks(before)),
+    );
+  }
 
   Widget? _notice(BuildContext context) {
     if (session.isLocked) {
@@ -211,105 +180,42 @@ class _Marks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<AttendanceDetailCubit>();
     final records = session.sortedRecords;
     final notice = _notice(context);
     return Column(
       children: [
-        AttendanceHeaderWidget(session: session),
+        AttendanceHeaderWidget(
+          session: session,
+          onAllPresent: canEdit && !saving ? () => _allPresent(context) : null,
+        ),
         if (notice != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: notice,
           ),
-        _ColumnLabelsRow(),
         Expanded(
-          child: AccessBuilder(
-            builder: (context, access) => IgnorePointer(
-              ignoring: !session.canEdit || !access.can('can_take_attendance'),
-              child: ListView.separated(
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.sm,
-                  AppSpacing.md,
-                  MediaQuery.of(context).padding.bottom + 72,
-                ),
-                itemCount: records.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.sm),
-                itemBuilder: (context, i) => AttendanceRecordRowWidget(
-                  record: records[i],
-                  onStatusChanged: (status) => context
-                      .read<AttendanceDetailCubit>()
-                      .mark(records[i].studentId, status),
-                ),
-              ),
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
+            itemCount: records.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+            itemBuilder: (context, i) => AttendanceRecordRowWidget(
+              record: records[i],
+              onStatusChanged: canEdit
+                  ? (status) => cubit.mark(records[i].studentId, status)
+                  : null,
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-// ── Column labels ────────────────────────────────────────
-class _ColumnLabelsRow extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: AppColor.primaryContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 4,
-            child: Text(
-              'الطالب',
-              style: AppTextStyle.labelLg(context, AppColor.onPrimary, null),
-            ),
-          ),
-          const Expanded(
-            flex: 5,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _ColLabel(icon: Icons.check_circle_outline, label: 'حاضر'),
-                _ColLabel(icon: Icons.schedule_outlined, label: 'متأخر'),
-                _ColLabel(icon: Icons.cancel_outlined, label: 'غائب'),
-                _ColLabel(icon: Icons.history_outlined, label: 'بعذر'),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ColLabel extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _ColLabel({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: AppColor.onPrimary, size: AppIconSize.sm),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: AppTextStyle.labelLg(context, AppColor.onPrimary, 10),
+        AttendanceBottomBar(
+          session: session,
+          saving: saving,
+          onSave: canEdit ? cubit.save : null,
         ),
       ],
     );

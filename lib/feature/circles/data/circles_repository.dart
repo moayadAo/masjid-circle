@@ -22,6 +22,9 @@ class CircleSummary {
 
   /// The user only records recitations here.
   final bool isHelper;
+
+  Lesson? lessonOn(DateTime date) =>
+      lessons.where((lesson) => lesson.isOn(date)).firstOrNull;
 }
 
 /// A weekly lesson time.
@@ -44,14 +47,27 @@ class Lesson {
     'friday': 'الجمعة',
   };
 
+  /// In English and lower case, as the server names it.
   final String day;
 
   /// `HH:mm`, sometimes with seconds.
   final String start;
 
-  String get label =>
-      '${_days[day] ?? day} ${start.length >= 5 ? start.substring(0, 5) : start}'
-          .trim();
+  String get time => start.length >= 5 ? start.substring(0, 5) : start;
+  String get label => '${_days[day] ?? day} $time'.trim();
+
+  /// In the order of [DateTime.weekday], which starts on Monday.
+  static const _weekdays = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+  ];
+
+  bool isOn(DateTime date) => day == _weekdays[date.weekday - 1];
 }
 
 /// The user's circles and their students. They live on the phone, so both

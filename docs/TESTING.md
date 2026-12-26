@@ -17,6 +17,8 @@ Both run on every pull request. A pull request with a failing check is not revie
 | Service, repository, sync | What is sent, and what each kind of answer becomes | `FakeServer`, in-memory database |
 | Cubit | Success, each kind of failure, tapping twice, closing early | Fake service |
 | Screen | What the user reads and can press, by permission | `pumpScreen` |
+| Main screens | Fit small phones and large text, can be pressed, read and spoken | `screens_layout_test.dart`, `screens_contrast_test.dart`. A new main screen gets a line in `mainScreens` |
+| Look of the five core screens | A picture of each state | `goldens_test.dart` |
 | Whole flow | Sign in, open, save, sign out | `app_flow_test.dart` |
 | Architecture | The rules in `STANDARDS.md` | `architecture_test.dart` |
 
@@ -43,6 +45,14 @@ Both run on every pull request. A pull request with a failing check is not revie
 - In a widget test, wait for database or network work with `during(tester, ...)`, not `tester.runAsync`: work a screen has started never finishes inside `runAsync`.
 - A test that hangs is stopped after 30 seconds (`dart_test.yaml`).
 - No real network, no order between tests, no `skip`.
+
+## Pictures of the core screens
+
+`goldens_test.dart` compares five screens with the pictures in `test/goldens/`. When it fails, look at `test/failures/` first.
+
+- A change you did not mean: fix the code.
+- A change you meant: run `flutter test --update-goldens test/goldens_test.dart`, look at every new picture, and commit them with the code. The reviewer sees them in the pull request.
+- `loadFonts()` draws real letters. Without it every letter is a wide box, and a text seems too long when it is not.
 
 ## What tests cannot show
 

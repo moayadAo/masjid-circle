@@ -47,7 +47,7 @@ class AppColor {
   static const Color surfaceContainerHighest = Color(0xFFE4E2E0);
 
   // Outline & Border
-  static const Color outline = Color(0xFF707974);
+  static const Color outline = Color(0xFF5F6863);
   static const Color outlineVariant = Color(0xFFBFC9C3);
   static const Color border = Color(0xFFE0E0E0); // Kept your existing border
 
@@ -62,10 +62,15 @@ class AppColor {
   static const Color inverseOnSurface = Color(0xFFF2F0EE);
   static const Color inversePrimary = Color(0xFF95D3BA);
 
-  static const Color hadir = Color(0xFFD0FAE5); // Emerald light
-  static const Color late = Color(0xFFFEF3C6); // Amber light
-  static const Color absent = Color(0xFFFFDAD6); // Error light
-  static const Color excused = Color(0xFFD1E4FF); // Blue light
+  // Attendance, each with the colour that is readable on it
+  static const Color present = Color(0xFFD0FAE5);
+  static const Color onPresent = Color(0xFF166534);
+  static const Color late = Color(0xFFFEF3C6);
+  static const Color onLate = Color(0xFF92400E);
+  static const Color absent = Color(0xFFFFDAD6);
+  static const Color onAbsent = Color(0xFF991B1B);
+  static const Color excused = Color(0xFFD1E4FF);
+  static const Color onExcused = Color(0xFF1E40AF);
 
   // Accents
   static const Color gold = Color(0xFFD4AF37);

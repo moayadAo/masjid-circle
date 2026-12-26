@@ -22,6 +22,17 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 # Release Notes
 
+## Version 1.14.0
+
+Needs the V1.2 server.
+
+* الشاشة الرئيسية تقول ما بقي من عمل اليوم: درس اليوم، وهل أُخذ الحضور، وأزرار مباشرة للحضور والتسميع
+* الحضور بأزرار كبيرة عليها أسماؤها، و«الكل حاضر» بلمسة مع إمكان التراجع، والأعداد وزر الحفظ ظاهرة دائمًا
+* الضغط على الطالب يفتح التسميع مباشرة، وملفه من أيقونة بجانبه
+* نموذج التسميع يعرض آخر ما سمّعه الطالب، ويكمل من بعده بلمسة، وزر الحفظ ظاهر دائمًا
+* شكل واحد للأزرار والأشرطة ورسائل الخطأ والشاشات الفارغة في التطبيق كله
+* All text and buttons meet the contrast and size guidelines, also for screen readers
+
 ## Version 1.13.0
 
 Needs the V1.2 server. Needs iOS 15 or newer.

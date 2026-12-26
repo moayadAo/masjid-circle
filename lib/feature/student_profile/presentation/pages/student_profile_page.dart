@@ -3,17 +3,17 @@ import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/remote/remote_cubit.dart';
 import 'package:masjid/core/user_session/user_session.dart';
-import 'package:masjid/core/widgets/app_error_widget.dart';
 import 'package:masjid/core/widgets/page_app_bar.dart';
+import 'package:masjid/core/widgets/states/error_view.dart';
 import 'package:masjid/feature/exams/data/model/exam_filter.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
 import 'package:masjid/feature/exams/widgets/student_exams_section.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_detail_model.dart';
 import 'package:masjid/feature/student_profile/data_source/remote/student_profile_service.dart';
-
 import 'package:masjid/feature/student_profile/widgets/info_row.dart';
 import 'package:masjid/feature/student_profile/widgets/phone_row.dart';
 import 'package:masjid/feature/student_profile/widgets/student_info_card.dart';
@@ -106,7 +106,7 @@ class _StudentProfileViewState extends State<_StudentProfileView> {
             }
             return switch (state.failure) {
               final failure? => _ErrorScaffold(
-                message: failure.message,
+                failure: failure,
                 onRetry: context.read<_StudentCubit>().load,
               ),
               null => const _LoadingScaffold(),
@@ -134,10 +134,10 @@ class _LoadingScaffold extends StatelessWidget {
 }
 
 class _ErrorScaffold extends StatelessWidget {
-  final String message;
+  final Failure failure;
   final VoidCallback onRetry;
 
-  const _ErrorScaffold({required this.message, required this.onRetry});
+  const _ErrorScaffold({required this.failure, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +148,7 @@ class _ErrorScaffold extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          AppErrorWidget(message: message, onRetry: onRetry),
+          ErrorView(failure: failure, onRetry: onRetry),
           const StudentRecitationsSection(),
         ],
       ),
@@ -177,15 +177,8 @@ class _StudentProfileScaffold extends StatelessWidget {
           pinned: true,
           backgroundColor: AppColor.surfaceContainerLowest,
           elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: AppColor.primary),
-            onPressed: () => context.pop(),
-          ),
           title: Text(
             student.fullName,
-            style: AppTextStyle.headlineMd(
-              context,
-            ).copyWith(color: AppColor.primary, fontSize: 17),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

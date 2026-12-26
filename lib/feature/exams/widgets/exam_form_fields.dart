@@ -1,6 +1,5 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/feature/exams/data/model/exam.dart';
 
 /// One of the thirty juz.
 class JuzDropdown extends StatelessWidget {
@@ -21,27 +20,6 @@ class JuzDropdown extends StatelessWidget {
     onChanged: (juz) {
       if (juz != null) onChanged(juz);
     },
-  );
-}
-
-class RatingChoice extends StatelessWidget {
-  const RatingChoice({super.key, required this.value, required this.onChanged});
-
-  final ExamRating? value;
-  final ValueChanged<ExamRating> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: AppSpacing.sm,
-    runSpacing: AppSpacing.xs,
-    children: [
-      for (final rating in ExamRating.values)
-        ChoiceChip(
-          label: Text(rating.label),
-          selected: value == rating,
-          onSelected: (_) => onChanged(rating),
-        ),
-    ],
   );
 }
 

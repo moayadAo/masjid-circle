@@ -23,6 +23,7 @@ class AttendanceSessionsTab extends StatelessWidget {
         onRefresh: cubit.refresh,
         onLoadMore: cubit.loadMore,
         loading: const AttendanceSessionListShimmer(),
+        emptyIcon: Icons.fact_check_outlined,
         emptyText: 'لا توجد جلسات سابقة',
         itemBuilder: (context, session) => AttendanceSessionCardWidget(
           session: session,

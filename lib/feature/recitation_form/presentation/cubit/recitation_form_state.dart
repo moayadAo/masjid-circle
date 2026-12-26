@@ -29,6 +29,9 @@ enum RecitationRating {
 
   const RecitationRating(this.apiValue);
   final String apiValue;
+
+  static RecitationRating? of(String? apiValue) =>
+      values.where((rating) => rating.apiValue == apiValue).firstOrNull;
 }
 
 enum RecitationSubmissionStatus { idle, loading, success, failure }

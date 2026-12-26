@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/remote/remote_cubit.dart';
-import 'package:masjid/core/widgets/app_error_widget.dart';
-import 'package:masjid/core/widgets/loading_indicator.dart';
-import 'package:masjid/core/widgets/offline_notice.dart';
+import 'package:masjid/core/widgets/states/error_view.dart';
+import 'package:masjid/core/widgets/states/loading_indicator.dart';
+import 'package:masjid/core/widgets/states/offline_notice.dart';
 
 /// A report that is loading, refused or there, for the [RemoteCubit] above it.
 class RemoteReport<T> extends StatelessWidget {
@@ -32,11 +31,7 @@ class RemoteReport<T> extends StatelessWidget {
                     padding: EdgeInsets.all(AppSpacing.xl),
                     child: LoadingIndicator(),
                   )
-                : AppErrorWidget(
-                    message: failure.message,
-                    // Asking again changes nothing about a missing right.
-                    onRetry: failure is ForbiddenFailure ? null : cubit.load,
-                  )
+                : ErrorView(failure: failure, onRetry: cubit.load)
           else ...[
             if (failure != null) ...[
               NoticeStrip(

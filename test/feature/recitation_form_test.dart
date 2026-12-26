@@ -5,6 +5,7 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/sync/sync_status.dart';
+import 'package:masjid/core/widgets/app_button.dart';
 import 'package:masjid/core/widgets/counter_field.dart';
 import 'package:masjid/feature/recitation/data/recitations_repository.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
@@ -14,7 +15,6 @@ import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_for
 import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_form_state.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/half_page_control.dart';
-import 'package:masjid/feature/recitation_form/presentation/widgets/recitation_confirm_button.dart';
 import 'package:masjid/shared/quran/page_range.dart';
 
 import '../support/harness.dart';
@@ -277,8 +277,8 @@ void main() {
       await tester.ensureVisible(find.text('ممتاز'));
       await tester.tap(find.text('ممتاز'));
       await tester.pump();
-      await tester.ensureVisible(find.byType(RecitationConfirmButton));
-      await tester.tap(find.byType(RecitationConfirmButton));
+      await tester.ensureVisible(find.byType(AppButton));
+      await tester.tap(find.byType(AppButton));
       await settle(tester);
     }
 
