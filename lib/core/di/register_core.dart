@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/local_db/local_store.dart';
 import 'package:masjid/core/local_db/open_database.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
@@ -16,8 +17,9 @@ void registerCore(GetIt getIt) {
     ..registerLazySingleton<HiveHelper>(HiveHelper.new)
     ..registerLazySingleton<TokenStore>(SecureTokenStore.new)
     ..registerLazySingleton<SessionEvents>(SessionEvents.new)
+    ..registerLazySingleton<Diagnostics>(Diagnostics.new)
     ..registerLazySingleton<ApiConsumer>(
-      () => DioConsumer(dio: Dio(), events: getIt()),
+      () => DioConsumer(dio: Dio(), events: getIt(), diagnostics: getIt()),
     )
     ..registerLazySingleton<SyncEngine>(
       () => SyncEngine(

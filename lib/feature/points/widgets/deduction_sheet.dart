@@ -5,6 +5,7 @@ import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/remote/remote_cubit.dart';
 import 'package:masjid/core/widgets/bottom_sheet_frame.dart';
 import 'package:masjid/core/widgets/confirm_dialog.dart';
+import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/loading_indicator.dart';
 import 'package:masjid/feature/points/data/model/deductions.dart';
 import 'package:masjid/feature/points/data/remote/deductions_service.dart';
@@ -208,7 +209,7 @@ class _Done extends StatelessWidget {
             AppToast.success(context, 'تم التراجع. الرصيد الآن $balance');
             Navigator.pop(context, true);
           } else if (state.failure case final failure?) {
-            AppToast.error(context, failure.message);
+            showFailure(context, failure);
           }
         },
         builder: (context, state) {

@@ -5,6 +5,8 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:masjid/core/di/register_services.dart';
 import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/diagnostics/device_details.dart';
+import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/local_db/local_store.dart';
 import 'package:masjid/core/network/api/api_consumer.dart';
@@ -35,7 +37,7 @@ class FakePhone {
         );
       }
       return answer(request);
-    });
+    }, diagnostics: diagnostics);
     engine = SyncEngine(
       store: store,
       api: net.api,
@@ -58,6 +60,12 @@ class FakePhone {
   /// The server. Applies every op unless a test says otherwise.
   Future<ResponseBody> Function(RequestOptions request) answer = applyAll;
 
+  final diagnostics = Diagnostics(
+    readDevice: () async => const DeviceDetails(
+      osVersion: 'Android 14 (SDK 34)',
+      model: 'Samsung A15',
+    ),
+  );
   late final LocalStore store;
   late final ({DioConsumer api, FakeServer server, SessionEvents events}) net;
   late final SyncEngine engine;
@@ -69,7 +77,8 @@ class FakePhone {
     getIt.allowReassignment = true;
     getIt
       ..registerSingleton<SyncEngine>(engine)
-      ..registerSingleton<ApiConsumer>(net.api);
+      ..registerSingleton<ApiConsumer>(net.api)
+      ..registerSingleton<Diagnostics>(diagnostics);
     registerServices(getIt);
   }
 

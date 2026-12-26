@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
 import 'package:masjid/feature/examiner/presentation/pages/mosque_students_page.dart';
 import 'package:masjid/feature/exams/data/model/exam_filter.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
 import 'package:masjid/feature/exams/widgets/exams_list_view.dart';
+import 'package:masjid/feature/home/home_menu.dart';
 import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
@@ -67,11 +67,7 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
                   )
                 : const SizedBox.shrink(),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout, color: AppColor.background),
-            tooltip: 'تسجيل الخروج',
-            onPressed: () => showLogoutConfirmDialog(context),
-          ),
+          const HomeMenu(color: AppColor.background),
         ],
       ),
       body: IndexedStack(

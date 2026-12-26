@@ -1,6 +1,6 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/user_session/user_session.dart';
-import 'package:masjid/feature/auth/widgets/logout_confirm_dialog.dart';
+import 'package:masjid/feature/home/home_menu.dart';
 import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/routing/routes.dart';
@@ -31,12 +31,7 @@ class RecitationAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         actions: [
           const SyncBadge(color: AppColor.onPrimary),
-          if (isHome)
-            IconButton(
-              icon: const Icon(Icons.logout),
-              tooltip: 'تسجيل الخروج',
-              onPressed: () => showLogoutConfirmDialog(context),
-            ),
+          HomeMenu(color: AppColor.onPrimary, canSignOut: isHome),
         ],
       ),
     );

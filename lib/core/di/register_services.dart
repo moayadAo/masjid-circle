@@ -1,6 +1,9 @@
 import 'package:get_it/get_it.dart';
+import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/feature/attendance/data/attendance_repository.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
+import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
+import 'package:masjid/feature/bug_report/data/screenshot_picker.dart';
 import 'package:masjid/feature/circle_reports/data/circle_reports_service.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
 import 'package:masjid/feature/daily_report/data/remote/daily_report_service.dart';
@@ -49,6 +52,11 @@ void registerServices(GetIt getIt) {
       () => ExamsRepository(api: getIt(), engine: getIt()),
     )
     ..registerLazySingleton(() => CircleReportsService(api: getIt()))
+    ..registerLazySingleton<ScreenshotPicker>(PhoneScreenshotPicker.new)
+    ..registerLazySingleton(
+      () =>
+          BugReportsRepository(api: getIt(), store: getIt<SyncEngine>().store),
+    )
     ..registerLazySingleton<SyncCenterRepository>(
       () => SyncCenterRepository(engine: getIt()),
     );

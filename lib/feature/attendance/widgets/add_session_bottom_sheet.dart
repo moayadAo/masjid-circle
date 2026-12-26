@@ -3,6 +3,7 @@ import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
 import 'package:masjid/core/widgets/loading_indicator.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
@@ -68,8 +69,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
       case SessionStarted(:final session):
         Navigator.pop(context, session);
       case SessionNotStarted(:final failure):
-        final toast = failure.toast;
-        if (toast != null) AppToast.error(context, toast);
+        if (failure.toast != null) showFailure(context, failure);
       case SessionExists() || null:
         break;
     }

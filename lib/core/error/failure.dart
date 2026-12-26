@@ -22,7 +22,7 @@ sealed class Failure implements Exception {
 
     // A reply we could not read (missing field, wrong type) lands here.
     log('Unexpected error', error: error, stackTrace: stackTrace);
-    return const ServerFailure();
+    return const ServerFailure(null, 'unreadable_answer');
   }
 
   static Failure _fromDio(DioException e) {

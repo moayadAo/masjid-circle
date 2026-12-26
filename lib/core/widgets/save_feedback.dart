@@ -3,6 +3,7 @@ import 'package:masjid/core/design_app/app_toast/app_toast.dart';
 import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
+import 'package:masjid/core/widgets/failure_toast.dart';
 
 /// Tells the user what became of a save, in the same words everywhere.
 ///
@@ -35,7 +36,6 @@ void showSaveOutcome(
         'عدّل شخص آخر البيانات نفسها. اختر القيمة الصحيحة من مركز المزامنة.',
       );
     case SaveRefused(:final failure):
-      final toast = failure.toast;
-      if (toast != null) AppToast.error(context, toast);
+      if (failure.toast != null) showFailure(context, failure);
   }
 }

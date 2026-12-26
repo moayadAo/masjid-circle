@@ -41,6 +41,10 @@ class Routes {
   // Saves on their way to the server
   static const syncCenter = '/sync-center';
 
+  // Problem reports
+  static const bugReports = '/bug-reports';
+  static const newBugReport = '/bug-reports/new';
+
   // Examiner
   static const examinerHome = '/examiner-home';
   static const studentJuzExams = '/examiner-students/:studentId/juz-exams';
