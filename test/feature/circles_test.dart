@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
 import 'package:masjid/feature/recitation/data/student_lookup_repository.dart';
+import 'package:masjid_core/error/failure.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

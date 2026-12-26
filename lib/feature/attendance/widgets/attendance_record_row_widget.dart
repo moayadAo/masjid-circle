@@ -1,8 +1,8 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/widgets/app_card.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
-import 'package:masjid/shared/models/record_labels.dart';
-import 'package:masjid/shared/ui/attendance_style.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/attendance_style.dart';
+import 'package:masjid_core/ui/labels.dart';
+import 'package:masjid_core/widgets/app_card.dart';
 
 /// One student, with a button for each status.
 class AttendanceRecordRowWidget extends StatelessWidget {

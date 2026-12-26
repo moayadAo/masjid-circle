@@ -5,6 +5,9 @@ analyzer:
     strict-casts: false
   exclude:
     - "**/*.g.dart"
+    # Checked on their own, see .github/workflows/ci.yml.
+    - packages/**
+    - parents/**
   errors:
     # `flutter analyze` fails on any of these, so the count stays at zero.
     unused_import: error

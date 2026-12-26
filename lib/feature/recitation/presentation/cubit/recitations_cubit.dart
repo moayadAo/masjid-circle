@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/lists/paged_list_cubit.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/recitation/data/recitations_repository.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
 import 'package:masjid/shared/models/recitation_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/paged_list_cubit.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
 
 /// The recitations of a circle or of a student.
 class RecitationsCubit extends PagedListCubit<RecitationModel> {

@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/feature/points/data/model/deductions.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/network/api/api_consumer.dart';
 
 /// Deductions by the teacher. Only with a connection: the balance has to be
 /// confirmed by the server.

@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/error/submit_cooldown.dart';
-import 'package:masjid/core/network/submission_key.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/error/submit_cooldown.dart';
+import 'package:masjid_core/network/submission_key.dart';
 
 @immutable
 class PointsFormState<T> {

@@ -5,8 +5,6 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/sync/sync_status.dart';
-import 'package:masjid/core/widgets/app_button.dart';
-import 'package:masjid/core/widgets/counter_field.dart';
 import 'package:masjid/feature/recitation/data/recitations_repository.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_input.dart';
@@ -16,6 +14,8 @@ import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_for
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/half_page_control.dart';
 import 'package:masjid/shared/quran/page_range.dart';
+import 'package:masjid_core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/counter_field.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

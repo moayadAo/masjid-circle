@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/core/remote/remote_cubit.dart';
-import 'package:masjid/core/widgets/bottom_sheet_frame.dart';
-import 'package:masjid/core/widgets/confirm_dialog.dart';
-import 'package:masjid/core/widgets/failure_toast.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/points/data/model/deductions.dart';
 import 'package:masjid/feature/points/data/remote/deductions_service.dart';
 import 'package:masjid/feature/points/presentation/cubit/deduct_points_cubit.dart';
 import 'package:masjid/feature/points/widgets/points_form_fields.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/remote/remote_cubit.dart';
+import 'package:masjid_core/widgets/bottom_sheet_frame.dart';
+import 'package:masjid_core/widgets/confirm_dialog.dart';
+import 'package:masjid_core/widgets/failure_toast.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 /// Deducts points from a student. True when their points may have changed.
 Future<bool> showDeduction(

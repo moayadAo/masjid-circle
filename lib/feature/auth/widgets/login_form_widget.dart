@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/design_app/spacing_system/icon_sizes.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/feature/auth/widgets/auth_text_field.dart';
 import 'package:masjid/feature/auth/widgets/login_button.dart';
+import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
 
 class LoginFormWidget extends StatefulWidget {
   final GlobalKey<FormState> formKey;

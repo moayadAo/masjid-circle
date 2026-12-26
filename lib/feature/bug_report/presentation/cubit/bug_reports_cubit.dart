@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/lists/paged_list_cubit.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
 import 'package:masjid/feature/bug_report/data/model/sent_bug_report.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/paged_list_cubit.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
 
 /// «بلاغاتي». Only the server has it.
 class BugReportsCubit extends PagedListCubit<SentBugReport> {

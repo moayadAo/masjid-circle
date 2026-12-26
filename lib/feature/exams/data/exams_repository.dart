@@ -1,7 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/local_db/app_database.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/core/sync/outbox.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
@@ -11,7 +9,9 @@ import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/feature/exams/data/model/exam_filter.dart';
 import 'package:masjid/feature/exams/data/model/exam_input.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
+import 'package:masjid_core/network/api/api_consumer.dart';
 
 /// Exams are read from the server only. A new one can wait on the phone;
 /// changing or deleting one needs a connection.

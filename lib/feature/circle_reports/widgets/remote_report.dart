@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/remote/remote_cubit.dart';
-import 'package:masjid/core/widgets/states/error_view.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
-import 'package:masjid/core/widgets/states/offline_notice.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/remote/remote_cubit.dart';
+import 'package:masjid_core/widgets/notice_strip.dart';
+import 'package:masjid_core/widgets/states/error_view.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 /// A report that is loading, refused or there, for the [RemoteCubit] above it.
 class RemoteReport<T> extends StatelessWidget {

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
@@ -13,6 +12,7 @@ import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_s
 import 'package:masjid/feature/attendance/presentation/cubit/new_session_cubit.dart';
 import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:masjid/feature/attendance/widgets/add_session_bottom_sheet.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

@@ -1,4 +1,4 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class ManualCodeField extends StatelessWidget {
   final TextEditingController controller;

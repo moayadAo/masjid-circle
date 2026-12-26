@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
-import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/outbox.dart';
+import 'package:masjid_core/format/json_num.dart';
 
 /// The local id of a record that came from the server.
 String serverLocalId(int serverId) => 'server-$serverId';

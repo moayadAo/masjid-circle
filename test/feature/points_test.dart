@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
 import 'package:masjid/feature/circles/presentation/cubit/circles_cubit.dart';
@@ -25,6 +24,7 @@ import 'package:masjid/feature/points/widgets/point_entry_tile.dart';
 import 'package:masjid/feature/points/widgets/reward_budget_card.dart';
 import 'package:masjid/feature/recitation/data/student_lookup_repository.dart';
 import 'package:masjid/feature/student_profile/presentation/pages/student_profile_page.dart';
+import 'package:masjid_core/error/failure.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

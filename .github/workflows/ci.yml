@@ -24,6 +24,20 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
 
+  shared:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: packages/masjid_core }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.44.0, cache: true }
+      - run: flutter pub get && (cd ../masjid_test && flutter pub get)
+      - run: dart format --output=none --set-exit-if-changed . ../masjid_test
+      - run: flutter analyze . ../masjid_test
+      - run: flutter test
+
   # Settings, plugins and permissions of Android are only checked by building.
   android:
     runs-on: ubuntu-latest

@@ -1,5 +1,5 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/bug_report/data/model/screenshot.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// Adds one picture of the problem, shows it, and takes it out again.
 class ScreenshotField extends StatelessWidget {

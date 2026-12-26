@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:masjid/core/constant/assets_manager.dart';
 
-import '../models/surah_model.dart';
+import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
 
 /// Loads the 114 Surahs from `assets/data/surahs.json`.
 ///

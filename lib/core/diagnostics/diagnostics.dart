@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/app_info/app_info.dart';
 import 'package:masjid/core/diagnostics/device_details.dart';
-import 'package:masjid/core/error/failure.dart';
+import 'package:masjid_core/app_info/app_info.dart';
+import 'package:masjid_core/error/failure.dart';
 
 /// Remembers where the user is and what failed last, for a bug report.
 ///

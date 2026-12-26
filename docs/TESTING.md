@@ -46,6 +46,10 @@ Both run on every pull request. A pull request with a failing check is not revie
 - A test that hangs is stopped after 30 seconds (`dart_test.yaml`).
 - No real network, no order between tests, no `skip`.
 
+## Shared code
+
+`masjid_core` has its own tests: `cd packages/masjid_core && flutter test`. Fake server, fake storage, `settle` and `loadFonts` are in `masjid_test`, so a new app starts with them. So are the rules about the source (`commonRules`).
+
 ## Pictures of the core screens
 
 `goldens_test.dart` compares five screens with the pictures in `test/goldens/`. When it fails, look at `test/failures/` first.

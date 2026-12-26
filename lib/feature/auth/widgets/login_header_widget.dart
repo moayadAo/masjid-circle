@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:masjid/core/constant/assets_manager.dart';
-import 'package:masjid/core/design_app/spacing_system/radius.dart';
-import 'package:masjid/core/design_app/spacing_system/spacing.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-import 'package:masjid/core/design_app/typography/style_app.dart';
+import 'package:masjid_core/design_app/spacing_system/radius.dart';
+import 'package:masjid_core/design_app/spacing_system/spacing.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class LoginHeaderWidget extends StatelessWidget {
   const LoginHeaderWidget({super.key});

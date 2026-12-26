@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/student_profile/data_source/model/student_detail_model.dart';
-import 'package:masjid/shared/ui/student_status_badge.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/student_status_badge.dart';
 
 class StudentProfileHeader extends StatelessWidget {
   final StudentDetailModel student;

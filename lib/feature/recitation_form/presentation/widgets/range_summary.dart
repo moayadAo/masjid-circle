@@ -1,4 +1,4 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// How much the chosen range is, or why it cannot be saved.
 class RangeSummary extends StatelessWidget {

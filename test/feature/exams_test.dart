@@ -6,8 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/user_session/user_session.dart';
@@ -31,6 +29,8 @@ import 'package:masjid/feature/exams/widgets/exam_actions.dart';
 import 'package:masjid/feature/exams/widgets/exam_card.dart';
 import 'package:masjid/feature/student_profile/presentation/pages/student_profile_page.dart';
 import 'package:masjid/feature/sync_center/presentation/pages/sync_center_page.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

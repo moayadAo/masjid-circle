@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/shared/models/record_labels.dart';
-import 'package:masjid/shared/ui/rating_badge.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/labels.dart';
+import 'package:masjid_core/ui/rating_badge.dart';
 
 /// The four ratings beside each other, best first, each one press.
 class RatingChoice extends StatelessWidget {

@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_context.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/error/submit_cooldown.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/feature/notifications/data/push/push_registration.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/error/submit_cooldown.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final AuthService authService;

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:masjid/core/access/access_context.dart';
-import 'package:masjid/core/format/json_num.dart';
+import 'package:masjid_core/format/json_num.dart';
 
 /// What a balance adds up: one cycle, or the year its cycle belongs to.
 @immutable

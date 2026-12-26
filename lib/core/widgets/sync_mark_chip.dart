@@ -1,5 +1,5 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/sync/sync_status.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// Shows on a record that the server does not have it as it is here.
 class SyncMarkChip extends StatelessWidget {

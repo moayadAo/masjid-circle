@@ -3,11 +3,10 @@
 // One "page" of the daily report. Rendered off-screen via RepaintBoundary
 // for image capture. Fixed width 800px to produce a clean high-res image.
 
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
-
-import '../../widgets/report_student_row.dart';
-import '../../widgets/report_table_header_row.dart';
+import 'package:masjid/feature/daily_report/widgets/report_student_row.dart';
+import 'package:masjid/feature/daily_report/widgets/report_table_header_row.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// Width used for all off-screen report renders.
 const double kReportWidth = 800.0;

@@ -1,6 +1,6 @@
 // student_profile_shimmer.dart
 
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:shimmer/shimmer.dart';
 
 class StudentProfileShimmer extends StatelessWidget {

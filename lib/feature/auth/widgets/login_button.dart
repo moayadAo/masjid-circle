@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:masjid/core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/app_button.dart';
 
 class LoginButton extends StatelessWidget {
   const LoginButton({

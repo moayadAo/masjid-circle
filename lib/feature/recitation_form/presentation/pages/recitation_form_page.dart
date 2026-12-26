@@ -1,11 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/user_session/user_session.dart';
-import 'package:masjid/core/widgets/app_button.dart';
-import 'package:masjid/core/widgets/form_errors.dart';
 import 'package:masjid/core/widgets/save_feedback.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/feature/recitation_form/data/remote/surah_local_service.dart';
@@ -21,6 +17,10 @@ import 'package:masjid/feature/recitation_form/presentation/widgets/recited_date
 import 'package:masjid/feature/recitation_form/presentation/widgets/surah_picker_bottom_sheet.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/surah_recitation_tab.dart';
 import 'package:masjid/shared/ui/rating_choice.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/form_errors.dart';
 
 /// Records a recitation, or changes one.
 class RecitationFormPage extends StatelessWidget {

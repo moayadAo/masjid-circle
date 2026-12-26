@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
+import 'package:masjid_core/format/json_num.dart';
 
 /// What a teacher may deduct from one student right now.
 @immutable

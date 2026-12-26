@@ -1,5 +1,5 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/points/data/model/point_entry.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// `+5` or `-5`, in the colour of what it means.
 class SignedPoints extends StatelessWidget {

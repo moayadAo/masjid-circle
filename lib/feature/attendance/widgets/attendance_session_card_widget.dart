@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/widgets/sync_mark_chip.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class AttendanceSessionCardWidget extends StatelessWidget {
   final AttendanceSessionModel session;

@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:masjid/core/access/access_context.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/routing/routes.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/network/session_events.dart';
 
 /// The one place that reacts to 401 and 403 for the whole app.
 ///

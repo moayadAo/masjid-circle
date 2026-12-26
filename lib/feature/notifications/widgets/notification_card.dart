@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/feature/notifications/data/model/app_notification.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 /// One line of the inbox: unread ones stand out, deleted ones fade.
 class NotificationCard extends StatelessWidget {

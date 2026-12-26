@@ -3,7 +3,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/feature/daily_report/data/remote/daily_report_service.dart';
 
-import 'daily_report_state.dart';
+import 'package:masjid/feature/daily_report/presentation/cubit/daily_report_state.dart';
 
 class DailyReportCubit extends Cubit<DailyReportState> {
   final DailyReportService service;

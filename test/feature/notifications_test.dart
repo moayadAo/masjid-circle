@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/env/push_env.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/notifications/data/model/app_notification.dart';
 import 'package:masjid/feature/notifications/data/notifications_repository.dart';
@@ -19,6 +18,7 @@ import 'package:masjid/feature/notifications/widgets/notification_bell.dart';
 import 'package:masjid/feature/notifications/widgets/notification_card.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/routing/routes.dart';
+import 'package:masjid_core/error/failure.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

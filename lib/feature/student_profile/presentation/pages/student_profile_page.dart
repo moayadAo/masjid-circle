@@ -1,13 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/access/access_context.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/remote/remote_cubit.dart';
 import 'package:masjid/core/user_session/user_session.dart';
-import 'package:masjid/core/widgets/page_app_bar.dart';
-import 'package:masjid/core/widgets/states/error_view.dart';
 import 'package:masjid/feature/exams/data/model/exam_filter.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
 import 'package:masjid/feature/exams/widgets/student_exams_section.dart';
@@ -23,6 +18,11 @@ import 'package:masjid/feature/student_profile/widgets/student_profile_shimmer.d
 import 'package:masjid/feature/student_profile/widgets/student_recitations_section.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/remote/remote_cubit.dart';
+import 'package:masjid_core/widgets/page_app_bar.dart';
+import 'package:masjid_core/widgets/states/error_view.dart';
 
 typedef _StudentCubit = RemoteCubit<StudentDetailModel>;
 

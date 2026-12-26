@@ -1,8 +1,8 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/feature/circle_reports/data/model/circle_report.dart';
 import 'package:masjid/feature/circle_reports/widgets/report_parts.dart';
-import 'package:masjid/shared/ui/student_status_badge.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/json_num.dart';
+import 'package:masjid_core/ui/student_status_badge.dart';
 
 /// The numbers of a circle, then its students.
 class CircleReportView extends StatefulWidget {

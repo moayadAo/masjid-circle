@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 /// Asks before signing out. What was not sent yet would be lost with it, so
 /// then it offers to send first.

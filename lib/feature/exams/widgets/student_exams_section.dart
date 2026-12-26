@@ -1,12 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/lists/list_state.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
-import 'package:masjid/core/widgets/states/offline_notice.dart';
+import 'package:masjid/core/widgets/offline_notice.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
 import 'package:masjid/feature/exams/widgets/exam_card.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/lists/list_state.dart';
+import 'package:masjid_core/widgets/notice_strip.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 /// The student's latest exams on their profile, for the [ExamsCubit] above it.
 class StudentExamsSection extends StatelessWidget {

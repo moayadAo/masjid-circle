@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/diagnostics/diagnostics.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/error/form_failure.dart';
-import 'package:masjid/core/error/submit_cooldown.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
 import 'package:masjid/feature/bug_report/data/model/bug_report_draft.dart';
 import 'package:masjid/feature/bug_report/data/model/sent_bug_report.dart';
 import 'package:masjid/feature/bug_report/data/screenshot_picker.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/error/form_failure.dart';
+import 'package:masjid_core/error/submit_cooldown.dart';
 
 @immutable
 class BugReportState {

@@ -1,7 +1,7 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 /// The day of the recitation, today at the latest.
 class RecitedDateField extends StatelessWidget {

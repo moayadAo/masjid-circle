@@ -1,12 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/format/json_num.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/core/sync/snapshot.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/format/json_num.dart';
+import 'package:masjid_core/network/api/api_consumer.dart';
 
 /// The student a card belongs to.
 class FoundStudent {

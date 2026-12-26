@@ -1,9 +1,9 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/feature/circle_reports/data/model/circle_report.dart';
-import 'package:masjid/shared/models/record_labels.dart';
-import 'package:masjid/shared/ui/rating_badge.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/format/json_num.dart';
+import 'package:masjid_core/ui/labels.dart';
+import 'package:masjid_core/ui/rating_badge.dart';
 
 /// «من 2026-12-01 إلى 2026-12-24»
 String periodText(PeriodDays days) => days.from == days.to

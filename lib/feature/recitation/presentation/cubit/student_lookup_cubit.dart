@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/error/failure.dart';
+import 'package:masjid_core/error/failure.dart';
 
 sealed class LookupState<T> {
   const LookupState();

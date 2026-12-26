@@ -1,7 +1,7 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/widgets/app_button.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
-import 'package:masjid/shared/ui/attendance_style.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/attendance_style.dart';
+import 'package:masjid_core/widgets/app_button.dart';
 
 /// How many of each status, always in sight, and the save.
 class AttendanceBottomBar extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 enum PageHalf {
   first('first', 'النصف الأول'),

@@ -1,10 +1,10 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/core/widgets/app_button.dart';
-import 'package:masjid/core/widgets/app_card.dart';
-import 'package:masjid/core/widgets/status_chip.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/circles/data/circles_repository.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/app_card.dart';
+import 'package:masjid_core/widgets/status_chip.dart';
 
 /// A circle, what is left to do in it today, and the short way to do it.
 class CircleCardWidget extends StatelessWidget {

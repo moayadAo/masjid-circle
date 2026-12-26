@@ -1,6 +1,6 @@
 // report_table_header_row.dart
 
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class ReportTableHeaderRow extends StatelessWidget {
   const ReportTableHeaderRow({super.key});

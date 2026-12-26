@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/widgets/page_app_bar.dart';
 import 'package:masjid/feature/exams/data/model/exam_filter.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
 import 'package:masjid/feature/exams/widgets/exams_list_view.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/page_app_bar.dart';
 
 /// One student's exams this cycle, for their teacher.
 class StudentExamsPage extends StatelessWidget {

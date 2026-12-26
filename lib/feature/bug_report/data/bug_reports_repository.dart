@@ -1,12 +1,12 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/local_db/local_store.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/feature/bug_report/data/model/bug_report_draft.dart';
 import 'package:masjid/feature/bug_report/data/model/sent_bug_report.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
+import 'package:masjid_core/network/api/api_consumer.dart';
 
 /// The user's problem reports, and the one they are still writing.
 ///

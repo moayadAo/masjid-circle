@@ -1,5 +1,5 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/points/data/model/rewards.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// What the teacher may still give away in this circle.
 class RewardBudgetCard extends StatelessWidget {

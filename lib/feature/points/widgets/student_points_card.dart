@@ -1,5 +1,5 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/points/data/model/points_scope.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// The balance on a student's profile, and what can be done with it.
 class StudentPointsCard extends StatelessWidget {

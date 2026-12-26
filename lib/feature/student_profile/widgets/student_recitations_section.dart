@@ -1,14 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/widgets/filter_button.dart';
-import 'package:masjid/core/widgets/states/empty_view.dart';
-import 'package:masjid/core/widgets/states/error_view.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
-import 'package:masjid/core/widgets/states/offline_notice.dart';
+import 'package:masjid/core/widgets/offline_notice.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_recitations_tab.dart';
 import 'package:masjid/feature/circles/widgets/circle_recitation/recitation_card.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:masjid/feature/recitation/widgets/recitation_actions.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/filter_button.dart';
+import 'package:masjid_core/widgets/notice_strip.dart';
+import 'package:masjid_core/widgets/states/empty_view.dart';
+import 'package:masjid_core/widgets/states/error_view.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// The student's recitations, as a part of the profile's scroll.

@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/feature/sync_center/data/sync_center_repository.dart';
 import 'package:masjid/feature/sync_center/presentation/cubit/sync_center_cubit.dart';
 import 'package:masjid/feature/sync_center/widgets/op_labels.dart';
-import 'package:masjid/shared/models/record_labels.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/labels.dart';
 
 /// «قيمتي» beside «قيمة الخادم», for everything in dispute.
 class ConflictValues extends StatelessWidget {

@@ -1,7 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/shared/ui/student_status_badge.dart';
-
-import '../../../data/models/examiner_student_model.dart';
+import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/student_status_badge.dart';
 
 class StudentHeaderCard extends StatelessWidget {
   final ExaminerStudentModel student;

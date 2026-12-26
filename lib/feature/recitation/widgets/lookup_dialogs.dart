@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/shared/ui/student_status_badge.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/ui/student_status_badge.dart';
 
 enum LookupChoice { scanAnother, retry }
 

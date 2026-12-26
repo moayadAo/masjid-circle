@@ -1,9 +1,8 @@
 // report_student_row.dart
 
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
-
-import 'report_rating_chip.dart';
+import 'package:masjid/feature/daily_report/widgets/report_rating_chip.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class ReportStudentRow extends StatelessWidget {
   final DailyReportStudentModel student;

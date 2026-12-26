@@ -813,6 +813,20 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.0"
+  masjid_core:
+    dependency: "direct main"
+    description:
+      path: "packages/masjid_core"
+      relative: true
+    source: path
+    version: "1.0.0"
+  masjid_test:
+    dependency: "direct dev"
+    description:
+      path: "packages/masjid_test"
+      relative: true
+    source: path
+    version: "1.0.0"
   matcher:
     dependency: transitive
     description:

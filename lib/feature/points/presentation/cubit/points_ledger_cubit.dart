@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/lists/paged_list_cubit.dart';
 import 'package:masjid/feature/points/data/model/point_entry.dart';
 import 'package:masjid/feature/points/data/remote/points_service.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/paged_list_cubit.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
 
 /// Every movement in one student's points, newest first.
 class PointsLedgerCubit extends PagedListCubit<PointEntry> {

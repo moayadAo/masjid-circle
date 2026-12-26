@@ -2,8 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid_test/fonts.dart';
 
-import 'support/fonts.dart';
 import 'support/harness.dart';
 import 'support/screens.dart';
 

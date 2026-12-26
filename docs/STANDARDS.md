@@ -5,7 +5,10 @@ The same ideas as the backend and the dashboard: one place per concern, small fi
 ## Layers
 
 ```
-lib/
+packages/
+  masjid_core/   what every app here shares: look, widgets, network, errors, lists
+  masjid_test/   helpers and source rules for the tests of all of them
+lib/             the teachers' app
   core/       used by every feature; knows no feature           [test]
   feature/<name>/
     data/model/        what the server sends, and form inputs
@@ -19,7 +22,9 @@ lib/
 
 Some older features use `data_source/` in place of `data/`. New code uses `data/`.
 
-`core/` holds two more parts worth knowing: `local_db/` (tables on the phone) and `sync/` (the queue and the engine that empties it).
+`lib/core/` holds what only the teachers' app needs, like `local_db/` (tables on the phone) and `sync/` (the queue and the engine that empties it).
+
+`masjid_core` knows no app. What it must ask an app goes through a small interface: `ApiSession` for the token, `CoreScope` for reporting a problem and for the note above old data. Move something there when a second app needs it, not before.
 
 A call goes one way: **page → cubit → service or repository → server or local database**. A page never calls a service. A cubit never touches a widget or `BuildContext`.
 
@@ -35,10 +40,10 @@ A call goes one way: **page → cubit → service or repository → server or lo
 | 6 | Every save carries an id made on the phone. Retrying sends the same one | Nothing is stored twice |
 | 7 | Points, balances and rankings are shown as the server sent them, never computed. The one exception is the preview «بعد الخصم», which the server's balance replaces after saving | One source of truth |
 | 8 | Dates are `yyyy-MM-dd` text in the mosque's time. No UTC conversion | An evening lesson must not move to another day |
-| 9 | Every list shows loading, empty, error with a retry, and data, with the widgets of `core/widgets/states/`. No other `CircularProgressIndicator` **[test]** | An error must never look like "no students" |
+| 9 | Every list shows loading, empty, error with a retry, and data, with the widgets of `masjid_core/widgets/states/`. No other `CircularProgressIndicator` **[test]** | An error must never look like "no students" |
 | 10 | Addresses only in `EndPoint` and `AppEnv` **[test]** | Test builds must never reach production |
 | 11 | No `print`, `debugPrint` or `log` in features **[test]** | Logs would hold students' names and phones |
-| 12 | Colours, sizes and text styles from `core/design_app` | The new identity will change them in one place |
+| 12 | Colours, sizes and text styles from `masjid_core/design_app` | The new identity will change them in one place |
 | 13 | `start`/`end`, never `left`/`right`. Arabic text, whole sentences, no error codes on screen | Right-to-left app |
 | 14 | No commented-out code. Git remembers it | |
 | 15 | A comment says why, not what | |
@@ -118,8 +123,8 @@ A call goes one way: **page → cubit → service or repository → server or lo
 
 Waiting for the management's choice of name and direction. When it is there:
 
-1. Copy the new `tokens.g.dart` from the dashboard into `lib/core/design_app/theme/`.
-2. Put the font's files in `assets/fonts/`, declare them in `pubspec.yaml`, and name the family in `font_app.dart`.
+1. Copy the new `tokens.g.dart` from the dashboard into `packages/masjid_core/lib/design_app/theme/`.
+2. Put the font's files in `packages/masjid_core/assets/fonts/`, declare them in its `pubspec.yaml`, and name the family in `font_app.dart`.
 3. Replace the files in `assets/logo/`, then run `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.
 4. Change the name: `appLabel` in `android/app/build.gradle.kts`, `CFBundleDisplayName` and `CFBundleName` in `ios/Runner/Info.plist`, and the splash and login screens.
 5. Run the tests. `screens_contrast_test.dart` says which new colour cannot be read. Then make the pictures again (docs/TESTING.md) and look at each one.

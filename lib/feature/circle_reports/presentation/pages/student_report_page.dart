@@ -1,10 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/format/json_num.dart';
-import 'package:masjid/core/remote/remote_cubit.dart';
-import 'package:masjid/core/widgets/page_app_bar.dart';
 import 'package:masjid/feature/circle_reports/data/circle_reports_service.dart';
 import 'package:masjid/feature/circle_reports/data/model/circle_report.dart';
 import 'package:masjid/feature/circle_reports/data/model/report_period.dart';
@@ -13,8 +9,12 @@ import 'package:masjid/feature/circle_reports/widgets/report_parts.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
-import 'package:masjid/shared/models/record_labels.dart';
-import 'package:masjid/shared/ui/student_status_badge.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/json_num.dart';
+import 'package:masjid_core/remote/remote_cubit.dart';
+import 'package:masjid_core/ui/labels.dart';
+import 'package:masjid_core/ui/student_status_badge.dart';
+import 'package:masjid_core/widgets/page_app_bar.dart';
 
 class StudentReportArgs {
   const StudentReportArgs({required this.name, required this.period});

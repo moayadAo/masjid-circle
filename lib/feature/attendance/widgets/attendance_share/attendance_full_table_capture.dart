@@ -4,10 +4,10 @@
 // Used exclusively for image capture so the exported image contains
 // every student row, not just the ones currently visible on screen.
 
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_header_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_record_row_widget.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class AttendanceFullTableCapture extends StatelessWidget {
   final AttendanceSessionModel session;

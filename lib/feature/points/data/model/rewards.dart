@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
+import 'package:masjid_core/format/json_num.dart';
 
 /// What a teacher may still give away in one circle this period.
 @immutable

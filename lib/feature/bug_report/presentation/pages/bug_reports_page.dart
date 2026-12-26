@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/lists/list_state.dart';
-import 'package:masjid/core/widgets/list_state_view.dart';
-import 'package:masjid/core/widgets/page_app_bar.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
-import 'package:masjid/core/widgets/states/offline_notice.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
 import 'package:masjid/feature/bug_report/data/model/sent_bug_report.dart';
 import 'package:masjid/feature/bug_report/presentation/cubit/bug_reports_cubit.dart';
 import 'package:masjid/feature/bug_report/widgets/bug_report_card.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/lists/list_state.dart';
+import 'package:masjid_core/widgets/list_state_view.dart';
+import 'package:masjid_core/widgets/notice_strip.dart';
+import 'package:masjid_core/widgets/page_app_bar.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 /// «بلاغاتي»: what the user reported, and what became of it.
 class BugReportsPage extends StatelessWidget {

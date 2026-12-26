@@ -1,6 +1,6 @@
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/error/form_failure.dart';
 import 'package:masjid/core/sync/sync_op.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/error/form_failure.dart';
 
 /// What became of a save while its form was still open.
 sealed class SaveOutcome {

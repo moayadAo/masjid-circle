@@ -9,11 +9,11 @@ import 'package:masjid/core/diagnostics/device_details.dart';
 import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/local_db/local_store.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
-import 'package:masjid/core/network/api/dio_consumer.dart';
-import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/feature/notifications/data/push/push_source.dart';
+import 'package:masjid_core/network/api/api_consumer.dart';
+import 'package:masjid_core/network/api/dio_consumer.dart';
+import 'package:masjid_core/network/session_events.dart';
 
 import 'harness.dart';
 

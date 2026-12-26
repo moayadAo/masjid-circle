@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/share/share_images.dart';
+import 'package:masjid_core/design_app/theme/app_theme.dart';
 
 import '../support/harness.dart';
 

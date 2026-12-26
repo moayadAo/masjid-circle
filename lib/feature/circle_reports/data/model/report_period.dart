@@ -1,4 +1,4 @@
-import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 enum PeriodPreset {
   today('اليوم'),

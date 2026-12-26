@@ -1,10 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:masjid/core/design_app/app_toast/app_toast.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/core/user_session/user_session.dart';
@@ -17,6 +14,9 @@ import 'package:masjid/feature/notifications/data/push/push_registration.dart';
 import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
+import 'package:masjid_core/design_app/app_toast/app_toast.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/network/session_events.dart';
 
 /// Connects the session to the app: the [SessionCoordinator] to its router and
 /// toasts, what waits to be sent to sign-in, to the app coming back and to the

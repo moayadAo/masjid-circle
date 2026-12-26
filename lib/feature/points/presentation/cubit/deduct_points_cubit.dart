@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/remote/remote_cubit.dart';
 import 'package:masjid/feature/points/data/model/deductions.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
 import 'package:masjid/feature/points/data/remote/deductions_service.dart';
 import 'package:masjid/feature/points/presentation/cubit/points_form_cubit.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/remote/remote_cubit.dart';
 
 typedef DeductionPreviewCubit = RemoteCubit<DeductionPreview>;
 

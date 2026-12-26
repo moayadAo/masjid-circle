@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/di/service_locator.dart';
+import 'package:masjid/core/widgets/app_scope.dart';
 import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:masjid/feature/bug_report/presentation/pages/bug_report_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details_page.dart';
@@ -21,6 +20,8 @@ import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/student_profile/presentation/pages/student_profile_page.dart';
 import 'package:masjid/feature/sync_center/presentation/pages/sync_center_page.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/theme/app_theme.dart';
 
 import 'harness.dart';
 import 'offline.dart';
@@ -147,7 +148,7 @@ Future<FakePhone> showScreen(
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: page,
+        home: AppScope(child: page),
       ),
     ),
   );

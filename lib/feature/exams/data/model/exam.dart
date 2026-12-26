@@ -1,6 +1,6 @@
-import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/core/format/json_num.dart';
-import 'package:masjid/shared/models/record_labels.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/format/json_num.dart';
+import 'package:masjid_core/ui/labels.dart';
 
 enum ExamType {
   /// One juz, rated by the examiner.
