@@ -6,10 +6,12 @@ import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
+import 'package:masjid/feature/notifications/data/push/push_registration.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final AuthService authService;
   final SyncEngine engine;
+  final PushRegistration push;
   static const _idlePatience = Duration(seconds: 5);
 
   final SubmitCooldown _cooldown = SubmitCooldown();
@@ -17,8 +19,11 @@ class AuthCubit extends Cubit<AuthState> {
   bool _isPasswordVisible = false;
   bool get isPasswordVisible => _isPasswordVisible;
 
-  AuthCubit({required this.authService, required this.engine})
-    : super(AuthInitialState());
+  AuthCubit({
+    required this.authService,
+    required this.engine,
+    required this.push,
+  }) : super(AuthInitialState());
 
   // ─── Login ───────────────────────────────────────────────
   Future<void> login({
@@ -102,6 +107,7 @@ class AuthCubit extends Cubit<AuthState> {
 
     // Asked now: a session the server already ended is cleared by its answer.
     final userId = UserSession.userId;
+    await push.remove();
     await authService.logout();
     // An answer still on its way would write to the database being deleted.
     await engine.idle().timeout(_idlePatience, onTimeout: () {});

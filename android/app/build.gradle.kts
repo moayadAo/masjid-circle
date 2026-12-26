@@ -43,6 +43,17 @@ android {
         // A test build is a separate app, installed next to the real one.
         manifestPlaceholders["appLabel"] = if (isProduction) "أثر" else "أثر تجريبي"
         if (!isProduction) applicationIdSuffix = ".${dartDefines["APP_ENV"]}"
+
+        // What `google-services.json` would add. Android reads it to show a
+        // notification while the app is closed, before any Dart code runs.
+        mapOf(
+            "project_id" to "FIREBASE_PROJECT_ID",
+            "gcm_defaultSenderId" to "FIREBASE_SENDER_ID",
+            "google_api_key" to "FIREBASE_ANDROID_API_KEY",
+            "google_app_id" to "FIREBASE_ANDROID_APP_ID",
+        ).forEach { (resource, setting) ->
+            dartDefines[setting]?.takeIf { it.isNotBlank() }?.let { resValue("string", resource, it) }
+        }
     }
 
     buildTypes {

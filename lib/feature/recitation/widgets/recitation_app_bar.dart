@@ -1,6 +1,7 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/home/home_menu.dart';
+import 'package:masjid/feature/notifications/widgets/notification_bell.dart';
 import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/routing/routes.dart';
@@ -30,6 +31,7 @@ class RecitationAppBar extends StatelessWidget implements PreferredSizeWidget {
           ).copyWith(color: AppColor.onPrimary),
         ),
         actions: [
+          const NotificationBell(color: AppColor.onPrimary),
           const SyncBadge(color: AppColor.onPrimary),
           HomeMenu(color: AppColor.onPrimary, canSignOut: isHome),
         ],

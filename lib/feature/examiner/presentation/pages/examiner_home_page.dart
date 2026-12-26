@@ -9,6 +9,7 @@ import 'package:masjid/feature/exams/data/model/exam_filter.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exams_cubit.dart';
 import 'package:masjid/feature/exams/widgets/exams_list_view.dart';
 import 'package:masjid/feature/home/home_menu.dart';
+import 'package:masjid/feature/notifications/widgets/notification_bell.dart';
 import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
@@ -54,6 +55,7 @@ class _ExaminerHomePageState extends State<ExaminerHomePage> {
       appBar: AppBar(
         title: Text(_tab.title),
         actions: [
+          const NotificationBell(color: AppColor.background),
           const SyncBadge(color: AppColor.background),
           AccessBuilder(
             builder: (context, access) => RouteAccess.hasCirclesArea(access)

@@ -10,6 +10,7 @@ import 'package:masjid/feature/circles/widgets/circle_card_shimmer.dart';
 import 'package:masjid/feature/circles/widgets/circle_card_widget.dart';
 import 'package:masjid/feature/home/home_menu.dart';
 import 'package:masjid/feature/home/main_teacher_nav_bar.dart';
+import 'package:masjid/feature/notifications/widgets/notification_bell.dart';
 import 'package:masjid/feature/sync_center/widgets/sync_badge.dart';
 import 'package:masjid/routing/app_router.dart';
 
@@ -35,6 +36,7 @@ class MyCirclesPage extends StatelessWidget {
             ),
             centerTitle: false,
             actions: [
+              const NotificationBell(color: AppColor.primary),
               const SyncBadge(),
               const HomeMenu(color: AppColor.primary),
             ],

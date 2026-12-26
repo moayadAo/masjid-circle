@@ -41,6 +41,8 @@ class Routes {
   // Saves on their way to the server
   static const syncCenter = '/sync-center';
 
+  static const notifications = '/notifications';
+
   // Problem reports
   static const bugReports = '/bug-reports';
   static const newBugReport = '/bug-reports/new';

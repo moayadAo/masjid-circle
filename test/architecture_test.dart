@@ -44,6 +44,16 @@ void main() {
     );
   });
 
+  test('only one file knows Firebase', () {
+    expect(
+      find(
+        RegExp('package:firebase_'),
+        allowed: ['lib/feature/notifications/data/push/firebase_push.dart'],
+      ),
+      isEmpty,
+    );
+  });
+
   test('saves leave the phone through the sync engine only', () {
     expect(
       find(
@@ -88,7 +98,13 @@ void main() {
     expect([
       for (final hit in find(
         RegExp('package:masjid/feature/'),
-        allowed: ['lib/core/di/', 'lib/feature/', 'lib/routing/', 'lib/app'],
+        allowed: [
+          'lib/core/di/',
+          'lib/feature/',
+          'lib/routing/',
+          'lib/app',
+          'lib/main.dart',
+        ],
       ))
         if (!hit.contains('lib/shared/app_providers/')) hit,
     ], isEmpty);
