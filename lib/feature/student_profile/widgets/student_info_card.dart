@@ -4,7 +4,7 @@
 // Personal Info, Guardian Info, Contact Info.
 // The accent strip on the right edge uses a customisable color.
 
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class StudentInfoCard extends StatelessWidget {
   final IconData icon;

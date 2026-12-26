@@ -2,9 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/storage/hive_boxes.dart';
-import 'package:masjid/core/storage/hive_helper.dart';
 import 'package:masjid/core/storage/hive_key.dart';
-import 'package:masjid/core/storage/token_store.dart';
+import 'package:masjid_core/network/api/api_session.dart';
+import 'package:masjid_core/storage/hive_helper.dart';
+import 'package:masjid_core/storage/token_store.dart';
 
 /// The signed-in user: token, name and what they may do.
 ///
@@ -104,4 +105,15 @@ class UserSession {
     final value = await _hive.getData<dynamic>(HiveBoxes.appBox, key);
     return value is T ? value : null;
   }
+}
+
+/// [UserSession] as the network layer sees it.
+class UserApiSession implements ApiSession {
+  const UserApiSession();
+
+  @override
+  String? get token => UserSession.token;
+
+  @override
+  Future<void> end() => UserSession.clear();
 }

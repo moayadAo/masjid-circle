@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/lists/paged_list_cubit.dart';
 import 'package:masjid/feature/exams/data/exams_repository.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/feature/exams/data/model/exam_filter.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/paged_list_cubit.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
 
 /// The exams of a circle, a student or the whole mosque.
 class ExamsCubit extends PagedListCubit<Exam> {

@@ -1,9 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/snapshot.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
+import 'package:masjid_core/error/failure.dart';
 
 @immutable
 class CircleSummary {

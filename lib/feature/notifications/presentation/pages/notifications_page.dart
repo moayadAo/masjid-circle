@@ -1,19 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/lists/list_state.dart';
 import 'package:masjid/core/user_session/user_session.dart';
-import 'package:masjid/core/widgets/failure_toast.dart';
-import 'package:masjid/core/widgets/list_state_view.dart';
-import 'package:masjid/core/widgets/page_app_bar.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/notifications/data/model/app_notification.dart';
 import 'package:masjid/feature/notifications/data/notifications_repository.dart';
 import 'package:masjid/feature/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:masjid/feature/notifications/widgets/notification_card.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/lists/list_state.dart';
+import 'package:masjid_core/widgets/failure_toast.dart';
+import 'package:masjid_core/widgets/list_state_view.dart';
+import 'package:masjid_core/widgets/page_app_bar.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 /// The user's inbox. A line about a student opens that student.
 class NotificationsPage extends StatelessWidget {

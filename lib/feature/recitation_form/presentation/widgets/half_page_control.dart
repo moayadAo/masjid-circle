@@ -1,5 +1,5 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/shared/quran/page_range.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// Chooses between a whole page and a part of it. Null is the whole page.
 class HalfPageControl extends StatelessWidget {

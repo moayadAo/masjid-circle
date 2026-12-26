@@ -1,12 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/core/lists/list_state.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/recitations_cubit.dart';
 import 'package:masjid/shared/models/recitation_model.dart';
 import 'package:masjid/shared/models/record_labels.dart';
 import 'package:masjid/shared/quran/page_range.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/lists/list_state.dart';
+import 'package:masjid_core/ui/labels.dart';
 
 /// What the student recited last, and where that leaves them. It only helps:
 /// when it cannot be loaded, the form is there without it.

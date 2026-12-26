@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/feature/exams/data/model/exam_input.dart';
 import 'package:masjid/shared/models/recitation_model.dart';
 import 'package:masjid/shared/models/record_labels.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/ui/labels.dart';
 
 /// A queued save in the teacher's words.
 extension OpLabels on OutboxOp {

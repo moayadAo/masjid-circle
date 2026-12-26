@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_input.dart';
 import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
 import 'package:masjid/shared/quran/page_range.dart';
+import 'package:masjid_core/error/failure.dart';
 
 enum RecitationFormTab {
   surah('سور'),

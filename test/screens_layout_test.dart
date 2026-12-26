@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_test/fonts.dart';
 
-import 'support/fonts.dart';
 import 'support/screens.dart';
 
 /// Every main screen on a small and a large phone, with normal and enlarged

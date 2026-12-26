@@ -1,14 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
-import 'package:masjid/core/widgets/states/empty_view.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
-import 'package:masjid/core/widgets/states/offline_notice.dart';
+import 'package:masjid/core/widgets/offline_notice.dart';
 import 'package:masjid/feature/sync_center/presentation/cubit/sync_center_cubit.dart';
 import 'package:masjid/feature/sync_center/widgets/op_card.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/widgets/notice_strip.dart';
+import 'package:masjid_core/widgets/states/empty_view.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 /// Every save that left a form: waiting, refused, in conflict, or done.
 class SyncCenterPage extends StatelessWidget {

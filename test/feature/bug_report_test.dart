@@ -7,11 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid/core/access/access_context.dart';
-import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/diagnostics/diagnostics.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
 import 'package:masjid/feature/bug_report/data/model/bug_report_draft.dart';
 import 'package:masjid/feature/bug_report/data/model/screenshot.dart';
@@ -22,6 +19,9 @@ import 'package:masjid/feature/bug_report/presentation/pages/bug_report_page.dar
 import 'package:masjid/feature/bug_report/presentation/pages/bug_reports_page.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/routing/routes.dart';
+import 'package:masjid_core/design_app/theme/app_theme.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/widgets/failure_toast.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

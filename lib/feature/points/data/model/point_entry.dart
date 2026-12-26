@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/feature/points/data/model/points_scope.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
+import 'package:masjid_core/format/json_num.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
 
 /// Where points come from, named for the filter. Rows show the server's label,
 /// so a type added later still reads well.

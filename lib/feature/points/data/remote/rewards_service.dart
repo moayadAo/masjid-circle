@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/feature/points/data/model/points_reason.dart';
 import 'package:masjid/feature/points/data/model/rewards.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
+import 'package:masjid_core/network/api/api_consumer.dart';
 
 /// Rewards from the teacher's budget. Only with a connection: the server alone
 /// knows what is left.

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid/core/access/access_context.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
@@ -20,6 +18,8 @@ import 'package:masjid/feature/recitation_form/presentation/widgets/recent_recit
 import 'package:masjid/routing/routes.dart';
 import 'package:masjid/shared/models/recitation_model.dart';
 import 'package:masjid/shared/quran/page_range.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/theme/app_theme.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

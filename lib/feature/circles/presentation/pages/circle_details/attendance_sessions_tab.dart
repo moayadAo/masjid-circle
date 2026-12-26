@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/lists/list_state.dart';
-import 'package:masjid/core/widgets/list_state_view.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_sessions_cubit.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_session_card_shimmer.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_session_card_widget.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid_core/lists/list_state.dart';
+import 'package:masjid_core/widgets/list_state_view.dart';
 
 class AttendanceSessionsTab extends StatelessWidget {
   const AttendanceSessionsTab({super.key});

@@ -21,6 +21,7 @@ import 'package:masjid/feature/exams/presentation/pages/student_exams_page.dart'
 import 'package:masjid/feature/notifications/presentation/pages/notifications_page.dart';
 import 'package:masjid/feature/points/presentation/pages/points_ledger_page.dart';
 import 'package:masjid/feature/points/presentation/pages/reward_grants_page.dart';
+import 'package:masjid/feature/recitation/presentation/pages/recitation_page.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
 import 'package:masjid/feature/recitation_form/presentation/pages/recitation_form_page.dart';
 import 'package:masjid/feature/splash/presentation/pages/splash_page.dart';
@@ -29,8 +30,6 @@ import 'package:masjid/feature/sync_center/presentation/pages/sync_center_page.d
 import 'package:masjid/routing/export_route_files.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/shared/ui/error_page.dart';
-
-import '../feature/recitation/presentation/pages/recitation_page.dart';
 
 export 'package:go_router/go_router.dart';
 

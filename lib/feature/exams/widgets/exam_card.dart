@@ -1,7 +1,7 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
-import 'package:masjid/shared/ui/rating_badge.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/ui/rating_badge.dart';
 
 class ExamCard extends StatelessWidget {
   const ExamCard({

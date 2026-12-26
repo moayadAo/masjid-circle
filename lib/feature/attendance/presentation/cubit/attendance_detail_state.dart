@@ -1,6 +1,6 @@
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid_core/error/failure.dart';
 
 enum AttendanceStep { loading, ready, saving, saved, discarded }
 

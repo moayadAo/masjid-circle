@@ -1,17 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/error/form_failure.dart';
-import 'package:masjid/core/widgets/app_button.dart';
-import 'package:masjid/core/widgets/form_errors.dart';
-import 'package:masjid/core/widgets/labeled_field.dart';
-import 'package:masjid/core/widgets/page_app_bar.dart';
-import 'package:masjid/core/widgets/states/loading_indicator.dart';
 import 'package:masjid/feature/bug_report/data/model/bug_report_draft.dart';
 import 'package:masjid/feature/bug_report/presentation/cubit/bug_report_cubit.dart';
 import 'package:masjid/feature/bug_report/widgets/auto_info.dart';
 import 'package:masjid/feature/bug_report/widgets/screenshot_field.dart';
 import 'package:masjid/feature/bug_report/widgets/sent_view.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/error/form_failure.dart';
+import 'package:masjid_core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/form_errors.dart';
+import 'package:masjid_core/widgets/labeled_field.dart';
+import 'package:masjid_core/widgets/page_app_bar.dart';
+import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
 /// «إبلاغ عن مشكلة». [errorCode] is the error the user came from, if any.
 class BugReportPage extends StatelessWidget {

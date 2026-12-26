@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
 import 'package:masjid/feature/daily_report/widgets/report_rating_chip.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 import '../support/harness.dart';
 

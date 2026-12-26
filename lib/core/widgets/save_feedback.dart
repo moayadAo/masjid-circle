@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
-import 'package:masjid/core/design_app/app_toast/app_toast.dart';
-import 'package:masjid/core/error/form_failure.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/sync/save_outcome.dart';
-import 'package:masjid/core/widgets/failure_toast.dart';
+import 'package:masjid_core/design_app/app_toast/app_toast.dart';
+import 'package:masjid_core/error/form_failure.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/widgets/failure_toast.dart';
 
 /// Tells the user what became of a save, in the same words everywhere.
 ///

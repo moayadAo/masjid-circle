@@ -521,10 +521,10 @@ On Android a staging build is a separate app named «أثر تجريبي», inst
 
 | What | Where |
 | --- | --- |
-| Which server | `lib/core/env/app_env.dart` |
-| Every request failure, as one type | `lib/core/error/failure.dart` |
+| Which server | `packages/masjid_core/lib/env/app_env.dart` |
+| Every request failure, as one type | `packages/masjid_core/lib/error/failure.dart` |
 | Reaction to 401 and 403 | `lib/feature/auth/session/session_coordinator.dart` |
 | What the user may do | `UserSession.access`, `AccessBuilder` |
 | Which screen needs which permission | `lib/routing/route_access.dart` |
 | Notifications from Firebase | `lib/feature/notifications/data/push/` |
-| No duplicate saves | `lib/core/network/submission_key.dart` |
+| No duplicate saves | `packages/masjid_core/lib/network/submission_key.dart` |

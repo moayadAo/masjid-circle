@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:masjid/core/app_info/app_info.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
-import 'package:masjid/core/design_app/typography/font_app.dart';
-import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
+import 'package:masjid_core/app_info/app_info.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/typography/font_app.dart';
+import 'package:masjid_core/error/failure.dart';
 
 /// The same in the light and the dark look, like the logo on it.
 final _ground = AppColors.light.primaryStrong;

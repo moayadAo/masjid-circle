@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/data/attendance_repository.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 @immutable
 class TodayState {

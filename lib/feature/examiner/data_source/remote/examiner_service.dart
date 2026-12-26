@@ -1,11 +1,10 @@
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/core/user_session/user_session.dart';
-import 'package:masjid/shared/models/pagination_model.dart';
-
-import '../../data/models/examiner_student_model.dart';
+import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/lists/pagination_model.dart';
+import 'package:masjid_core/network/api/api_consumer.dart';
 
 abstract class ExaminerService {
   /// GET /teacher/students

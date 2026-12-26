@@ -1,10 +1,10 @@
 // daily_report_service.dart
 
 import 'package:dartz/dartz.dart';
-import 'package:masjid/core/error/failure.dart';
-import 'package:masjid/core/network/api/api_consumer.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
+import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/network/api/api_consumer.dart';
 
 abstract class DailyReportService {
   /// GET /api/mobile/v1/recitations/daily-report

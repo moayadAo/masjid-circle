@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/share/share_images.dart';
 import 'package:masjid/feature/daily_report/data/model/daily_report_model.dart';
 import 'package:masjid/feature/daily_report/presentation/pages/report_page_widget.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 const int kStudentsPerPage = 10;
 

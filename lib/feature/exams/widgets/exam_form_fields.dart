@@ -1,5 +1,5 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 /// One of the thirty juz.
 class JuzDropdown extends StatelessWidget {

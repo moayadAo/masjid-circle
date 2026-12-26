@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/format/arabic_format.dart';
-import 'package:masjid/core/format/json_num.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/feature/exams/data/model/exam_input.dart';
+import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/format/json_num.dart';
 
 /// The inputs of the exam form, as typed.
 @immutable

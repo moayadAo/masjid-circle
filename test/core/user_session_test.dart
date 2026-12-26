@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/storage/hive_key.dart';
-import 'package:masjid/core/storage/token_store.dart';
 import 'package:masjid/core/user_session/user_session.dart';
+import 'package:masjid_core/storage/token_store.dart';
 
 import '../support/harness.dart';
 

@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/app.dart';
 import 'package:masjid/core/di/register_blocs.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/network/session_events.dart';
 import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
@@ -14,6 +13,7 @@ import 'package:masjid/feature/bug_report/data/model/bug_report_draft.dart';
 import 'package:masjid/feature/notifications/data/notifications_repository.dart';
 import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid_core/network/session_events.dart';
 
 import 'support/harness.dart';
 import 'support/offline.dart';

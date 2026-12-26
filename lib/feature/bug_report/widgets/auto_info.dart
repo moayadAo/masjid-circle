@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/diagnostics/diagnostics.dart';
-import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 /// Everything that is sent besides what the user writes, so that nothing
 /// leaves the phone without them knowing.

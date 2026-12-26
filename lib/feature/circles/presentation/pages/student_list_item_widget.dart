@@ -1,8 +1,8 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/local_db/app_database.dart';
-import 'package:masjid/core/widgets/app_card.dart';
 import 'package:masjid/feature/points/widgets/points_chip.dart';
-import 'package:masjid/shared/ui/student_status_badge.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/student_status_badge.dart';
+import 'package:masjid_core/widgets/app_card.dart';
 
 enum _PointsAction { reward, deduct }
 

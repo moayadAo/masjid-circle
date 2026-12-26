@@ -1,7 +1,7 @@
 // qr_scanner_page.dart
 import 'package:flutter/material.dart';
-import 'package:masjid/core/design_app/app_toast/app_toast.dart';
-import 'package:masjid/core/design_app/theme/app_colors.dart';
+import 'package:masjid_core/design_app/app_toast/app_toast.dart';
+import 'package:masjid_core/design_app/theme/app_colors.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 /// Opens the camera. Null when the user went back without a code.

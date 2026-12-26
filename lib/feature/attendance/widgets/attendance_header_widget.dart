@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 /// The day of the session, and the quickest way to mark it.
 class AttendanceHeaderWidget extends StatelessWidget {

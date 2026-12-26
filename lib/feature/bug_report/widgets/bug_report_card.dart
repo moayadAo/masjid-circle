@@ -1,6 +1,6 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/feature/bug_report/data/model/sent_bug_report.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 /// One report in «بلاغاتي».
 class BugReportCard extends StatelessWidget {

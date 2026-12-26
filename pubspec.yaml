@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  masjid_core:
+    path: packages/masjid_core
   flutter_localizations:
     sdk: flutter
 
@@ -65,6 +67,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  masjid_test:
+    path: packages/masjid_test
   flutter_launcher_icons: ^0.13.1
   flutter_native_splash: ^2.3.14
 
@@ -117,20 +121,3 @@ flutter:
   #       - asset: fonts/TrajanPro.ttf
   #       - asset: fonts/TrajanPro_Bold.ttf
   #         weight: 700
-  fonts:
-    # =========================
-    # Arabic - IBM Plex Sans Arabic
-    # =========================
-    - family: IBM Plex Sans Arabic
-      fonts:
-        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Bold.ttf
-          weight: 700
-  #
-  # For details regarding fonts from package dependencies,
-  # see https://flutter.dev/to/font-from-package

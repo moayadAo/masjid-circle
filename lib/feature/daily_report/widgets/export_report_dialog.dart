@@ -3,7 +3,7 @@
 // Dialog shown when the teacher taps "تصدير تقرير".
 // Lets them pick a date (defaults to today) then confirms export.
 
-import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 class ExportReportDialog extends StatefulWidget {
   /// Called with the selected date string (YYYY-MM-DD) when confirmed.

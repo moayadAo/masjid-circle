@@ -1,8 +1,8 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// Opens the sync centre, and says at a glance whether anything waits there.
 class SyncBadge extends StatelessWidget {

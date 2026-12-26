@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:masjid/core/format/arabic_sort.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/snapshot.dart';
 import 'package:masjid/core/sync/sync_status.dart';
+import 'package:masjid_core/format/arabic_sort.dart';
 
 /// One student in a session.
 @immutable

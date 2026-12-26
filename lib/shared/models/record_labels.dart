@@ -15,19 +15,3 @@ extension RecitationLabels on RecitationModel {
     };
   }
 }
-
-String ratingLabel(String rating) => switch (rating) {
-  'excellent' => 'ممتاز',
-  'very_good' => 'جيد جداً',
-  'good' => 'جيد',
-  'failed' => 'لم ينجح',
-  _ => 'غير محدد',
-};
-
-String attendanceLabel(String status) => switch (status) {
-  'present' => 'حاضر',
-  'late' => 'متأخر',
-  'absent' => 'غائب',
-  'excused' => 'غياب مبرر',
-  _ => status,
-};

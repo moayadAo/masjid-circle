@@ -1,13 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/sync/sync_status.dart';
-import 'package:masjid/core/widgets/confirm_dialog.dart';
-import 'package:masjid/core/widgets/page_app_bar.dart';
 import 'package:masjid/core/widgets/save_feedback.dart';
-import 'package:masjid/core/widgets/states/error_view.dart';
-import 'package:masjid/core/widgets/states/offline_notice.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_cubit.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_state.dart';
@@ -17,6 +12,11 @@ import 'package:masjid/feature/attendance/widgets/attendance_record_row_widget.d
 import 'package:masjid/feature/attendance/widgets/attendance_session_page_shimmer.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_share/attendance_share_button.dart';
 import 'package:masjid/routing/app_router.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/confirm_dialog.dart';
+import 'package:masjid_core/widgets/notice_strip.dart';
+import 'package:masjid_core/widgets/page_app_bar.dart';
+import 'package:masjid_core/widgets/states/error_view.dart';
 
 /// Marking the attendance of one session.
 class AttendanceSessionPage extends StatelessWidget {

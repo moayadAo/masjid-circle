@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid/core/design_app/theme/app_theme.dart';
-import 'package:masjid/core/env/env_badge.dart';
+import 'package:masjid/core/widgets/app_scope.dart';
 import 'package:masjid/feature/auth/session/session_guard.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/shared/app_providers/app_providers.dart';
+import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid_core/design_app/theme/app_theme.dart';
+import 'package:masjid_core/env/env_badge.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -30,7 +31,7 @@ class App extends StatelessWidget {
               routerConfig: AppRouter.router,
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
-              builder: (_, child) => EnvBadge(child: child!),
+              builder: (_, child) => AppScope(child: EnvBadge(child: child!)),
             ),
           ),
         );

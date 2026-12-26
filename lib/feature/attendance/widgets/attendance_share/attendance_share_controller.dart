@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:masjid/core/format/arabic_format.dart';
 import 'package:masjid/core/share/share_images.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_share/attendance_full_table_capture.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 
 class AttendanceShareController {
   AttendanceShareController._();

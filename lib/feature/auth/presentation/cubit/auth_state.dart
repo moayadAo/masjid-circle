@@ -1,4 +1,4 @@
-import 'package:masjid/core/error/failure.dart';
+import 'package:masjid_core/error/failure.dart';
 
 abstract class AuthState {}
 

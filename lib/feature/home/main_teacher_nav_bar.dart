@@ -1,7 +1,7 @@
 import 'package:masjid/core/access/access_builder.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
 enum HomeArea {
   circles(Icons.groups_outlined, Icons.groups, 'الحلقات', Routes.myCircles),

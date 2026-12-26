@@ -1,9 +1,9 @@
-import 'package:masjid/core/constant/export_theme_files.dart';
-import 'package:masjid/core/widgets/counter_field.dart';
-import 'package:masjid/core/widgets/form_errors.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/half_page_control.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/range_summary.dart';
 import 'package:masjid/shared/quran/page_range.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/counter_field.dart';
+import 'package:masjid_core/widgets/form_errors.dart';
 
 class PagesRecitationTab extends StatelessWidget {
   const PagesRecitationTab({

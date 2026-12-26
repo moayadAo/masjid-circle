@@ -1,8 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/sync_op.dart';
-import 'package:masjid/core/widgets/confirm_dialog.dart';
 import 'package:masjid/feature/exams/data/model/exam_form_args.dart';
 import 'package:masjid/feature/exams/data/model/exam_input.dart';
 import 'package:masjid/feature/recitation_form/data/models/recitation_form_args.dart';
@@ -12,6 +10,8 @@ import 'package:masjid/feature/sync_center/widgets/conflict_values.dart';
 import 'package:masjid/feature/sync_center/widgets/op_labels.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/shared/models/recitation_model.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/confirm_dialog.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// One save, with what can still be done about it.
