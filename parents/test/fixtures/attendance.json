@@ -1,0 +1,36 @@
+{
+    "data": [
+        {
+            "id": 5,
+            "date": "2026-12-23",
+            "status": "present",
+            "status_label": "حاضر",
+            "circle": {
+                "id": 1,
+                "name": "حلقة النور"
+            }
+        },
+        {
+            "id": 1,
+            "date": "2026-12-22",
+            "status": "absent",
+            "status_label": "غائب",
+            "circle": {
+                "id": 1,
+                "name": "حلقة النور"
+            }
+        }
+    ],
+    "status": true,
+    "message": "تم بنجاح",
+    "code": 200,
+    "meta": {
+        "pagination": {
+            "pages_count": 1,
+            "current_page": 1,
+            "total": 2,
+            "per_page": 20,
+            "last_page": 1
+        }
+    }
+}

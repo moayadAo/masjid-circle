@@ -1,8 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_test/fonts.dart';
+import 'package:masjid_test/pictures.dart';
 
 import 'support/harness.dart';
 import 'support/screens.dart';
@@ -28,11 +27,7 @@ Future<ResponseBody> _nothing(RequestOptions request) async {
 /// The five screens a teacher or an examiner spends the day in, as pictures.
 /// They change only on purpose; docs/TESTING.md says how.
 void main() {
-  setUpAll(() async {
-    await loadFonts();
-    final files = goldenFileComparator as LocalFileComparator;
-    goldenFileComparator = _AlmostEqual(files.basedir.resolve('x.dart'));
-  });
+  setUpAll(readyForPictures);
 
   /// By screen: the states it can be in, each with the server that causes it.
   /// The recitation form and the attendance of a session have no empty state.
@@ -82,23 +77,5 @@ void main() {
         });
       }
     }
-  }
-}
-
-/// Letters are drawn with slightly different edges on another processor. That
-/// is not a change of the screen.
-class _AlmostEqual extends LocalFileComparator {
-  _AlmostEqual(super.testFile);
-
-  static const _tolerance = 0.002;
-
-  @override
-  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
-    final result = await GoldenFileComparator.compareLists(
-      imageBytes,
-      await getGoldenBytes(golden),
-    );
-    if (result.passed || result.diffPercent <= _tolerance) return true;
-    throw FlutterError(await generateFailureOutput(result, golden, basedir));
   }
 }

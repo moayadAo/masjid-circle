@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/feature/circle_reports/data/model/circle_report.dart';
-import 'package:masjid/feature/circle_reports/data/model/report_period.dart';
 import 'package:masjid_core/error/failure.dart';
 import 'package:masjid_core/network/api/api_consumer.dart';
+import 'package:masjid_core/period/report_period.dart';
 
 /// The same numbers as the dashboard's reports. Nothing is counted here.
 class CircleReportsService {

@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/feature/circle_reports/data/model/circle_report.dart';
-import 'package:masjid/feature/circle_reports/data/model/report_period.dart';
 import 'package:masjid/feature/circle_reports/presentation/pages/student_report_page.dart';
 import 'package:masjid/feature/circle_reports/widgets/circle_report_sheet.dart';
 import 'package:masjid/feature/circle_reports/widgets/circle_reports_tab.dart';
@@ -13,6 +12,7 @@ import 'package:masjid/feature/circles/presentation/pages/circle_details/circle_
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/routing/routes.dart';
 import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/period/report_period.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';

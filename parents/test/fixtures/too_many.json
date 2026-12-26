@@ -1,0 +1,10 @@
+{
+    "data": {
+        "retry_after": 3600
+    },
+    "status": false,
+    "message": "طلبات كثيرة خلال وقت قصير. انتظر 3600 ثانية ثم أعد المحاولة.",
+    "code": 429,
+    "meta": [],
+    "error_code": "too_many_requests"
+}

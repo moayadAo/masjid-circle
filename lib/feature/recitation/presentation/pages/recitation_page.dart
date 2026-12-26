@@ -6,7 +6,6 @@ import 'package:masjid/feature/home/main_teacher_nav_bar.dart';
 import 'package:masjid/feature/notifications/widgets/notification_bell.dart';
 import 'package:masjid/feature/recitation/data/student_lookup_repository.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/student_lookup_cubit.dart';
-import 'package:masjid/feature/recitation/presentation/pages/qr_scanner_page.dart';
 import 'package:masjid/feature/recitation/widgets/lookup_dialogs.dart';
 import 'package:masjid/feature/recitation/widgets/or_divider.dart';
 import 'package:masjid/feature/recitation/widgets/qr_scan_card.dart';
@@ -18,6 +17,7 @@ import 'package:masjid/routing/route_access.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/widgets/app_button.dart';
 import 'package:masjid_core/widgets/page_app_bar.dart';
+import 'package:masjid_core/widgets/qr_scanner_page.dart';
 
 typedef _Lookup = StudentLookupCubit<FoundStudent>;
 typedef _LookupState = LookupState<FoundStudent>;
@@ -54,7 +54,7 @@ class _RecitationViewState extends State<_RecitationView> {
   }
 
   Future<void> _scan() async {
-    final code = await scanStudentCode(context);
+    final code = await scanCode(context, title: 'مسح رمز الطالب');
     if (code != null && mounted) await _cubit.lookup(code);
   }
 

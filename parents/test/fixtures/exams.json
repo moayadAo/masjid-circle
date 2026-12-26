@@ -1,0 +1,46 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "exam_type": "juz",
+            "range_label": "الجزء 30",
+            "juz_number": 30,
+            "from_juz": null,
+            "to_juz": null,
+            "rating": "very_good",
+            "rating_label": "جيد جداً",
+            "score": null,
+            "max_score": null,
+            "passed": null,
+            "points_awarded": 75,
+            "passed_at": "2026-12-23"
+        },
+        {
+            "id": 2,
+            "exam_type": "juz",
+            "range_label": "الجزء 1",
+            "juz_number": 1,
+            "from_juz": null,
+            "to_juz": null,
+            "rating": "good",
+            "rating_label": "جيد",
+            "score": null,
+            "max_score": null,
+            "passed": null,
+            "points_awarded": 0,
+            "passed_at": "2026-07-20"
+        }
+    ],
+    "status": true,
+    "message": "تم بنجاح",
+    "code": 200,
+    "meta": {
+        "pagination": {
+            "pages_count": 1,
+            "current_page": 1,
+            "total": 2,
+            "per_page": 20,
+            "last_page": 1
+        }
+    }
+}

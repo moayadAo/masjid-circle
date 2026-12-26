@@ -35,6 +35,13 @@ class RemoteCubit<T> extends Cubit<RemoteState<T>> {
     );
   }
 
+  /// Forgets everything, like when someone else signs in.
+  void clear() {
+    if (isClosed) return;
+    _version++;
+    emit(RemoteState<T>());
+  }
+
   /// A newer value that came with the answer to something else.
   void replace(T data) {
     if (isClosed) return;

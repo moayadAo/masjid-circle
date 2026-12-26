@@ -1,0 +1,35 @@
+name: masjid_parents
+description: "تطبيق أولياء أمور طلاب حلقات القرآن"
+publish_to: none
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  masjid_core:
+    path: ../packages/masjid_core
+
+  dartz: ^0.10.1
+  dio: ^5.9.2
+  flutter_bloc: ^9.1.1
+  get_it: ^9.2.1
+  go_router: ^17.3.0
+  hive_flutter: ^1.1.0
+  uuid: ^4.7.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
+  flutter_test:
+    sdk: flutter
+  masjid_test:
+    path: ../packages/masjid_test
+
+flutter:
+  uses-material-design: true

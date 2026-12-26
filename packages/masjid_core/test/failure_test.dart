@@ -86,7 +86,8 @@ void main() {
       'data': {'retry_after': 42},
     });
     expect((fromBody as RateLimitedFailure).retryAfter, 42);
-    expect(fromBody.message, contains('42'));
+    expect(fromBody.message, contains('42 ثانية'));
+    expect(RateLimitedFailure(null, 3600).message, contains('60 دقيقة'));
 
     final fromHeader = _answer(
       429,

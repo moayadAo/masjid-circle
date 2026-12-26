@@ -1,0 +1,39 @@
+{
+    "data": {
+        "token": "1|هنا-يأتي-التوكن",
+        "guardian": {
+            "id": 1,
+            "name": "أبو أنس",
+            "phone": "0991234567",
+            "mosque": {
+                "id": 1,
+                "name": "مسجد الزهراء"
+            },
+            "last_login_at": "2026-12-24T14:00:00+00:00"
+        },
+        "children": [
+            {
+                "id": 1,
+                "name": "أنس الخطيب",
+                "status": "active",
+                "relationship": "father",
+                "relationship_label": "الأب",
+                "circle": {
+                    "id": 1,
+                    "name": "حلقة النور",
+                    "teacher_name": "الأستاذ أحمد"
+                },
+                "cycle": {
+                    "id": 2,
+                    "name": "الدورة الشتوية 2026"
+                },
+                "points_total": 180,
+                "attendance_rate_30d": 50
+            }
+        ]
+    },
+    "status": true,
+    "message": "تم بنجاح",
+    "code": 200,
+    "meta": []
+}

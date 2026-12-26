@@ -15,6 +15,7 @@ class DioConsumer extends ApiConsumer {
     required ApiSession session,
     FailureListener? onFailure,
     Set<String> quietPaths = const {},
+    Map<String, String> headers = const {},
     this.inProgressDelay = const Duration(seconds: 2),
     bool logRequests = kDebugMode,
   }) {
@@ -29,6 +30,7 @@ class DioConsumer extends ApiConsumer {
         session: session,
         onFailure: onFailure,
         quietPaths: quietPaths,
+        headers: headers,
       ),
     );
 

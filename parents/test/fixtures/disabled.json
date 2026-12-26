@@ -1,0 +1,8 @@
+{
+    "data": null,
+    "status": false,
+    "message": "هذا الحساب موقوف. تواصل مع إدارة المسجد.",
+    "code": 403,
+    "meta": [],
+    "error_code": "guardian_disabled"
+}

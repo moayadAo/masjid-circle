@@ -50,6 +50,10 @@ Both run on every pull request. A pull request with a failing check is not revie
 
 `masjid_core` has its own tests: `cd packages/masjid_core && flutter test`. Fake server, fake storage, `settle` and `loadFonts` are in `masjid_test`, so a new app starts with them. So are the rules about the source (`commonRules`).
 
+## The parents' app
+
+`cd parents && flutter test`. Its tests open the whole app (`openApp`) on a `ParentPhone`, with the recorded answers of the server, and press what a parent presses. `screens` in `test/support/screens.dart` lists every screen and the way there; a new one gets a line and is then checked for size, contrast and touch, and drawn.
+
 ## Pictures of the core screens
 
 `goldens_test.dart` compares five screens with the pictures in `test/goldens/`. When it fails, look at `test/failures/` first.

@@ -1,0 +1,72 @@
+{
+    "data": [
+        {
+            "id": 3,
+            "type": "points_manual",
+            "type_label": "تعديل نقاط",
+            "student": {
+                "id": 1,
+                "name": "أنس الخطيب"
+            },
+            "payload": {
+                "points": 10,
+                "source_type": "manual_adjustment",
+                "source_label": "تعديل يدوي",
+                "reason_label": null
+            },
+            "occurred_at": "2026-12-24T14:00:00+00:00",
+            "read_at": null
+        },
+        {
+            "id": 2,
+            "type": "exam_result",
+            "type_label": "نتيجة اختبار",
+            "student": {
+                "id": 1,
+                "name": "أنس الخطيب"
+            },
+            "payload": {
+                "exam_type": "juz",
+                "range_label": "الجزء 30",
+                "rating": "very_good",
+                "rating_label": "جيد جداً",
+                "score": null,
+                "max_score": null,
+                "passed": null,
+                "date": "2026-12-23"
+            },
+            "occurred_at": "2026-12-23T00:00:00+00:00",
+            "read_at": null
+        },
+        {
+            "id": 1,
+            "type": "absence",
+            "type_label": "غياب",
+            "student": {
+                "id": 1,
+                "name": "أنس الخطيب"
+            },
+            "payload": {
+                "date": "2026-12-22",
+                "status": "absent",
+                "status_label": "غائب",
+                "circle": "حلقة النور"
+            },
+            "occurred_at": "2026-12-22T00:00:00+00:00",
+            "read_at": null
+        }
+    ],
+    "status": true,
+    "message": "تم بنجاح",
+    "code": 200,
+    "meta": {
+        "pagination": {
+            "pages_count": 1,
+            "current_page": 1,
+            "total": 3,
+            "per_page": 20,
+            "last_page": 1
+        },
+        "unread_count": 3
+    }
+}

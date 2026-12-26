@@ -44,16 +44,22 @@ class FormFailureBanner extends StatelessWidget {
     required this.failure,
     required this.visibleFields,
     this.onRetry,
+    this.timeoutText,
   });
 
   final Failure? failure;
   final Set<String> visibleFields;
   final VoidCallback? onRetry;
 
+  /// For a form whose saves carry no id: sending it twice is not harmless.
+  final String? timeoutText;
+
   @override
   Widget build(BuildContext context) {
     final failure = this.failure;
-    final text = failure?.bannerFor(visibleFields);
+    final text = failure is TimeoutFailure && timeoutText != null
+        ? timeoutText
+        : failure?.bannerFor(visibleFields);
     if (failure == null || text == null) return const SizedBox.shrink();
 
     return Container(
