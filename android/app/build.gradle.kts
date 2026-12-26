@@ -17,7 +17,7 @@ val dartDefines: Map<String, String> =
 val isProduction = (dartDefines["APP_ENV"] ?: "production") == "production"
 
 android {
-    namespace = "com.example.masjid"
+    namespace = "com.alzahraa.masjidteachers"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -31,10 +31,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.masjid"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // Final once the app is in a store.
+        applicationId = "com.alzahraa.masjidteachers"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

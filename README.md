@@ -28,6 +28,7 @@ The parents' app is in [parents/](parents/README.md).
 
 Needs the V1.2 server.
 
+* New app id, `com.alzahraa.masjidteachers`. A test build installed before is another app now: send its waiting work, then remove it
 * مظهر داكن يتبع إعداد الهاتف
 * ألوان التطبيق هي ألوان لوحة التحكم نفسها، من مصدر واحد
 * رسائل التنبيه أوضح للقراءة
@@ -510,7 +511,7 @@ flutter build apk                              # production
 
 The inbox works without this. To also get notifications on the phone, create one Firebase project and register the apps in it:
 
-1. Android: `com.example.masjid` and, for staging, `com.example.masjid.staging`. iPhone: the bundle id. Register them after the final app id is chosen, because it cannot be changed later.
+1. Android: `com.alzahraa.masjidteachers` and, for staging, `com.alzahraa.masjidteachers.staging`. iPhone: `com.alzahraa.masjidteachers`. The id cannot be changed once the app is in a store.
 2. Copy the values from the console's `google-services.json` and `GoogleService-Info.plist` into the `FIREBASE_…` lines of `env/staging.json`. The files themselves are not needed. A production build needs the same lines: `flutter build apk --dart-define-from-file=env/production.json`.
 3. iPhone only: upload an APNs key to Firebase, and turn on *Push Notifications* for the Runner target in Xcode.
 4. The service-account key goes on the server only (`FIREBASE_CREDENTIALS`). Never put it in the app.
