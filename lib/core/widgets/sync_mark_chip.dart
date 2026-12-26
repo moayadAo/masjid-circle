@@ -10,21 +10,21 @@ class SyncMarkChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, label, color) = switch (mark) {
-      SyncMark.synced => (null, '', AppColor.outline),
+      SyncMark.synced => (null, '', context.colors.mutedForeground),
       SyncMark.waiting => (
         Icons.schedule_rounded,
         'بانتظار المزامنة',
-        AppColor.onTertiaryContainer,
+        context.colors.accentStrong,
       ),
       SyncMark.refused => (
         Icons.error_outline_rounded,
         'لم يُحفظ على الخادم',
-        AppColor.error,
+        context.colors.danger,
       ),
       SyncMark.conflict => (
         Icons.compare_arrows_rounded,
         'يحتاج قرارك',
-        AppColor.error,
+        context.colors.danger,
       ),
     };
     if (icon == null) return const SizedBox.shrink();

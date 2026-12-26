@@ -28,14 +28,14 @@ class SurahSearchField extends StatelessWidget {
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: AppColor.surfaceContainerLow,
+        fillColor: context.colors.muted,
         hintText: 'ابحث عن سورة...',
         hintStyle: AppTextStyle.bodyMd(
           context,
-        ).copyWith(color: AppColor.outline, fontSize: 14.sp),
+        ).copyWith(color: context.colors.mutedForeground, fontSize: 14.sp),
         prefixIcon: Icon(
           Icons.search_rounded,
-          color: AppColor.outline,
+          color: context.colors.mutedForeground,
           size: AppIconSize.md.sp,
         ),
         border: OutlineInputBorder(
@@ -48,7 +48,7 @@ class SurahSearchField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md.r),
-          borderSide: const BorderSide(color: AppColor.primary, width: 1.2),
+          borderSide: BorderSide(color: context.colors.primary, width: 1.2),
         ),
       ),
     );

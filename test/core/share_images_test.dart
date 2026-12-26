@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/share/share_images.dart';
 
 import '../support/harness.dart';
@@ -35,16 +36,26 @@ void main() {
         },
       );
 
-    await pumpScreen(tester, const SizedBox());
+    // A phone in the dark look: what is shared is still light.
+    await pumpScreen(
+      tester,
+      Theme(data: AppTheme.dark, child: const SizedBox()),
+    );
+    Brightness? look;
     bool? done;
     // Drawing needs real time, and frames that only the test can give.
     await tester.runAsync(() async {
       unawaited(
         shareAsImages(
           tester.element(find.byType(SizedBox).first),
-          pages: const [
-            SizedBox(width: 100, height: 2000),
-            SizedBox(width: 100, height: 50),
+          pages: [
+            Builder(
+              builder: (context) {
+                look = Theme.of(context).brightness;
+                return const SizedBox(width: 100, height: 2000);
+              },
+            ),
+            const SizedBox(width: 100, height: 50),
           ],
           fileName: 'report',
           text: 'تقرير',
@@ -57,6 +68,7 @@ void main() {
     });
 
     expect(done, isTrue);
+    expect(look, Brightness.light);
     expect(shared!['text'], 'تقرير');
     expect(shared!['paths'], hasLength(2));
     // The height is in bytes 20 to 23 of a PNG, here 2.5 times as large.

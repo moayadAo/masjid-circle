@@ -47,8 +47,8 @@ class StudentActions extends StatelessWidget {
             cycleId != null)
           FloatingActionButton.extended(
             heroTag: 'recite',
-            backgroundColor: AppColor.secondaryContainer,
-            foregroundColor: AppColor.onSecondaryContainer,
+            backgroundColor: context.colors.primarySurface,
+            foregroundColor: context.colors.primaryStrong,
             onPressed: () => context.push(
               Routes.recitationForm,
               extra: RecitationFormArgs(

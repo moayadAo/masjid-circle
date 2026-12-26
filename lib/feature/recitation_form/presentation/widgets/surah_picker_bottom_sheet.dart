@@ -90,7 +90,7 @@ class _SurahPickerBottomSheetState extends State<SurahPickerBottomSheet> {
             AppSpacing.md.h,
           ),
           decoration: BoxDecoration(
-            color: AppColor.background,
+            color: context.colors.background,
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(AppRadius.xl.r),
             ),
@@ -147,7 +147,7 @@ class _Header extends StatelessWidget {
           tooltip: 'إغلاق',
           icon: Icon(
             Icons.close_rounded,
-            color: AppColor.outline,
+            color: context.colors.mutedForeground,
             size: AppIconSize.md.sp,
           ),
         ),

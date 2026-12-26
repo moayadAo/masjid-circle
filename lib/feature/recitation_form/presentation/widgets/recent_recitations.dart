@@ -48,9 +48,10 @@ class RecentRecitations extends StatelessWidget {
                     ratingLabel(item.rating),
                     ltr(item.recitedAt),
                   ].join('، '),
-                  style: AppTextStyle.bodyMd(
-                    context,
-                  ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 14),
+                  style: AppTextStyle.bodyMd(context).copyWith(
+                    color: context.colors.mutedForeground,
+                    fontSize: 14,
+                  ),
                 ),
               if (next != null)
                 TextButton.icon(

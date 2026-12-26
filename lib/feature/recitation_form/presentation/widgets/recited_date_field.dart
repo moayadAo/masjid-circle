@@ -1,5 +1,7 @@
 import 'package:masjid/core/constant/export_theme_files.dart';
+import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/format/arabic_format.dart';
+import 'package:masjid/core/sync/sync_engine.dart';
 
 /// The day of the recitation, today at the latest.
 class RecitedDateField extends StatelessWidget {
@@ -13,7 +15,7 @@ class RecitedDateField extends StatelessWidget {
   final ValueChanged<DateTime> onChanged;
 
   Future<void> _pick(BuildContext context) async {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = DateUtils.dateOnly(getIt<SyncEngine>().now().toLocal());
     final picked = await showDatePicker(
       context: context,
       initialDate: date.isAfter(today) ? today : date,
@@ -34,14 +36,14 @@ class RecitedDateField extends StatelessWidget {
           vertical: AppSpacing.md.h,
         ),
         decoration: BoxDecoration(
-          color: AppColor.surfaceContainerLow,
+          color: context.colors.muted,
           borderRadius: BorderRadius.circular(AppRadius.md.r),
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.calendar_today_rounded,
-              color: AppColor.onSurfaceVariant,
+              color: context.colors.mutedForeground,
             ),
             AppSpacing.sm.sbW,
             Expanded(

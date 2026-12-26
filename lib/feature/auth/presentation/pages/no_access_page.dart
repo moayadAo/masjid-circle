@@ -20,7 +20,7 @@ class NoAccessPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
+        backgroundColor: context.colors.background,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -44,10 +44,10 @@ class NoAccessPage extends StatelessWidget {
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.lock_outline_rounded,
                         size: 72,
-                        color: AppColor.outline,
+                        color: context.colors.mutedForeground,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(

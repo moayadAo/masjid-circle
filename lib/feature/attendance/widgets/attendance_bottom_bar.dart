@@ -20,7 +20,7 @@ class AttendanceBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColor.surfaceContainerLowest,
+    color: context.colors.card,
     elevation: 8,
     child: SafeArea(
       top: false,
@@ -40,7 +40,7 @@ class AttendanceBottomBar extends StatelessWidget {
                             '${session.countOf(style.name)}',
                             style: AppTextStyle.labelLg(
                               context,
-                              style.foreground,
+                              style.foreground(context.colors),
                               18,
                             ),
                           ),
@@ -48,7 +48,7 @@ class AttendanceBottomBar extends StatelessWidget {
                             style.label,
                             style: AppTextStyle.labelLg(
                               context,
-                              AppColor.onSurfaceVariant,
+                              context.colors.mutedForeground,
                               12,
                             ),
                           ),

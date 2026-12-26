@@ -71,9 +71,9 @@ class RecitationActions extends StatelessWidget {
         if (actions.isEmpty) return const SizedBox.shrink();
         return PopupMenuButton<_Action>(
           tooltip: 'خيارات التسميع',
-          icon: const Icon(
+          icon: Icon(
             Icons.more_vert_rounded,
-            color: AppColor.onSurfaceVariant,
+            color: context.colors.mutedForeground,
           ),
           itemBuilder: (_) => actions,
           onSelected: (action) => switch (action) {

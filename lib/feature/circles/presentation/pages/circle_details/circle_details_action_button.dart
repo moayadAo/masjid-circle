@@ -18,12 +18,12 @@ class CircleDetailsActionButton extends StatelessWidget {
 
     return FloatingActionButton.extended(
       onPressed: onPressed,
-      backgroundColor: AppColor.primary,
-      foregroundColor: AppColor.onPrimary,
+      backgroundColor: context.colors.primary,
+      foregroundColor: context.colors.onPrimary,
       icon: const Icon(Icons.add),
       label: Text(
         'إضافة جلسة حضور',
-        style: AppTextStyle.labelLg(context, AppColor.onPrimary, null),
+        style: AppTextStyle.labelLg(context, context.colors.onPrimary, null),
       ),
     );
   }

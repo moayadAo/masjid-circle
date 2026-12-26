@@ -41,7 +41,9 @@ class AutoInfo extends StatelessWidget {
                     flex: 2,
                     child: Text(
                       key,
-                      style: style.copyWith(color: AppColor.onSurfaceVariant),
+                      style: style.copyWith(
+                        color: context.colors.mutedForeground,
+                      ),
                     ),
                   ),
                   Expanded(flex: 3, child: Text(ltr(value), style: style)),

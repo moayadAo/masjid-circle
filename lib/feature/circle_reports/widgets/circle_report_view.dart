@@ -112,7 +112,7 @@ class _StudentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = AppTextStyle.bodyMd(
       context,
-    ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13);
+    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -125,7 +125,7 @@ class _StudentTile extends StatelessWidget {
                 '${student.rank}',
                 style: AppTextStyle.headlineMd(
                   context,
-                ).copyWith(color: AppColor.primary, fontSize: 17),
+                ).copyWith(color: context.colors.primary, fontSize: 17),
               ),
             ),
             Expanded(
@@ -161,7 +161,11 @@ class _StudentTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward, color: AppColor.outline, size: 18),
+            Icon(
+              Icons.arrow_forward,
+              color: context.colors.mutedForeground,
+              size: 18,
+            ),
           ],
         ),
       ),

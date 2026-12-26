@@ -39,7 +39,7 @@ class ExamFormCubit extends Cubit<ExamFormState> {
   factory ExamFormCubit({
     required ExamsRepository repository,
     required ExamFormArgs args,
-    DateTime Function() now = DateTime.now,
+    required DateTime Function() now,
     String Function()? newId,
   }) {
     final time = now();

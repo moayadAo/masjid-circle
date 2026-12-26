@@ -21,9 +21,9 @@ class SentView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(
+          Icon(
             Icons.check_circle_outline_rounded,
-            color: AppColor.secondary,
+            color: context.colors.primary,
             size: 72,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -38,7 +38,7 @@ class SentView extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTextStyle.bodyMd(
               context,
-            ).copyWith(color: AppColor.onSurfaceVariant),
+            ).copyWith(color: context.colors.mutedForeground),
           ),
           const SizedBox(height: AppSpacing.lg),
           OutlinedButton.icon(

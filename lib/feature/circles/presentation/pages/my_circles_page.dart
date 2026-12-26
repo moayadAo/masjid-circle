@@ -33,16 +33,18 @@ class MyCirclesPage extends StatelessWidget {
         BlocProvider(create: (_) => CirclesCubit(repository: getIt())..load()),
         BlocProvider(create: (_) => TodayCubit(repository: getIt())..watch()),
       ],
-      child: const Directionality(
+      child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: AppColor.background,
-          appBar: PageAppBar(
+          backgroundColor: context.colors.background,
+          appBar: const PageAppBar(
             title: 'حلقاتي',
             actions: [NotificationBell(), SyncBadge(), HomeMenu()],
           ),
-          body: _Circles(),
-          bottomNavigationBar: MainTeacherNavBar(current: HomeArea.circles),
+          body: const _Circles(),
+          bottomNavigationBar: const MainTeacherNavBar(
+            current: HomeArea.circles,
+          ),
         ),
       ),
     );
@@ -159,7 +161,7 @@ class _HelpedCircles extends StatelessWidget {
         'لتسجيل التسميع فقط',
         style: AppTextStyle.bodyMd(
           context,
-        ).copyWith(color: AppColor.onSurfaceVariant),
+        ).copyWith(color: context.colors.mutedForeground),
       ),
       const SizedBox(height: AppSpacing.md),
       first,

@@ -57,7 +57,7 @@ class ScreenshotField extends StatelessWidget {
         Flexible(
           child: TextButton.icon(
             onPressed: onRemove,
-            style: TextButton.styleFrom(foregroundColor: AppColor.error),
+            style: TextButton.styleFrom(foregroundColor: context.colors.danger),
             icon: const Icon(Icons.delete_outline_rounded),
             label: const Text('إزالة الصورة'),
           ),

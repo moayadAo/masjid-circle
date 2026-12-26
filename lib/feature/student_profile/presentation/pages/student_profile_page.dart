@@ -95,7 +95,7 @@ class _StudentProfileViewState extends State<_StudentProfileView> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
+        backgroundColor: context.colors.background,
         body: BlocBuilder<_StudentCubit, RemoteState<StudentDetailModel>>(
           builder: (context, state) {
             if (state.data case final student?) {
@@ -125,10 +125,10 @@ class _LoadingScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: AppColor.background,
-      appBar: PageAppBar(title: 'ملف الطالب'),
-      body: StudentProfileShimmer(),
+    return Scaffold(
+      backgroundColor: context.colors.background,
+      appBar: const PageAppBar(title: 'ملف الطالب'),
+      body: const StudentProfileShimmer(),
     );
   }
 }
@@ -142,7 +142,7 @@ class _ErrorScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColor.background,
+      backgroundColor: context.colors.background,
       appBar: const PageAppBar(title: 'ملف الطالب'),
       // The recitations are on this phone even when the profile is not.
       body: ListView(
@@ -175,7 +175,7 @@ class _StudentProfileScaffold extends StatelessWidget {
       headerSliverBuilder: (context, _) => [
         SliverAppBar(
           pinned: true,
-          backgroundColor: AppColor.surfaceContainerLowest,
+          backgroundColor: context.colors.card,
           elevation: 0,
           title: Text(
             student.fullName,
@@ -185,7 +185,7 @@ class _StudentProfileScaffold extends StatelessWidget {
         ),
       ],
       body: RefreshIndicator(
-        color: AppColor.primary,
+        color: context.colors.primary,
         onRefresh: () => Future.wait([
           context.read<_StudentCubit>().load(),
           context.read<RecitationsCubit>().refresh(),
@@ -262,9 +262,9 @@ class _PersonalInfoCard extends StatelessWidget {
     return StudentInfoCard(
       icon: Icons.person_outline_rounded,
       title: 'المعلومات الشخصية',
-      accentColor: AppColor.primaryContainer,
-      iconBg: AppColor.primaryFixed,
-      iconFg: AppColor.primary,
+      accentColor: context.colors.primary,
+      iconBg: context.colors.primarySurface,
+      iconFg: context.colors.primary,
       children: [
         if (student.nickname != null)
           InfoRow(label: 'الكنية', value: student.nickname!),
@@ -288,9 +288,9 @@ class _GuardianInfoCard extends StatelessWidget {
     return StudentInfoCard(
       icon: Icons.family_restroom_rounded,
       title: 'بيانات الأهل',
-      accentColor: AppColor.secondary,
-      iconBg: AppColor.secondaryContainer,
-      iconFg: AppColor.secondary,
+      accentColor: context.colors.primary,
+      iconBg: context.colors.primarySurface,
+      iconFg: context.colors.primary,
       children: [
         if (student.fatherName.isNotEmpty)
           InfoRow(label: 'اسم الأب', value: student.fatherName),
@@ -321,9 +321,9 @@ class _ContactCard extends StatelessWidget {
     return StudentInfoCard(
       icon: Icons.contact_phone_outlined,
       title: 'معلومات التواصل',
-      accentColor: AppColor.tertiary,
-      iconBg: AppColor.tertiaryFixed,
-      iconFg: AppColor.tertiary,
+      accentColor: context.colors.accentStrong,
+      iconBg: context.colors.accentSurface,
+      iconFg: context.colors.accentStrong,
       children: [
         if (student.fatherPhone != null)
           PhoneRow(label: 'جوال الأب', phone: student.fatherPhone!),

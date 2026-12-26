@@ -47,7 +47,7 @@ class _LoginPageState extends State<LoginPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
+        backgroundColor: context.colors.background,
         body: BlocListener<AuthCubit, AuthState>(
           listener: _handleStateChanges,
           child: SafeArea(
@@ -56,11 +56,11 @@ class _LoginPageState extends State<LoginPage> {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColor.surfaceContainerLowest,
+                    color: context.colors.card,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColor.primary.withValues(alpha: 0.05),
+                        color: context.colors.primary.withValues(alpha: 0.05),
                         blurRadius: 20,
                         offset: const Offset(0, 4),
                       ),
@@ -80,13 +80,13 @@ class _LoginPageState extends State<LoginPage> {
                             Container(
                               width: 64,
                               height: 64,
-                              decoration: const BoxDecoration(
-                                color: AppColor.surfaceContainerLow,
+                              decoration: BoxDecoration(
+                                color: context.colors.muted,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.menu_book,
-                                color: AppColor.primaryContainer,
+                                color: context.colors.primary,
                                 size: AppIconSize.lg,
                               ),
                             ),
@@ -95,14 +95,14 @@ class _LoginPageState extends State<LoginPage> {
                               'تسجيل الدخول',
                               style: AppTextStyle.headlineMd(
                                 context,
-                              ).copyWith(color: AppColor.primary),
+                              ).copyWith(color: context.colors.primary),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               'مرحباً بك مجدداً في تطبيق الأستاذ',
                               style: AppTextStyle.bodyMd(
                                 context,
-                              ).copyWith(color: AppColor.outline),
+                              ).copyWith(color: context.colors.mutedForeground),
                             ),
                             const SizedBox(height: AppSpacing.xl),
 

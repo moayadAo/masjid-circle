@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:masjid/core/app_info/app_info.dart';
+import 'package:masjid/core/design_app/theme/app_colors.dart';
 import 'package:masjid/core/design_app/typography/font_app.dart';
 import 'package:masjid/core/error/failure.dart';
 import 'package:masjid/core/user_session/user_session.dart';
@@ -10,6 +11,10 @@ import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
+
+/// The same in the light and the dark look, like the logo on it.
+final _ground = AppColors.light.primaryStrong;
+final _mint = AppColors.light.primarySurface;
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -108,7 +113,7 @@ class _SplashPageState extends State<SplashPage>
         return Directionality(
           textDirection: TextDirection.rtl,
           child: Scaffold(
-            backgroundColor: const Color(0xFF003527),
+            backgroundColor: _ground,
             body: Stack(
               children: [
                 Container(
@@ -116,10 +121,7 @@ class _SplashPageState extends State<SplashPage>
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [
-                        const Color(0xFF003527),
-                        const Color(0xFF003527).withValues(alpha: 0.95),
-                      ],
+                      colors: [_ground, _ground.withValues(alpha: 0.95)],
                     ),
                   ),
                 ),
@@ -151,9 +153,7 @@ class _SplashPageState extends State<SplashPage>
                       borderRadius: BorderRadius.circular(28.r),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(
-                            0xFFA6F2D1,
-                          ).withValues(alpha: 0.15),
+                          color: _mint.withValues(alpha: 0.15),
                           blurRadius: 30,
                           spreadRadius: 10,
                         ),
@@ -173,7 +173,7 @@ class _SplashPageState extends State<SplashPage>
                     style: TextStyle(
                       fontSize: 48.sp,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFFA6F2D1),
+                      color: _mint,
                       fontFamily: FontApp.family,
                       letterSpacing: 1.5.w,
                     ),
@@ -184,7 +184,7 @@ class _SplashPageState extends State<SplashPage>
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w400,
-                      color: const Color(0xFFA6F2D1).withValues(alpha: 0.8),
+                      color: _mint.withValues(alpha: 0.8),
                       fontFamily: FontApp.family,
                       height: 1.5,
                     ),
@@ -206,28 +206,24 @@ class _SplashPageState extends State<SplashPage>
                     vertical: 8.h,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFA6F2D1).withValues(alpha: 0.1),
+                    color: _mint.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20.r),
                     border: Border.all(
-                      color: const Color(0xFFA6F2D1).withValues(alpha: 0.3),
+                      color: _mint.withValues(alpha: 0.3),
                       width: 0.5,
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.shield_outlined,
-                        color: const Color(0xFFA6F2D1),
-                        size: 18.sp,
-                      ),
+                      Icon(Icons.shield_outlined, color: _mint, size: 18.sp),
                       SizedBox(width: 8.w),
                       Text(
                         'نظام إدارة الحلقات',
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFFA6F2D1),
+                          color: _mint,
                           fontFamily: FontApp.family,
                         ),
                       ),
@@ -240,7 +236,7 @@ class _SplashPageState extends State<SplashPage>
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFFA6F2D1).withValues(alpha: 0.6),
+                    color: _mint.withValues(alpha: 0.6),
                     fontFamily: FontApp.family,
                     letterSpacing: 1.5,
                   ),
@@ -260,11 +256,9 @@ class _SplashPageState extends State<SplashPage>
         child: Container(
           padding: EdgeInsets.all(24.w),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.08),
+            color: AppColors.light.card.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(28.r),
-            border: Border.all(
-              color: const Color(0xFFA6F2D1).withValues(alpha: 0.25),
-            ),
+            border: Border.all(color: _mint.withValues(alpha: 0.25)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -273,14 +267,10 @@ class _SplashPageState extends State<SplashPage>
                 width: 72.w,
                 height: 72.w,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFA6F2D1).withValues(alpha: 0.12),
+                  color: _mint.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.wifi_off_rounded,
-                  color: const Color(0xFFA6F2D1),
-                  size: 36.sp,
-                ),
+                child: Icon(Icons.wifi_off_rounded, color: _mint, size: 36.sp),
               ),
               SizedBox(height: 20.h),
               Text(
@@ -288,7 +278,7 @@ class _SplashPageState extends State<SplashPage>
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppColors.light.card,
                   fontFamily: FontApp.family,
                 ),
               ),
@@ -299,7 +289,7 @@ class _SplashPageState extends State<SplashPage>
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14.sp,
-                  color: const Color(0xFFA6F2D1).withValues(alpha: 0.9),
+                  color: _mint.withValues(alpha: 0.9),
                   fontFamily: FontApp.family,
                   height: 1.7,
                 ),
@@ -310,8 +300,8 @@ class _SplashPageState extends State<SplashPage>
                 child: FilledButton.icon(
                   onPressed: _retryCheck,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFA6F2D1),
-                    foregroundColor: const Color(0xFF003527),
+                    backgroundColor: _mint,
+                    foregroundColor: _ground,
                     padding: EdgeInsets.symmetric(vertical: 14.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16.r),
@@ -348,7 +338,7 @@ class _SplashPageState extends State<SplashPage>
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFA6F2D1).withValues(alpha: 0.1),
+                      color: _mint.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(1.r),
                     ),
                   ),
@@ -363,13 +353,11 @@ class _SplashPageState extends State<SplashPage>
                         width: 70.w,
                         height: 2.h,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFA6F2D1),
+                          color: _mint,
                           borderRadius: BorderRadius.circular(1.r),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(
-                                0xFFA6F2D1,
-                              ).withValues(alpha: 0.5),
+                              color: _mint.withValues(alpha: 0.5),
                               blurRadius: 4,
                             ),
                           ],

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/constant/export_theme_files.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/error/form_failure.dart';
+import 'package:masjid/core/sync/sync_engine.dart';
 import 'package:masjid/core/widgets/app_button.dart';
 import 'package:masjid/core/widgets/failure_toast.dart';
 import 'package:masjid/core/widgets/form_errors.dart';
@@ -36,11 +37,16 @@ class ExamFormPage extends StatelessWidget {
         ? 'تعديل'
         : 'تسجيل';
     return BlocProvider(
-      create: (_) => ExamFormCubit(repository: getIt(), args: args),
+      create: (_) => ExamFormCubit(
+        repository: getIt(),
+        args: args,
+        // The server refuses a day it has not reached yet.
+        now: () => getIt<SyncEngine>().now().toLocal(),
+      ),
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: AppColor.background,
+          backgroundColor: context.colors.background,
           appBar: PageAppBar(title: '$verb ${args.type.label}'),
           body: BlocConsumer<ExamFormCubit, ExamFormState>(
             listenWhen: (before, now) =>
@@ -76,7 +82,7 @@ class _Form extends StatelessWidget {
               circle,
               style: AppTextStyle.bodyMd(
                 context,
-              ).copyWith(color: AppColor.onSurfaceVariant),
+              ).copyWith(color: context.colors.mutedForeground),
             ),
           const SizedBox(height: AppSpacing.lg),
           FormFailureBanner(

@@ -14,30 +14,30 @@ class StudentStatusBadge extends StatelessWidget {
     final (label, background, color) = switch (status) {
       'active' => (
         'نشط',
-        AppColor.secondaryContainer,
-        AppColor.onSecondaryContainer,
+        context.colors.primarySurface,
+        context.colors.primaryStrong,
       ),
       'inactive' => (
         'غير نشط',
-        AppColor.surfaceVariant,
-        AppColor.onSurfaceVariant,
+        context.colors.muted,
+        context.colors.mutedForeground,
       ),
       'transferred' => (
         'منقول',
-        AppColor.surfaceVariant,
-        AppColor.onSurfaceVariant,
+        context.colors.muted,
+        context.colors.mutedForeground,
       ),
       'withdrawn' => (
         'منسحب',
-        AppColor.surfaceVariant,
-        AppColor.onSurfaceVariant,
+        context.colors.muted,
+        context.colors.mutedForeground,
       ),
       'archived' => (
         'مؤرشف',
-        AppColor.surfaceVariant,
-        AppColor.onSurfaceVariant,
+        context.colors.muted,
+        context.colors.mutedForeground,
       ),
-      _ => (status, AppColor.surfaceVariant, AppColor.onSurfaceVariant),
+      _ => (status, context.colors.muted, context.colors.mutedForeground),
     };
     return StatusChip(label: label, background: background, foreground: color);
   }

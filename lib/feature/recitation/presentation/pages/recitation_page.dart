@@ -95,7 +95,7 @@ class _RecitationViewState extends State<_RecitationView> {
     final isHome =
         RouteAccess.homeFor(UserSession.access) == Routes.generalRecitation;
     return Scaffold(
-      backgroundColor: AppColor.background,
+      backgroundColor: context.colors.background,
       appBar: PageAppBar(
         title: 'تسجيل تسميع',
         actions: [
@@ -120,7 +120,7 @@ class _RecitationViewState extends State<_RecitationView> {
                 Container(
                   padding: EdgeInsets.all(AppSpacing.md.r),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.colors.card,
                     borderRadius: BorderRadius.circular(AppRadius.lg.r),
                   ),
                   child: Column(

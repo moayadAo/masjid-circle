@@ -22,6 +22,16 @@ The application is Arabic-first and all interfaces must be fully RTL.
 
 # Release Notes
 
+## Version 1.15.0
+
+Needs the V1.2 server.
+
+* مظهر داكن يتبع إعداد الهاتف
+* ألوان التطبيق هي ألوان لوحة التحكم نفسها، من مصدر واحد
+* رسائل التنبيه أوضح للقراءة
+* Shared pictures of reports stay light on every phone
+* The name, logo and font are unchanged until the management chooses the identity
+
 ## Version 1.14.0
 
 Needs the V1.2 server.

@@ -17,7 +17,9 @@ class RangeSummary extends StatelessWidget {
         textDirection: TextDirection.rtl,
         textAlign: TextAlign.center,
         style: AppTextStyle.bodyMd(context).copyWith(
-          color: text == null ? AppColor.error : AppColor.onSurfaceVariant,
+          color: text == null
+              ? context.colors.danger
+              : context.colors.mutedForeground,
         ),
       ),
     );

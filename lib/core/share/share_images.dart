@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -41,9 +42,13 @@ Future<List<int>?> _picture(OverlayState overlay, Widget page) async {
       left: -10000,
       top: 0,
       child: MediaQuery.withNoTextScaling(
-        child: Material(
-          color: Colors.transparent,
-          child: RepaintBoundary(key: key, child: page),
+        // Whoever receives it may print it, so it is light on every phone.
+        child: Theme(
+          data: AppTheme.light,
+          child: Material(
+            color: Colors.transparent,
+            child: RepaintBoundary(key: key, child: page),
+          ),
         ),
       ),
     ),

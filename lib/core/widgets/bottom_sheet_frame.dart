@@ -19,12 +19,12 @@ class BottomSheetFrame extends StatelessWidget {
     required this.title,
     required this.child,
     this.subtitle,
-    this.titleColor = AppColor.primary,
+    this.titleColor,
   });
 
   final String title;
   final String? subtitle;
-  final Color titleColor;
+  final Color? titleColor;
   final Widget child;
 
   @override
@@ -33,7 +33,7 @@ class BottomSheetFrame extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppRadius.xxl),
         ),
@@ -53,7 +53,7 @@ class BottomSheetFrame extends StatelessWidget {
                   width: 48,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: AppColor.outlineVariant,
+                    color: context.colors.border,
                     borderRadius: BorderRadius.circular(AppRadius.xxl),
                   ),
                 ),
@@ -65,7 +65,7 @@ class BottomSheetFrame extends StatelessWidget {
                   title,
                   style: AppTextStyle.headlineMd(
                     context,
-                  ).copyWith(color: titleColor),
+                  ).copyWith(color: titleColor ?? context.colors.primary),
                 ),
               ),
               if (subtitle != null)
@@ -73,7 +73,7 @@ class BottomSheetFrame extends StatelessWidget {
                   subtitle,
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.outline),
+                  ).copyWith(color: context.colors.mutedForeground),
                 ),
               const SizedBox(height: AppSpacing.lg),
               child,

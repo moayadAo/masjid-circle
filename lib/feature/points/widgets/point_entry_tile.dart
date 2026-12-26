@@ -15,10 +15,10 @@ class SignedPoints extends StatelessWidget {
     style: AppTextStyle.headlineMd(context).copyWith(
       fontWeight: FontWeight.w700,
       color: cancelled
-          ? AppColor.outline
+          ? context.colors.mutedForeground
           : points < 0
-          ? AppColor.error
-          : AppColor.secondary,
+          ? context.colors.danger
+          : context.colors.primary,
       decoration: cancelled ? TextDecoration.lineThrough : null,
     ),
   );
@@ -37,7 +37,7 @@ class PointEntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final small = AppTextStyle.bodyMd(
       context,
-    ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13);
+    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
     final details = [
       ?entry.description,
       if (entry.reason case final reason?) 'السبب: $reason',
@@ -53,7 +53,7 @@ class PointEntryTile extends StatelessWidget {
             if (entry.actorName case final name?) 'بواسطة $name',
             entry.date,
           ].join('، '),
-          style: small.copyWith(color: AppColor.outline),
+          style: small.copyWith(color: context.colors.mutedForeground),
         ),
         if (onUndo != null)
           Align(
@@ -84,7 +84,7 @@ class PointsRowCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(AppSpacing.md),
     decoration: BoxDecoration(
-      color: AppColor.surfaceContainerLowest,
+      color: context.colors.card,
       borderRadius: BorderRadius.circular(AppRadius.xl),
     ),
     child: Row(

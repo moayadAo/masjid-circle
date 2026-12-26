@@ -47,7 +47,7 @@ class MainTeacherNavBar extends StatelessWidget {
           for (final area in areas)
             NavigationDestination(
               icon: Icon(area.icon),
-              selectedIcon: Icon(area.openIcon, color: AppColor.primary),
+              selectedIcon: Icon(area.openIcon, color: context.colors.primary),
               label: area.label,
             ),
         ],

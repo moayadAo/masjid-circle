@@ -30,7 +30,9 @@ class StudentCard extends StatelessWidget {
                   student.fullName,
                   style: AppTextStyle.labelLg(
                     context,
-                    active ? AppColor.primary : AppColor.onSurfaceVariant,
+                    active
+                        ? context.colors.primary
+                        : context.colors.mutedForeground,
                     16,
                   ),
                 ),
@@ -39,7 +41,7 @@ class StudentCard extends StatelessWidget {
                     detail,
                     style: AppTextStyle.labelLg(
                       context,
-                      AppColor.onSurfaceVariant,
+                      context.colors.mutedForeground,
                       13,
                     ),
                   ),
@@ -48,9 +50,9 @@ class StudentCard extends StatelessWidget {
           ),
           // Nearly everyone is active, so only the others are marked.
           if (!active) StudentStatusBadge(status: student.status),
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
-            color: AppColor.onSurfaceVariant,
+            color: context.colors.mutedForeground,
           ),
         ],
       ),
@@ -67,10 +69,10 @@ class _Avatar extends StatelessWidget {
   Widget build(BuildContext context) => ExcludeSemantics(
     child: CircleAvatar(
       radius: 24,
-      backgroundColor: AppColor.secondaryContainer,
+      backgroundColor: context.colors.primarySurface,
       child: Text(
         student.initials,
-        style: AppTextStyle.labelLg(context, AppColor.primary, 16),
+        style: AppTextStyle.labelLg(context, context.colors.primary, 16),
       ),
     ),
   );

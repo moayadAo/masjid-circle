@@ -110,7 +110,7 @@ class OpCard extends StatelessWidget {
         ),
         TextButton(
           onPressed: () => _discard(context),
-          style: TextButton.styleFrom(foregroundColor: AppColor.error),
+          style: TextButton.styleFrom(foregroundColor: context.colors.danger),
           child: const Text('حذف'),
         ),
       ],
@@ -122,22 +122,26 @@ class OpCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = AppTextStyle.bodyMd(
       context,
-    ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13);
+    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
     final actions = _actions(context);
     final busy = context.select<SyncCenterCubit, bool>((c) => c.state.busy);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColor.outlineVariant),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(op.icon, color: AppColor.primary, size: AppIconSize.sm),
+              Icon(
+                op.icon,
+                color: context.colors.primary,
+                size: AppIconSize.sm,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -160,7 +164,7 @@ class OpCard extends StatelessWidget {
               op.refusalText,
               style: AppTextStyle.bodyMd(
                 context,
-              ).copyWith(color: AppColor.error),
+              ).copyWith(color: context.colors.danger),
             ),
           ],
           if (op.state == OpState.conflict) ...[

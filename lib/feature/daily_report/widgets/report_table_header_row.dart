@@ -9,10 +9,10 @@ class ReportTableHeaderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLow,
+        color: context.colors.muted,
         border: Border(
           bottom: BorderSide(
-            color: AppColor.outlineVariant.withValues(alpha: 0.5),
+            color: context.colors.border.withValues(alpha: 0.5),
           ),
         ),
       ),
@@ -65,7 +65,7 @@ class _HeaderCell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14, color: AppColor.tertiaryContainer),
+              Icon(icon, size: 14, color: context.colors.accentSurface),
               const SizedBox(width: 3),
             ],
             Flexible(
@@ -74,8 +74,8 @@ class _HeaderCell extends StatelessWidget {
                 style: AppTextStyle.labelLg(
                   context,
                   isPrimary
-                      ? AppColor.primaryContainer
-                      : AppColor.onSurfaceVariant,
+                      ? context.colors.primary
+                      : context.colors.mutedForeground,
                   11,
                 ),
                 maxLines: 1,
@@ -95,7 +95,7 @@ class _VertDivider extends StatelessWidget {
     return Container(
       width: 1,
       height: 36,
-      color: AppColor.outlineVariant.withValues(alpha: 0.4),
+      color: context.colors.border.withValues(alpha: 0.4),
     );
   }
 }

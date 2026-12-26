@@ -51,7 +51,7 @@ class _Tabs extends StatelessWidget {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          backgroundColor: AppColor.background,
+          backgroundColor: context.colors.background,
           appBar: AppBar(
             title: const Text('مركز المزامنة'),
             actions: [
@@ -134,7 +134,7 @@ class _StatusLine extends StatelessWidget {
                   'آخر تحديث: ${agoLabel(updated, engine.now())}',
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.onSurfaceVariant),
+                  ).copyWith(color: context.colors.mutedForeground),
                 ),
             ],
           ),

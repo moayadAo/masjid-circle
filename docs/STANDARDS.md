@@ -83,7 +83,9 @@ A call goes one way: **page → cubit → service or repository → server or lo
 - A screen has one `AppButton`: what most people came to do. The others are `AppButton.secondary`, or `AppButton.destructive` for taking something away. While it works, pass `loading`.
 - A thing in a list sits on an `AppCard`; a state in a word is a `StatusChip`.
 - An `IconButton` has a `tooltip` **[test]**. Whatever can be pressed is at least 48 high.
-- Colours of app bars, buttons and tabs come from `buildAppTheme`. A screen does not set its own.
+- Colours come from `context.colors`, named by what they are for, never from `Color(0x…)` or `Colors.` **[test]**. That is what makes the dark look work. Text on a tint is its `…Strong`; text on `primary` is `onPrimary`.
+- The values are in `theme/tokens.g.dart`, a copy of `design-tokens/dist/tokens.g.dart` in the dashboard. Change them there (`npm run tokens`) and copy the file. A new identity is that copy, the font, and the pictures below.
+- App bars, buttons, fields and tabs get their look from `AppTheme`. A screen does not style its own.
 - Pictures to share are made by `shareAsImages`.
 - Text uses `AppTextStyle`. A font name is written only in `FontApp`.
 - `onRefresh` returns the real future. Never a fake delay.
@@ -111,3 +113,13 @@ A call goes one way: **page → cubit → service or repository → server or lo
 ## Branches
 
 `main` is production. `staging` is what the managers test. `V1.2` collects the current release. Work on a branch per story and open the pull request to `V1.2`.
+
+## A new identity
+
+Waiting for the management's choice of name and direction. When it is there:
+
+1. Copy the new `tokens.g.dart` from the dashboard into `lib/core/design_app/theme/`.
+2. Put the font's files in `assets/fonts/`, declare them in `pubspec.yaml`, and name the family in `font_app.dart`.
+3. Replace the files in `assets/logo/`, then run `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.
+4. Change the name: `appLabel` in `android/app/build.gradle.kts`, `CFBundleDisplayName` and `CFBundleName` in `ios/Runner/Info.plist`, and the splash and login screens.
+5. Run the tests. `screens_contrast_test.dart` says which new colour cannot be read. Then make the pictures again (docs/TESTING.md) and look at each one.

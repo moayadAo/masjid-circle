@@ -77,8 +77,8 @@ class AppButton extends StatelessWidget {
         onPressed: onPressed,
         style: FilledButton.styleFrom(
           minimumSize: size,
-          backgroundColor: AppColor.error,
-          foregroundColor: AppColor.onError,
+          backgroundColor: context.colors.danger,
+          foregroundColor: context.colors.onDanger,
         ),
         child: child,
       ),

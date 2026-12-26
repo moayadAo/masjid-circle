@@ -22,8 +22,8 @@ class NotificationBell extends StatelessWidget {
               onPressed: () => context.push(Routes.notifications),
               icon: Badge(
                 isLabelVisible: unread > 0,
-                backgroundColor: AppColor.error,
-                textColor: AppColor.onError,
+                backgroundColor: context.colors.danger,
+                textColor: context.colors.onDanger,
                 label: Text(unread > 99 ? '99+' : '$unread'),
                 child: const Icon(Icons.notifications_outlined),
               ),

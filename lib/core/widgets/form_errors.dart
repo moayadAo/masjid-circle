@@ -28,7 +28,7 @@ class FieldErrorSlot extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 style: AppTextStyle.bodyMd(
                   context,
-                ).copyWith(color: AppColor.error, fontSize: 13),
+                ).copyWith(color: context.colors.danger, fontSize: 13),
               ),
             ),
           ),
@@ -60,7 +60,7 @@ class FormFailureBanner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColor.errorContainer,
+        color: context.colors.dangerSurface,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Directionality(
@@ -71,7 +71,7 @@ class FormFailureBanner extends StatelessWidget {
               failure.canRetry
                   ? Icons.wifi_off_rounded
                   : Icons.error_outline_rounded,
-              color: AppColor.error,
+              color: context.colors.danger,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -79,7 +79,7 @@ class FormFailureBanner extends StatelessWidget {
                 text,
                 style: AppTextStyle.bodyMd(
                   context,
-                ).copyWith(color: AppColor.onSurface),
+                ).copyWith(color: context.colors.foreground),
               ),
             ),
             if (failure.canRetry && onRetry != null)

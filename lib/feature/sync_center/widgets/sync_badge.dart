@@ -28,9 +28,11 @@ class SyncBadge extends StatelessWidget {
           icon: Badge(
             isLabelVisible: attention || status.waiting > 0,
             backgroundColor: attention
-                ? AppColor.error
-                : AppColor.tertiaryContainer,
-            textColor: attention ? AppColor.onError : AppColor.onTertiary,
+                ? context.colors.danger
+                : context.colors.accentSurface,
+            textColor: attention
+                ? context.colors.onDanger
+                : context.colors.accentStrong,
             label: Text('${status.waiting + status.needAttention}'),
             child: Icon(
               status.online ? Icons.sync_rounded : Icons.cloud_off_outlined,

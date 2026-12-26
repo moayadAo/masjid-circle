@@ -25,7 +25,7 @@ class LoginHeaderWidget extends StatelessWidget {
             width: double.infinity,
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) =>
-                Container(height: 200, color: AppColor.primaryContainer),
+                Container(height: 200, color: context.colors.primary),
           ),
         ),
         // Dark gradient overlay
@@ -40,8 +40,8 @@ class LoginHeaderWidget extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColor.primary.withValues(alpha: 0.3),
-                AppColor.primary.withValues(alpha: 0.85),
+                context.colors.primary.withValues(alpha: 0.3),
+                context.colors.primary.withValues(alpha: 0.85),
               ],
             ),
           ),
@@ -57,7 +57,7 @@ class LoginHeaderWidget extends StatelessWidget {
                 'أثرٌ ... يبقى',
                 style: AppTextStyle.headlineLg(
                   context,
-                ).copyWith(color: AppColor.onPrimary),
+                ).copyWith(color: context.colors.onPrimary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -65,7 +65,7 @@ class LoginHeaderWidget extends StatelessWidget {
                 'إلهي أنت مقصودي ورضاك مطلوبي',
                 style: AppTextStyle.headlineMd(
                   context,
-                ).copyWith(color: AppColor.onPrimaryContainer),
+                ).copyWith(color: context.colors.onPrimary),
                 textAlign: TextAlign.center,
               ),
             ],

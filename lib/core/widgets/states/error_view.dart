@@ -70,8 +70,8 @@ class ErrorView extends StatelessWidget {
         : failure.message;
     return StateMessage(
       icon: icon,
-      iconColor: AppColor.onErrorContainer,
-      iconBackground: AppColor.errorContainer,
+      iconColor: context.colors.dangerStrong,
+      iconBackground: context.colors.dangerSurface,
       title: title ?? message,
       message: title == null ? null : message,
       actions: [

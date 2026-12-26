@@ -15,11 +15,11 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColor.surfaceContainerLowest,
+    color: context.colors.card,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.lg),
-      side: const BorderSide(color: AppColor.surfaceVariant),
+      side: BorderSide(color: context.colors.muted),
     ),
     child: InkWell(
       onTap: onTap,

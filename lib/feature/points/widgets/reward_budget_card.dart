@@ -15,7 +15,7 @@ class RewardBudgetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColor.surfaceContainerLowest,
+      color: context.colors.card,
       borderRadius: BorderRadius.circular(AppRadius.xl),
       child: InkWell(
         onTap: onOpenGrants,
@@ -27,9 +27,9 @@ class RewardBudgetCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.card_giftcard_rounded,
-                    color: AppColor.primaryContainer,
+                    color: context.colors.primary,
                     size: AppIconSize.sm,
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -41,11 +41,15 @@ class RewardBudgetCard extends StatelessWidget {
                   ),
                   Text(
                     'السجل',
-                    style: AppTextStyle.labelLg(context, AppColor.primary, 13),
+                    style: AppTextStyle.labelLg(
+                      context,
+                      context.colors.primary,
+                      13,
+                    ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward,
-                    color: AppColor.primary,
+                    color: context.colors.primary,
                     size: AppIconSize.xs,
                   ),
                 ],
@@ -58,7 +62,7 @@ class RewardBudgetCard extends StatelessWidget {
                   _Figure(
                     label: 'المتبقي',
                     value: budget.remaining,
-                    color: AppColor.primaryContainer,
+                    color: context.colors.primary,
                   ),
                 ],
               ),
@@ -71,8 +75,8 @@ class RewardBudgetCard extends StatelessWidget {
                         ? 0
                         : (budget.spent / budget.total).clamp(0, 1),
                     minHeight: 6,
-                    color: AppColor.primaryContainer,
-                    backgroundColor: AppColor.surfaceVariant,
+                    color: context.colors.primary,
+                    backgroundColor: context.colors.muted,
                   ),
                 ),
               ),
@@ -105,7 +109,7 @@ class _Figure extends StatelessWidget {
           label,
           style: AppTextStyle.bodyMd(
             context,
-          ).copyWith(color: AppColor.outline, fontSize: 13),
+          ).copyWith(color: context.colors.mutedForeground, fontSize: 13),
         ),
       ],
     ),

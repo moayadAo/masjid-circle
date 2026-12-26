@@ -28,7 +28,7 @@ class BugReportsPage extends StatelessWidget {
     child: Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
+        backgroundColor: context.colors.background,
         appBar: const PageAppBar(title: 'بلاغاتي'),
         body: BlocBuilder<BugReportsCubit, ListState<SentBugReport>>(
           builder: (context, state) {
@@ -49,8 +49,8 @@ class BugReportsPage extends StatelessWidget {
         ),
         floatingActionButton: Builder(
           builder: (context) => FloatingActionButton.extended(
-            backgroundColor: AppColor.primary,
-            foregroundColor: AppColor.onPrimary,
+            backgroundColor: context.colors.primary,
+            foregroundColor: context.colors.onPrimary,
             onPressed: () => _write(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text('بلاغ جديد'),

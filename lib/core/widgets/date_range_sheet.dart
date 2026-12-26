@@ -36,7 +36,7 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
       child: Container(
         padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 24.h),
         decoration: BoxDecoration(
-          color: AppColor.surfaceContainerLowest,
+          color: context.colors.card,
           borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         ),
         child: Column(
@@ -60,8 +60,8 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
-                      side: const BorderSide(
-                        color: AppColor.outline,
+                      side: BorderSide(
+                        color: context.colors.mutedForeground,
                         width: 1.5,
                       ),
                       shape: RoundedRectangleBorder(
@@ -76,9 +76,9 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
                       'مسح',
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.primary,
+                        context.colors.primary,
                         14,
-                      ).copyWith(color: AppColor.primary),
+                      ).copyWith(color: context.colors.primary),
                     ),
                   ),
                 ),
@@ -87,7 +87,7 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
-                      backgroundColor: AppColor.primary,
+                      backgroundColor: context.colors.primary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.r),
                       ),
@@ -97,9 +97,9 @@ class _DateRangeSheetState extends State<DateRangeSheet> {
                       'تصفية',
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.onPrimary,
+                        context.colors.onPrimary,
                         14,
-                      ).copyWith(color: AppColor.onPrimary),
+                      ).copyWith(color: context.colors.onPrimary),
                     ),
                   ),
                 ),
@@ -180,16 +180,16 @@ class _DateField extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: AppColor.surfaceContainerLow,
+          color: context.colors.muted,
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: AppColor.outlineVariant),
+          border: Border.all(color: context.colors.border),
         ),
         child: Row(
           children: [
             Icon(
               Icons.calendar_today_rounded,
               size: 18.sp,
-              color: AppColor.onSurfaceVariant,
+              color: context.colors.mutedForeground,
             ),
             SizedBox(width: 10.w),
             Expanded(
@@ -197,8 +197,8 @@ class _DateField extends StatelessWidget {
                 value ?? label,
                 style: AppTextStyle.bodyMd(context).copyWith(
                   color: value != null
-                      ? AppColor.onSurface
-                      : AppColor.onSurfaceVariant,
+                      ? context.colors.foreground
+                      : context.colors.mutedForeground,
                 ),
               ),
             ),

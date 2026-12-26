@@ -27,14 +27,14 @@ class RecitationCard extends StatelessWidget {
     _ => 'تسميع سورة',
   };
 
-  Color get _borderColor {
+  Color _borderColor(BuildContext context) {
     switch (recitation.rating) {
       case 'excellent':
-        return AppColor.tertiaryContainer;
+        return context.colors.accentStrong;
       case 'very_good':
-        return AppColor.secondary;
+        return context.colors.primary;
       default:
-        return AppColor.outline;
+        return context.colors.mutedForeground;
     }
   }
 
@@ -43,14 +43,14 @@ class RecitationCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLowest,
+        color: context.colors.card,
         borderRadius: BorderRadius.circular(16.r),
         border: Border(
-          right: BorderSide(color: _borderColor, width: 4.w),
+          right: BorderSide(color: _borderColor(context), width: 4.w),
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColor.primaryContainer.withValues(alpha: 0.05),
+            color: context.colors.primary.withValues(alpha: 0.05),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -69,16 +69,17 @@ class RecitationCard extends StatelessWidget {
                     if (showStudent)
                       Text(
                         recitation.studentName ?? 'طالب لم يعد في الحلقة',
-                        style: AppTextStyle.headlineMd(
-                          context,
-                        ).copyWith(color: AppColor.primary, fontSize: 18.sp),
+                        style: AppTextStyle.headlineMd(context).copyWith(
+                          color: context.colors.primary,
+                          fontSize: 18.sp,
+                        ),
                       ),
                     if (recitation.teacherName != null) ...[
                       SizedBox(height: 2.h),
                       Text(
                         'المعلم: ${recitation.teacherName}',
                         style: AppTextStyle.bodyMd(context).copyWith(
-                          color: AppColor.onSurfaceVariant,
+                          color: context.colors.mutedForeground,
                           fontSize: 13.sp,
                         ),
                       ),
@@ -118,10 +119,8 @@ class RecitationCard extends StatelessWidget {
             SizedBox(height: 10.h),
             Container(
               padding: EdgeInsets.only(top: 10.h),
-              decoration: const BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: AppColor.surfaceContainer),
-                ),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: context.colors.muted)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,7 +128,7 @@ class RecitationCard extends StatelessWidget {
                   Icon(
                     Icons.notes_rounded,
                     size: 16.sp,
-                    color: AppColor.onSurfaceVariant,
+                    color: context.colors.mutedForeground,
                   ),
                   SizedBox(width: 6.w),
                   Expanded(
@@ -137,7 +136,7 @@ class RecitationCard extends StatelessWidget {
                       recitation.notes!,
                       style: AppTextStyle.labelLg(
                         context,
-                        AppColor.onSurfaceVariant,
+                        context.colors.mutedForeground,
                         13,
                       ).copyWith(fontStyle: FontStyle.italic),
                     ),
@@ -163,13 +162,13 @@ class _InfoChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15.sp, color: AppColor.onSurfaceVariant),
+        Icon(icon, size: 15.sp, color: context.colors.mutedForeground),
         SizedBox(width: 5.w),
         Text(
           label,
           style: AppTextStyle.bodyMd(
             context,
-          ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13.sp),
+          ).copyWith(color: context.colors.mutedForeground, fontSize: 13.sp),
         ),
       ],
     );

@@ -40,7 +40,7 @@ class PhoneRow extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerLow,
+        color: context.colors.muted,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(
@@ -53,7 +53,7 @@ class PhoneRow extends StatelessWidget {
                   label,
                   style: AppTextStyle.labelLg(
                     context,
-                    AppColor.onSurfaceVariant,
+                    context.colors.mutedForeground,
                     13,
                   ),
                 ),
@@ -63,7 +63,7 @@ class PhoneRow extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.onSurface, fontSize: 14),
+                  ).copyWith(color: context.colors.foreground, fontSize: 14),
                 ),
               ],
             ),
@@ -72,8 +72,8 @@ class PhoneRow extends StatelessWidget {
             tooltip: 'اتصال: $label',
             onPressed: () => _makePhoneCall(context, phone),
             style: IconButton.styleFrom(
-              backgroundColor: AppColor.primaryFixed,
-              foregroundColor: AppColor.primary,
+              backgroundColor: context.colors.primarySurface,
+              foregroundColor: context.colors.primary,
             ),
             icon: const Icon(Icons.call_rounded, size: AppIconSize.sm),
           ),

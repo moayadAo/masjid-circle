@@ -70,7 +70,7 @@ class StudentExamsSection extends StatelessWidget {
                   'لا توجد اختبارات بعد',
                   style: AppTextStyle.bodyMd(
                     context,
-                  ).copyWith(color: AppColor.onSurfaceVariant),
+                  ).copyWith(color: context.colors.mutedForeground),
                 )
               else
                 for (final exam in exams.take(shown)) ...[

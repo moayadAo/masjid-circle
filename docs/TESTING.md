@@ -52,6 +52,7 @@ Both run on every pull request. A pull request with a failing check is not revie
 
 - A change you did not mean: fix the code.
 - A change you meant: run `flutter test --update-goldens test/goldens_test.dart`, look at every new picture, and commit them with the code. The reviewer sees them in the pull request.
+- Every loaded screen also has a picture in the dark look, and `screens_contrast_test.dart` measures both looks.
 - `loadFonts()` draws real letters. Without it every letter is a wide box, and a text seems too long when it is not.
 
 ## What tests cannot show

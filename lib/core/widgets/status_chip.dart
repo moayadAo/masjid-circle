@@ -6,39 +6,42 @@ class StatusChip extends StatelessWidget {
     super.key,
     required this.label,
     this.icon,
-    this.background = AppColor.surfaceVariant,
-    this.foreground = AppColor.onSurfaceVariant,
+    this.background,
+    this.foreground,
   });
 
   final String label;
   final IconData? icon;
-  final Color background;
-  final Color foreground;
+  final Color? background;
+  final Color? foreground;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.sm,
-      vertical: AppSpacing.xs,
-    ),
-    decoration: BoxDecoration(
-      color: background,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) ...[
-          Icon(icon, size: AppIconSize.xs, color: foreground),
-          const SizedBox(width: AppSpacing.xs),
-        ],
-        Flexible(
-          child: Text(
-            label,
-            style: AppTextStyle.labelLg(context, foreground, 13),
+  Widget build(BuildContext context) {
+    final foreground = this.foreground ?? context.colors.mutedForeground;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: background ?? context.colors.muted,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: AppIconSize.xs, color: foreground),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              style: AppTextStyle.labelLg(context, foreground, 13),
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

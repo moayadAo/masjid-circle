@@ -9,8 +9,8 @@ class StudentProfileShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColor.surfaceContainerHigh,
-      highlightColor: AppColor.surfaceContainerLowest,
+      baseColor: context.colors.muted,
+      highlightColor: context.colors.card,
       child: const SingleChildScrollView(
         physics: NeverScrollableScrollPhysics(),
         padding: EdgeInsets.all(AppSpacing.md),
@@ -63,7 +63,7 @@ class _ShimmerBox extends StatelessWidget {
       width: width ?? double.infinity,
       height: height,
       decoration: BoxDecoration(
-        color: AppColor.surfaceContainerHigh,
+        color: context.colors.muted,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
     );

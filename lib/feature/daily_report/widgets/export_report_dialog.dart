@@ -59,7 +59,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Dialog(
-        backgroundColor: AppColor.surfaceContainerLowest,
+        backgroundColor: context.colors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
@@ -75,13 +75,13 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: const BoxDecoration(
-                      color: AppColor.primaryFixed,
+                    decoration: BoxDecoration(
+                      color: context.colors.primarySurface,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.picture_as_pdf_rounded,
-                      color: AppColor.primary,
+                      color: context.colors.primary,
                       size: AppIconSize.sm,
                     ),
                   ),
@@ -101,7 +101,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                 'اختر تاريخ اليوم الذي تريد توليد التقرير له، أو اتركه كما هو لتقرير اليوم.',
                 style: AppTextStyle.bodyMd(
                   context,
-                ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 13),
+                ).copyWith(color: context.colors.mutedForeground, fontSize: 13),
               ),
               const SizedBox(height: AppSpacing.md),
 
@@ -118,18 +118,19 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                 title: Text(
                   'إظهار الطلاب الذين لم يُسمِّعوا',
                   style: AppTextStyle.bodyMd(context).copyWith(
-                    color: AppColor.onSurface,
+                    color: context.colors.foreground,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 subtitle: Text(
                   'عند إلغاء التحديد سيتم إخفاؤهم من التقرير المُصدَّر.',
-                  style: AppTextStyle.bodyMd(
-                    context,
-                  ).copyWith(color: AppColor.onSurfaceVariant, fontSize: 12),
+                  style: AppTextStyle.bodyMd(context).copyWith(
+                    color: context.colors.mutedForeground,
+                    fontSize: 12,
+                  ),
                 ),
-                activeColor: AppColor.primaryContainer,
+                activeColor: context.colors.primary,
               ),
               const SizedBox(height: AppSpacing.sm),
 
@@ -142,16 +143,16 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                     vertical: AppSpacing.sm,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColor.surfaceContainerLow,
+                    color: context.colors.muted,
                     borderRadius: BorderRadius.circular(AppRadius.lg),
-                    border: Border.all(color: AppColor.outlineVariant),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_today_rounded,
                         size: AppIconSize.sm,
-                        color: AppColor.primary,
+                        color: context.colors.primary,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
@@ -161,7 +162,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                             Text(
                               _formattedDate,
                               style: AppTextStyle.bodyMd(context).copyWith(
-                                color: AppColor.onSurface,
+                                color: context.colors.foreground,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -170,7 +171,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                                 'اليوم (افتراضي)',
                                 style: AppTextStyle.labelLg(
                                   context,
-                                  AppColor.secondary,
+                                  context.colors.primary,
                                   11,
                                 ),
                               ),
@@ -181,7 +182,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                         'تغيير',
                         style: AppTextStyle.labelLg(
                           context,
-                          AppColor.primaryContainer,
+                          context.colors.primary,
                           12,
                         ),
                       ),
@@ -214,8 +215,8 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                       icon: const Icon(Icons.ios_share_rounded, size: 18),
                       label: const Text('تصدير ومشاركة'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColor.primaryContainer,
-                        foregroundColor: AppColor.onPrimary,
+                        backgroundColor: context.colors.primary,
+                        foregroundColor: context.colors.onPrimary,
                       ),
                     ),
                   ),

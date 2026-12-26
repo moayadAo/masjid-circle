@@ -13,17 +13,17 @@ class OrDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(child: Divider(color: AppColor.border, thickness: 1)),
+        Expanded(child: Divider(color: context.colors.border, thickness: 1)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
           child: Text(
             'أو',
             style: AppTextStyle.bodyMd(
               context,
-            ).copyWith(color: AppColor.outline, fontSize: 13.sp),
+            ).copyWith(color: context.colors.mutedForeground, fontSize: 13.sp),
           ),
         ),
-        const Expanded(child: Divider(color: AppColor.border, thickness: 1)),
+        Expanded(child: Divider(color: context.colors.border, thickness: 1)),
       ],
     );
   }

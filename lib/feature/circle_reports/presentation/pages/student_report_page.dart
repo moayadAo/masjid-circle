@@ -48,7 +48,7 @@ class StudentReportPage extends StatelessWidget {
     child: Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: AppColor.background,
+        backgroundColor: context.colors.background,
         appBar: PageAppBar(title: args.name),
         body: RemoteReport<StudentReport>(
           builder: (_, report) => [
@@ -181,7 +181,10 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = AppTextStyle.bodyMd(context).copyWith(fontSize: 14);
-    final muted = body.copyWith(color: AppColor.onSurfaceVariant, fontSize: 12);
+    final muted = body.copyWith(
+      color: context.colors.mutedForeground,
+      fontSize: 12,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(

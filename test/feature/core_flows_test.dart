@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/design_app/screen_util_ext/screen_util_ext.dart';
+import 'package:masjid/core/design_app/theme/app_theme.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
@@ -72,6 +73,7 @@ void main() {
     await tester.pumpWidget(
       ScreenUtilBootstrap.init(
         builder: (_, _) => MaterialApp.router(
+          theme: AppTheme.light,
           routerConfig: router,
           builder: (_, child) =>
               Directionality(textDirection: TextDirection.rtl, child: child!),

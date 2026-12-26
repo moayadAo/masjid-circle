@@ -8,17 +8,22 @@ import 'support/screens.dart';
 /// would count as a paler colour.
 void main() {
   for (final MapEntry(key: name, value: page) in mainScreens.entries) {
-    testWidgets('$name is readable', (tester) async {
-      final semantics = tester.ensureSemantics();
-      // Wide, because these letters are.
-      final phone = await showScreen(
+    for (final dark in [false, true]) {
+      testWidgets('$name is readable${dark ? ' in the dark' : ''}', (
         tester,
-        page(),
-        size: const Size(800, 915),
-      );
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      semantics.dispose();
-      await leaveScreen(tester, phone);
-    });
+      ) async {
+        final semantics = tester.ensureSemantics();
+        // Wide, because these letters are.
+        final phone = await showScreen(
+          tester,
+          page(),
+          size: const Size(800, 915),
+          dark: dark,
+        );
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantics.dispose();
+        await leaveScreen(tester, phone);
+      });
+    }
   }
 }

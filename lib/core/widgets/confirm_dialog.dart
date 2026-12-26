@@ -22,7 +22,9 @@ Future<bool> confirm(
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              style: TextButton.styleFrom(foregroundColor: AppColor.error),
+              style: TextButton.styleFrom(
+                foregroundColor: context.colors.danger,
+              ),
               child: Text(yes),
             ),
           ],

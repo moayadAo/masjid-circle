@@ -7,8 +7,8 @@ class AttendanceSessionPageShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Shimmer.fromColors(
-    baseColor: AppColor.surfaceContainerHigh,
-    highlightColor: AppColor.surfaceContainerLowest,
+    baseColor: context.colors.muted,
+    highlightColor: context.colors.card,
     child: ListView.separated(
       padding: const EdgeInsets.all(AppSpacing.md),
       itemCount: 6,
@@ -16,7 +16,7 @@ class AttendanceSessionPageShimmer extends StatelessWidget {
       itemBuilder: (_, _) => Container(
         height: 104,
         decoration: BoxDecoration(
-          color: AppColor.surfaceContainerHigh,
+          color: context.colors.muted,
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
       ),

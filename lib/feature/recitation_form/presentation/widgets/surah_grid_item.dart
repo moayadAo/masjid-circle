@@ -29,10 +29,12 @@ class SurahGridItem extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.sm.h),
         decoration: BoxDecoration(
-          color: isSelected ? AppColor.secondaryContainer : Colors.white,
+          color: isSelected
+              ? context.colors.primarySurface
+              : context.colors.card,
           borderRadius: BorderRadius.circular(AppRadius.md.r),
           border: Border.all(
-            color: isSelected ? AppColor.secondary : AppColor.border,
+            color: isSelected ? context.colors.primary : context.colors.border,
           ),
         ),
         child: Column(
@@ -41,13 +43,15 @@ class SurahGridItem extends StatelessWidget {
             CircleAvatar(
               radius: AppIconSize.md.r,
               backgroundColor: isSelected
-                  ? AppColor.primary
-                  : AppColor.surfaceContainerLow,
+                  ? context.colors.primary
+                  : context.colors.muted,
               child: Text(
                 '${surah.id}',
                 style: AppTextStyle.labelLg(
                   context,
-                  isSelected ? AppColor.onPrimary : AppColor.outline,
+                  isSelected
+                      ? context.colors.onPrimary
+                      : context.colors.mutedForeground,
                   14.sp,
                 ),
               ),
@@ -60,7 +64,7 @@ class SurahGridItem extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyle.labelLg(
                 context,
-                isSelected ? AppColor.primary : null,
+                isSelected ? context.colors.primary : null,
                 18.sp,
               ),
             ),

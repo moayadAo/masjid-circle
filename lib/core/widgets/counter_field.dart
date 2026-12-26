@@ -79,9 +79,9 @@ class _CounterFieldState extends State<CounterField> {
                 height: 50,
                 margin: EdgeInsets.symmetric(horizontal: AppSpacing.xs.w),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.colors.card,
                   borderRadius: BorderRadius.circular(AppRadius.sm.r),
-                  border: Border.all(color: AppColor.border),
+                  border: Border.all(color: context.colors.border),
                 ),
                 child: Semantics(
                   label: widget.label,
@@ -141,10 +141,14 @@ class _StepButton extends StatelessWidget {
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColor.primary,
+            color: context.colors.primary,
             borderRadius: BorderRadius.circular(AppRadius.sm.r),
           ),
-          child: Icon(icon, color: AppColor.onPrimary, size: AppIconSize.sm.sp),
+          child: Icon(
+            icon,
+            color: context.colors.onPrimary,
+            size: AppIconSize.sm.sp,
+          ),
         ),
       ),
     );
