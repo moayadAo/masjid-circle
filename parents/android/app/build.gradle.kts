@@ -31,6 +31,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // For the `resValue` below, which newer Android plugins leave off.
+    buildFeatures {
+        resValues = true
+    }
+
     defaultConfig {
         // Final once the app is in a store.
         applicationId = "com.alzahraa.masjidparents"
