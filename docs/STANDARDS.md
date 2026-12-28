@@ -101,7 +101,7 @@ The same rules, on a smaller app: apart from the account and what rings, it only
 - A refusal in a toast is shown with `showFailure`: when the server broke, it offers to report it.
 - A file is sent as an `UploadFile` in a request with `isFormData`.
 - A screen has one `AppButton`: what most people came to do. The others are `AppButton.secondary`, or `AppButton.destructive` for taking something away. While it works, pass `loading`.
-- A thing in a list sits on an `AppCard`; a state in a word is a `StatusChip`.
+- What a screen is made of, and what each colour and text style means: [DESIGN.md](DESIGN.md).
 - An `IconButton` has a `tooltip` **[test]**. Whatever can be pressed is at least 48 high.
 - Colours come from `context.colors`, named by what they are for, never from `Color(0x…)` or `Colors.` **[test]**. That is what makes the dark look work. Text on a tint is its `…Strong`; text on `primary` is `onPrimary`.
 - The values are in `theme/tokens.g.dart`, a copy of `design-tokens/dist/tokens.g.dart` in the dashboard. Change them there (`npm run tokens`) and copy the file. A new identity is that copy, the font, and the pictures below.
@@ -132,7 +132,7 @@ The same rules, on a smaller app: apart from the account and what rings, it only
 
 ## Branches
 
-`main` is production. `staging` is what the managers test. `V1.2` collects the current release. Work on a branch per story and open the pull request to `V1.2`.
+`main` is production. `staging` is what the managers test. `V1.2` collects the current release. Work on a branch per story and open the pull request to `staging`.
 
 ## A new identity
 

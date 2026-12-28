@@ -152,17 +152,9 @@ class _HelpedCircles extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
-        'حلقات أساعد فيها',
-        style: AppTextStyle.headlineMd(context).copyWith(fontSize: 18),
-      ),
+      Text('حلقات أساعد فيها', style: AppTextStyle.title(context)),
       const SizedBox(height: AppSpacing.xs),
-      Text(
-        'لتسجيل التسميع فقط',
-        style: AppTextStyle.bodyMd(
-          context,
-        ).copyWith(color: context.colors.mutedForeground),
-      ),
+      Text('لتسجيل التسميع فقط', style: AppTextStyle.caption(context)),
       const SizedBox(height: AppSpacing.md),
       first,
     ],

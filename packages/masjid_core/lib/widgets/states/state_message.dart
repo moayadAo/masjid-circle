@@ -36,7 +36,7 @@ class StateMessage extends StatelessWidget {
           child: Icon(
             icon,
             size: AppIconSize.lg,
-            color: iconColor ?? context.colors.primary,
+            color: iconColor ?? context.colors.mutedForeground,
           ),
         ),
         const SizedBox(height: AppSpacing.md),

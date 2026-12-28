@@ -78,6 +78,7 @@ class _Ledger extends StatelessWidget {
           loading: const Center(child: LoadingIndicator()),
           emptyText: 'لا توجد حركات نقاط في هذه الفترة',
           spacing: AppSpacing.sm,
+          grouped: true,
           header: LedgerHeader(
             filter: cubit.filter,
             summary: cubit.summary,

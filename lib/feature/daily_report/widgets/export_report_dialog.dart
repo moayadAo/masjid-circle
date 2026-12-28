@@ -61,7 +61,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
       child: Dialog(
         backgroundColor: context.colors.card,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -99,9 +99,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
               // ── Subtitle ──────────────────────────────────
               Text(
                 'اختر تاريخ اليوم الذي تريد توليد التقرير له، أو اتركه كما هو لتقرير اليوم.',
-                style: AppTextStyle.bodyMd(
-                  context,
-                ).copyWith(color: context.colors.mutedForeground, fontSize: 13),
+                style: AppTextStyle.caption(context),
               ),
               const SizedBox(height: AppSpacing.md),
 
@@ -125,10 +123,7 @@ class _ExportReportDialogState extends State<ExportReportDialog> {
                 ),
                 subtitle: Text(
                   'عند إلغاء التحديد سيتم إخفاؤهم من التقرير المُصدَّر.',
-                  style: AppTextStyle.bodyMd(context).copyWith(
-                    color: context.colors.mutedForeground,
-                    fontSize: 12,
-                  ),
+                  style: AppTextStyle.caption(context),
                 ),
                 activeColor: context.colors.primary,
               ),

@@ -120,17 +120,14 @@ class OpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppTextStyle.bodyMd(
-      context,
-    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
+    final muted = AppTextStyle.caption(context);
     final actions = _actions(context);
     final busy = context.select<SyncCenterCubit, bool>((c) => c.state.busy);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: context.colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: context.colors.border),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,7 +136,7 @@ class OpCard extends StatelessWidget {
             children: [
               Icon(
                 op.icon,
-                color: context.colors.primary,
+                color: context.colors.mutedForeground,
                 size: AppIconSize.sm,
               ),
               const SizedBox(width: AppSpacing.sm),

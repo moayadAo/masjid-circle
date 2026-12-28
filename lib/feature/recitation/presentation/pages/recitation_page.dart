@@ -16,6 +16,7 @@ import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/app_card.dart';
 import 'package:masjid_core/widgets/page_app_bar.dart';
 import 'package:masjid_core/widgets/qr_scanner_page.dart';
 
@@ -117,18 +118,12 @@ class _RecitationViewState extends State<_RecitationView> {
                 AppSpacing.lg.sbH,
                 const OrDivider(),
                 AppSpacing.lg.sbH,
-                Container(
-                  padding: EdgeInsets.all(AppSpacing.md.r),
-                  decoration: BoxDecoration(
-                    color: context.colors.card,
-                    borderRadius: BorderRadius.circular(AppRadius.lg.r),
-                  ),
+                AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       StudentIdInputField(controller: _code),
-                      AppSpacing.md.sbH,
-                      AppButton(
+                      AppButton.secondary(
                         label: 'متابعة',
                         loading: state is LookupSearching,
                         onPressed: () => _cubit.lookup(_code.text),

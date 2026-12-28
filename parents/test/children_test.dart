@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid_core/format/day_label.dart';
 import 'package:masjid_core/period/report_period.dart';
 import 'package:masjid_parents/core/di.dart';
 import 'package:masjid_parents/feature/children/data/child.dart';
@@ -7,7 +8,6 @@ import 'package:masjid_parents/feature/children/data/child_records.dart';
 import 'package:masjid_parents/feature/children/data/child_summary.dart';
 import 'package:masjid_parents/feature/children/data/children_repository.dart';
 import 'package:masjid_parents/feature/children/presentation/children_cubit.dart';
-import 'package:masjid_parents/shared/day_label.dart';
 
 import 'support/app.dart';
 

@@ -40,6 +40,7 @@ class BugReportsPage extends StatelessWidget {
               loading: const Center(child: LoadingIndicator()),
               emptyText: 'لم ترسل أي بلاغ بعد',
               spacing: AppSpacing.sm,
+              grouped: true,
               // The last report stays clear of the button.
               padding: const EdgeInsets.all(AppSpacing.md).copyWith(bottom: 96),
               header: _DraftNotice(onOpen: () => _write(context)),

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
-import 'package:masjid_core/widgets/app_card.dart';
+import 'package:masjid_core/format/day_label.dart';
 import 'package:masjid_core/widgets/failure_toast.dart';
 import 'package:masjid_core/widgets/list_state_view.dart';
 import 'package:masjid_core/widgets/states/loading_indicator.dart';
@@ -12,7 +12,6 @@ import 'package:masjid_parents/feature/feed/data/feed_event.dart';
 import 'package:masjid_parents/feature/feed/data/feed_repository.dart';
 import 'package:masjid_parents/feature/feed/presentation/feed_cubit.dart';
 import 'package:masjid_parents/routing/routes.dart';
-import 'package:masjid_parents/shared/day_label.dart';
 
 /// What happened to the children, newest first. Pressing one opens the part of
 /// the child's page it is about.
@@ -37,7 +36,7 @@ class FeedTab extends StatelessWidget {
       emptyText:
           'لا جديد بعد. هنا رسائل المسجد، وحضور أبنائك وتسميعهم '
           'واختباراتهم.',
-      spacing: AppSpacing.sm,
+      grouped: true,
       header: _ReadAll(cubit: cubit),
       itemBuilder: (context, event) =>
           _EventCard(event: event, onTap: () => _open(context, event)),
@@ -122,44 +121,51 @@ class _EventCard extends StatelessWidget {
         colors.mutedForeground,
       ),
     };
-    return AppCard(
+    return InkWell(
       onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            backgroundColor: background,
-            child: Icon(icon, color: foreground),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  event.title,
-                  style: AppTextStyle.labelLg(context, null, 15),
-                ),
-                Text(event.text, style: AppTextStyle.bodyMd(context)),
-                if (event.day case final day?)
-                  Text(
-                    dayLabel(day, getIt<Now>()()),
-                    style: AppTextStyle.bodyMd(
-                      context,
-                    ).copyWith(color: colors.mutedForeground, fontSize: 13),
-                  ),
-              ],
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircleAvatar(
+              backgroundColor: background,
+              child: Icon(icon, color: foreground),
             ),
-          ),
-          if (!event.isRead)
-            Semantics(
-              label: 'غير مقروء',
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                child: CircleAvatar(radius: 5, backgroundColor: colors.primary),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    event.title,
+                    // What was not read yet is heavier, besides its dot.
+                    style: AppTextStyle.row(context).copyWith(
+                      fontWeight: event.isRead ? FontWeight.w500 : null,
+                    ),
+                  ),
+                  Text(event.text, style: AppTextStyle.bodyMd(context)),
+                  if (event.day case final day?)
+                    Text(
+                      dayLabel(day, getIt<Now>()()),
+                      style: AppTextStyle.caption(context),
+                    ),
+                ],
               ),
             ),
-        ],
+            if (!event.isRead)
+              Semantics(
+                label: 'غير مقروء',
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: CircleAvatar(
+                    radius: 5,
+                    backgroundColor: colors.primary,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

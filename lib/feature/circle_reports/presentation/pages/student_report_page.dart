@@ -7,14 +7,22 @@ import 'package:masjid/feature/circle_reports/widgets/report_parts.dart';
 import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
+import 'package:masjid/shared/format/shown_day.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 import 'package:masjid_core/format/json_num.dart';
 import 'package:masjid_core/period/report_period.dart';
 import 'package:masjid_core/remote/remote_cubit.dart';
 import 'package:masjid_core/remote/remote_report.dart';
+import 'package:masjid_core/ui/attendance_style.dart';
+import 'package:masjid_core/ui/figure_card.dart';
 import 'package:masjid_core/ui/labels.dart';
+import 'package:masjid_core/ui/page_mark.dart';
+import 'package:masjid_core/ui/rating_badge.dart';
 import 'package:masjid_core/ui/student_status_badge.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 import 'package:masjid_core/widgets/page_app_bar.dart';
+import 'package:masjid_core/widgets/status_chip.dart';
 
 class StudentReportArgs {
   const StudentReportArgs({required this.name, required this.period});
@@ -51,24 +59,79 @@ class StudentReportPage extends StatelessWidget {
         backgroundColor: context.colors.background,
         appBar: PageAppBar(title: args.name),
         body: RemoteReport<StudentReport>(
-          builder: (_, report) => [
+          builder: (context, report) => [
             _Header(report: report),
             const SizedBox(height: AppSpacing.md),
             _points(report),
-            _attendance(report),
-            _recitations(report),
-            _exams(report),
+            const SizedBox(height: AppSpacing.md),
+            AttendanceFigure(counts: report.attendance),
+            const SizedBox(height: AppSpacing.md),
+            FigureCard(
+              title: 'صفحات التسميع',
+              figure: plainNumber(report.pages),
+              children: [PagesByRating(pages: report.pagesByRating)],
+            ),
+            ..._happened('آخر التسميعات', [
+              for (final recitation in report.lastRecitations)
+                _Line(
+                  what: recitation.type == 'pages'
+                      ? 'صفحات ${recitation.what ?? ''}'
+                      : recitation.what ?? '',
+                  mark: recitation.type == 'pages'
+                      ? PageMark.ofLabel(recitation.what ?? '')
+                      : const PageMark.unnumbered(),
+                  event: recitation,
+                  result: RatingBadge(rating: recitation.result),
+                ),
+            ]),
+            ..._happened('الاختبارات', [
+              for (final exam in report.exams)
+                _Line(
+                  what:
+                      '${ExamType.parse(exam.type).label}، ${exam.what ?? ''}',
+                  event: exam,
+                  score: scoreLabel(exam.score, exam.maxScore),
+                  result: RatingBadge(rating: exam.result),
+                ),
+            ]),
+            ..._happened('آخر الجلسات', [
+              for (final session in report.lastSessions)
+                AppRow(
+                  title: shownDay(session.date),
+                  lines: [if (session.points != 0) _pointsText(session.points)],
+                  trailing: _attendance(context, session.result),
+                ),
+            ]),
           ],
         ),
       ),
     ),
   );
 
-  Widget _points(StudentReport report) => ReportSection(
-    title: 'النقاط: ${report.points}',
+  static Widget _attendance(BuildContext context, String status) {
+    final style = AttendanceStyle.values.asNameMap()[status];
+    return StatusChip(
+      label: attendanceLabel(status),
+      icon: style?.icon,
+      background: style?.background(context.colors),
+      foreground: style?.foreground(context.colors),
+    );
+  }
+
+  List<Widget> _happened(String title, List<Widget> rows) => [
+    if (rows.isNotEmpty) ...[
+      const SizedBox(height: AppSpacing.sm),
+      SectionTitle(title),
+      AppGroup(children: rows),
+    ],
+  ];
+
+  Widget _points(StudentReport report) => FigureCard(
+    title: 'النقاط',
+    figure: '${report.points}',
     children: [
       for (final MapEntry(:key, :value) in report.pointsBySource.entries)
-        if (value != 0) _Line(what: _sourceLabel(key), result: '$value'),
+        if (value != 0) Fact(_sourceLabel(key), ltr('$value')),
       AccessBuilder(
         builder: (context, access) =>
             RouteAccess.allows(Routes.pointsLedger, access)
@@ -86,54 +149,9 @@ class StudentReportPage extends StatelessWidget {
       ),
     ],
   );
-
-  Widget _attendance(StudentReport report) => ReportSection(
-    title: 'الحضور: ${report.attendance.rateLabel}',
-    children: [
-      Text(attendanceText(report.attendance)),
-      for (final session in report.lastSessions)
-        _Line(
-          what: session.date,
-          result: attendanceLabel(session.result),
-          points: session.points,
-        ),
-    ],
-  );
-
-  Widget _recitations(StudentReport report) => ReportSection(
-    title: 'صفحات التسميع: ${plainNumber(report.pages)}',
-    children: [
-      PagesByRating(pages: report.pagesByRating),
-      const SizedBox(height: AppSpacing.sm),
-      for (final recitation in report.lastRecitations)
-        _Line(
-          what: recitation.type == 'pages'
-              ? 'صفحات ${recitation.what ?? ''}'
-              : recitation.what ?? '',
-          date: recitation.date,
-          result: ratingLabel(recitation.result),
-          points: recitation.points,
-        ),
-    ],
-  );
-
-  Widget _exams(StudentReport report) => ReportSection(
-    title: 'الاختبارات: ${report.exams.length}',
-    children: [
-      if (report.exams.isEmpty) const Text('لا توجد اختبارات في هذه الفترة'),
-      for (final exam in report.exams)
-        _Line(
-          what: '${ExamType.parse(exam.type).label}، ${exam.what ?? ''}',
-          date: exam.date,
-          result: [
-            ratingLabel(exam.result),
-            ?scoreLabel(exam.score, exam.maxScore),
-          ].join('، '),
-          points: exam.points,
-        ),
-    ],
-  );
 }
+
+String _pointsText(int points) => 'النقاط: ${ltr('$points')}';
 
 String _sourceLabel(String source) => switch (source) {
   'recitation_points' => 'التسميع',
@@ -157,66 +175,40 @@ class _Header extends StatelessWidget {
     runSpacing: AppSpacing.xs,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      Text(report.circleName, style: AppTextStyle.labelLg(context, null, 15)),
-      Text(periodText(report.days), style: AppTextStyle.bodyMd(context)),
+      Text(report.circleName, style: AppTextStyle.row(context)),
+      Text(shownPeriod(report.days), style: AppTextStyle.caption(context)),
       if (report.status != 'active') StudentStatusBadge(status: report.status),
     ],
   );
 }
 
-/// What happened, how it went, and what it earned.
+/// What was recited or examined, and how it went.
 class _Line extends StatelessWidget {
   const _Line({
     required this.what,
+    required this.event,
     required this.result,
-    this.date,
-    this.points = 0,
+    this.score,
+    this.mark,
   });
 
   final String what;
-  final String? date;
-  final String result;
-  final int points;
+  final ReportEvent event;
+  final Widget result;
+  final String? score;
+  final Widget? mark;
 
   @override
-  Widget build(BuildContext context) {
-    final body = AppTextStyle.bodyMd(context).copyWith(fontSize: 14);
-    final muted = body.copyWith(
-      color: context.colors.mutedForeground,
-      fontSize: 12,
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(what, style: body),
-                if (date case final date?) Text(date, style: muted),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            flex: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  result,
-                  textAlign: TextAlign.end,
-                  style: body.copyWith(fontWeight: FontWeight.w600),
-                ),
-                if (points != 0) Text('النقاط $points', style: muted),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppRow(
+    leading: mark,
+    title: what,
+    lines: [
+      [
+        shownDay(event.date),
+        ?score,
+        if (event.points != 0) _pointsText(event.points),
+      ].join('، '),
+    ],
+    trailing: result,
+  );
 }

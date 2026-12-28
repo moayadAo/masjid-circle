@@ -1,4 +1,5 @@
 import 'package:masjid/feature/bug_report/data/model/sent_bug_report.dart';
+import 'package:masjid/shared/format/shown_day.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/format/arabic_format.dart';
 
@@ -28,15 +29,9 @@ class BugReportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = _colors(context);
-    final small = AppTextStyle.bodyMd(
-      context,
-    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
-    return Container(
+    final small = AppTextStyle.caption(context);
+    return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: context.colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -64,7 +59,7 @@ class BugReportCard extends StatelessWidget {
               Text(ltr(report.reference), style: small),
               if (report.jiraKey case final key?) Text(ltr(key), style: small),
               if (report.createdAt case final time?)
-                Text(ltr(isoDate(time.toLocal())), style: small),
+                Text(shownDay(isoDate(time.toLocal())), style: small),
             ],
           ),
         ],

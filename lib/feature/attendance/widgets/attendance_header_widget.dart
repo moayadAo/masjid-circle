@@ -1,4 +1,5 @@
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/shared/format/shown_day.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/format/arabic_format.dart';
 
@@ -24,12 +25,7 @@ class AttendanceHeaderWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                ltr(session.date),
-                style: AppTextStyle.bodyLg(
-                  context,
-                ).copyWith(fontWeight: FontWeight.w600),
-              ),
+              Text(shownDay(session.date), style: AppTextStyle.title(context)),
               Text(
                 [
                   arabicCount(
@@ -41,9 +37,7 @@ class AttendanceHeaderWidget extends StatelessWidget {
                   ),
                   ?session.openedBy,
                 ].join('، '),
-                style: AppTextStyle.bodyMd(
-                  context,
-                ).copyWith(color: context.colors.mutedForeground, fontSize: 14),
+                style: AppTextStyle.caption(context),
               ),
             ],
           ),

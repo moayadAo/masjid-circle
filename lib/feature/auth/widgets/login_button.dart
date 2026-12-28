@@ -14,7 +14,6 @@ class LoginButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppButton(
     label: 'تسجيل الدخول',
-    icon: Icons.login,
     loading: isLoading,
     onPressed: onPressed,
   );

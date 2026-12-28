@@ -1,4 +1,5 @@
 import 'package:masjid/feature/points/data/model/point_entry.dart';
+import 'package:masjid/shared/format/shown_day.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/ui/points_row.dart';
 
@@ -13,25 +14,24 @@ class PointEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final small = AppTextStyle.bodyMd(
-      context,
-    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
+    final small = AppTextStyle.caption(context);
     final details = [
-      ?entry.description,
+      // For a lesson the server repeats the day, which is said below.
+      ?entry.description?.replaceFirst(' — ${entry.date}', ''),
       if (entry.reason case final reason?) 'السبب: $reason',
       ?entry.notes,
     ];
     return PointsRowCard(
       trailing: SignedPoints(points: entry.points),
       children: [
-        Text(entry.typeLabel, style: AppTextStyle.labelLg(context, null, 15)),
+        Text(entry.typeLabel, style: AppTextStyle.row(context)),
         for (final line in details) Text(line, style: small),
         Text(
           [
             if (entry.actorName case final name?) 'بواسطة $name',
-            entry.date,
+            shownDay(entry.date),
           ].join('، '),
-          style: small.copyWith(color: context.colors.mutedForeground),
+          style: small,
         ),
         if (onUndo != null)
           Align(

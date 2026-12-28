@@ -72,6 +72,7 @@ class _LoginFormState extends State<_LoginForm> {
     return Scaffold(
       appBar: const PageAppBar(title: 'تسجيل الدخول'),
       body: AccountForm(
+        heading: 'أثر الأهالي',
         intro: widget.code == null
             ? 'تابع حضور أبنائك وتسميعهم واختباراتهم في حلقات المسجد.'
             : 'سجّل الدخول، ثم نضيف ابنك من البطاقة.',

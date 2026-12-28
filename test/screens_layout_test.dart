@@ -21,7 +21,7 @@ void main() {
       );
       final today = isoDate(phone.engine.now().toLocal());
       expect(today, isNot(isoDate(DateTime.now())));
-      expect(find.textContaining(today), findsWidgets, reason: name);
+      expect(find.text('اليوم'), findsWidgets, reason: name);
       await leaveScreen(tester, phone);
     }
   });

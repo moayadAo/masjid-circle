@@ -61,6 +61,16 @@ class RecitationFormCubit extends Cubit<RecitationFormState> {
     ),
   );
 
+  /// The last recitation is known, so the form starts after it: hardly any
+  /// student begins at page one. What the teacher already chose stays.
+  void suggestPages(PageRange next) {
+    final untouched =
+        args.initial == null &&
+        state.selectedTab == RecitationFormTab.pages &&
+        state.pages == PageRange(1, 1);
+    if (untouched) emit(state.copyWith(pages: next));
+  }
+
   void selectSurah(SurahModel surah) {
     if (surah.id == state.surah?.id) return;
     emit(

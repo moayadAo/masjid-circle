@@ -11,7 +11,6 @@ import 'package:masjid/feature/student_profile/data_source/model/student_detail_
 import 'package:masjid/feature/student_profile/data_source/remote/student_profile_service.dart';
 import 'package:masjid/feature/student_profile/widgets/info_row.dart';
 import 'package:masjid/feature/student_profile/widgets/phone_row.dart';
-import 'package:masjid/feature/student_profile/widgets/student_info_card.dart';
 import 'package:masjid/feature/student_profile/widgets/student_points_section.dart';
 import 'package:masjid/feature/student_profile/widgets/student_profile_header.dart';
 import 'package:masjid/feature/student_profile/widgets/student_profile_shimmer.dart';
@@ -20,7 +19,9 @@ import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/format/day_label.dart';
 import 'package:masjid_core/remote/remote_cubit.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 import 'package:masjid_core/widgets/page_app_bar.dart';
 import 'package:masjid_core/widgets/states/error_view.dart';
 
@@ -170,20 +171,9 @@ class _StudentProfileScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NestedScrollView(
-      controller: scrollController,
-      headerSliverBuilder: (context, _) => [
-        SliverAppBar(
-          pinned: true,
-          backgroundColor: context.colors.card,
-          elevation: 0,
-          title: Text(
-            student.fullName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
+    return Scaffold(
+      backgroundColor: context.colors.background,
+      appBar: PageAppBar(title: student.fullName),
       body: RefreshIndicator(
         color: context.colors.primary,
         onRefresh: () => Future.wait([
@@ -193,17 +183,17 @@ class _StudentProfileScaffold extends StatelessWidget {
             context.read<ExamsCubit>().refresh(),
         ]),
         child: SingleChildScrollView(
+          controller: scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
-            AppSpacing.md,
+            0,
             AppSpacing.md,
             AppSpacing.xl,
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ── Profile header ────────────────────────────
               StudentProfileHeader(student: student),
               const SizedBox(height: AppSpacing.md),
 
@@ -217,17 +207,9 @@ class _StudentProfileScaffold extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
               ],
 
-              // ── Personal info card ────────────────────────
-              _PersonalInfoCard(student: student),
-              const SizedBox(height: AppSpacing.sm),
-
-              // ── Guardian info card ────────────────────────
-              _GuardianInfoCard(student: student),
-              const SizedBox(height: AppSpacing.sm),
-
-              // ── Contact card ──────────────────────────────
-              _ContactCard(student: student),
-              const SizedBox(height: AppSpacing.lg),
+              _Phones(student: student),
+              _About(student: student),
+              const SizedBox(height: AppSpacing.md),
 
               AccessBuilder(
                 builder: (_, access) => _seesExams(access)
@@ -241,7 +223,6 @@ class _StudentProfileScaffold extends StatelessWidget {
                     : const SizedBox.shrink(),
               ),
 
-              // ── Recitations section ───────────────────────
               const StudentRecitationsSection(),
             ],
           ),
@@ -251,87 +232,68 @@ class _StudentProfileScaffold extends StatelessWidget {
   }
 }
 
-// ── Info card implementations ────────────────────────────────────────────────
+/// The family's numbers come before everything else about them: they are what a
+/// teacher opens this page for in a hurry.
+class _Phones extends StatelessWidget {
+  const _Phones({required this.student});
 
-class _PersonalInfoCard extends StatelessWidget {
   final StudentDetailModel student;
-  const _PersonalInfoCard({required this.student});
 
   @override
   Widget build(BuildContext context) {
-    return StudentInfoCard(
-      icon: Icons.person_outline_rounded,
-      title: 'المعلومات الشخصية',
-      accentColor: context.colors.primary,
-      iconBg: context.colors.primarySurface,
-      iconFg: context.colors.primary,
-      children: [
-        if (student.nickname != null)
-          InfoRow(label: 'الكنية', value: student.nickname!),
-        if (student.birthDate != null)
-          InfoRow(label: 'تاريخ الميلاد', value: student.birthDate!),
-        InfoRow(label: 'المرحلة الدراسية', value: student.schoolGradeLabel),
-        if (student.hasAddress)
-          InfoRow(label: 'العنوان', value: student.address!),
-        if (student.hasNotes) InfoRow(label: 'ملاحظات', value: student.notes!),
-      ],
+    final phones = {
+      'جوال الأب': ?student.fatherPhone,
+      'جوال الأم': ?student.motherPhone,
+      'جوال الطالب': ?student.studentPhone,
+    };
+    if (phones.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: AppGroup(
+        children: [
+          for (final MapEntry(key: label, value: phone) in phones.entries)
+            PhoneRow(label: label, phone: phone),
+        ],
+      ),
     );
   }
 }
 
-class _GuardianInfoCard extends StatelessWidget {
+/// What seldom changes, closed until someone asks for it.
+class _About extends StatelessWidget {
+  const _About({required this.student});
+
   final StudentDetailModel student;
-  const _GuardianInfoCard({required this.student});
 
   @override
-  Widget build(BuildContext context) {
-    return StudentInfoCard(
-      icon: Icons.family_restroom_rounded,
-      title: 'بيانات الأهل',
-      accentColor: context.colors.primary,
-      iconBg: context.colors.primarySurface,
-      iconFg: context.colors.primary,
-      children: [
-        if (student.fatherName.isNotEmpty)
-          InfoRow(label: 'اسم الأب', value: student.fatherName),
-        if (student.motherName != null)
-          InfoRow(label: 'اسم الأم', value: student.motherName!),
-        if (student.hasFatherJob)
-          InfoRow(label: 'مهنة الأب', value: student.fatherJob!),
-        if (student.guardianStatus != null)
-          InfoRow(label: 'الحالة الأسرية', value: student.guardianStatusLabel),
-      ],
-    );
-  }
-}
-
-class _ContactCard extends StatelessWidget {
-  final StudentDetailModel student;
-  const _ContactCard({required this.student});
-
-  @override
-  Widget build(BuildContext context) {
-    final hasAny =
-        student.fatherPhone != null ||
-        student.motherPhone != null ||
-        student.studentPhone != null;
-
-    if (!hasAny) return const SizedBox.shrink();
-
-    return StudentInfoCard(
-      icon: Icons.contact_phone_outlined,
-      title: 'معلومات التواصل',
-      accentColor: context.colors.accentStrong,
-      iconBg: context.colors.accentSurface,
-      iconFg: context.colors.accentStrong,
-      children: [
-        if (student.fatherPhone != null)
-          PhoneRow(label: 'جوال الأب', phone: student.fatherPhone!),
-        if (student.motherPhone != null)
-          PhoneRow(label: 'جوال الأم', phone: student.motherPhone!),
-        if (student.studentPhone != null)
-          PhoneRow(label: 'جوال الطالب', phone: student.studentPhone!),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => AppGroup(
+    children: [
+      ExpansionTile(
+        title: Text('بيانات الطالب والأهل', style: AppTextStyle.row(context)),
+        shape: const Border(),
+        children: [
+          if (student.nickname case final nickname?)
+            InfoRow(label: 'الكنية', value: nickname),
+          if (student.birthDate case final date?)
+            InfoRow(label: 'تاريخ الميلاد', value: writtenDate(date)),
+          InfoRow(label: 'المرحلة الدراسية', value: student.schoolGradeLabel),
+          if (student.hasAddress)
+            InfoRow(label: 'العنوان', value: student.address!),
+          if (student.hasNotes)
+            InfoRow(label: 'ملاحظات', value: student.notes!),
+          if (student.fatherName.isNotEmpty)
+            InfoRow(label: 'اسم الأب', value: student.fatherName),
+          if (student.motherName case final mother?)
+            InfoRow(label: 'اسم الأم', value: mother),
+          if (student.hasFatherJob)
+            InfoRow(label: 'مهنة الأب', value: student.fatherJob!),
+          if (student.guardianStatus != null)
+            InfoRow(
+              label: 'الحالة الأسرية',
+              value: student.guardianStatusLabel,
+            ),
+        ],
+      ),
+    ],
+  );
 }

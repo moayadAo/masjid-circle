@@ -57,9 +57,7 @@ class _LogoutConfirmDialog extends StatelessWidget {
             title: Text(
               'تسجيل الخروج',
               textAlign: TextAlign.center,
-              style: AppTextStyle.headlineMd(
-                context,
-              ).copyWith(color: context.colors.primary),
+              style: AppTextStyle.headlineMd(context),
             ),
             content: Text(
               state is LogoutUnsentState && unsent > 0

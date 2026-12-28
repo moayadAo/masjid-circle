@@ -124,10 +124,7 @@ class _Form extends StatelessWidget {
                 Text(
                   'لا تكتب أرقام هواتف أو بيانات شخصية، '
                   'وتأكد أن الصورة لا تظهرها.',
-                  style: AppTextStyle.bodyMd(context).copyWith(
-                    color: context.colors.mutedForeground,
-                    fontSize: 13,
-                  ),
+                  style: AppTextStyle.caption(context),
                 ),
                 AutoInfo(about: draft.context),
               ],

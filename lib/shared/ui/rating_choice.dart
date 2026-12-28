@@ -65,8 +65,8 @@ class _Option extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(
-              color: selected ? foreground : context.colors.border,
-              width: selected ? 2 : 1,
+              color: selected ? foreground : context.colors.card,
+              width: 2,
             ),
           ),
           clipBehavior: Clip.antiAlias,

@@ -6,11 +6,14 @@ import 'package:masjid/feature/exams/data/model/exam.dart';
 import 'package:masjid/feature/exams/data/model/exam_form_args.dart';
 import 'package:masjid/feature/exams/presentation/cubit/exam_form_cubit.dart';
 import 'package:masjid/feature/exams/widgets/exam_form_fields.dart';
+import 'package:masjid/shared/ui/day_field.dart';
+import 'package:masjid/shared/ui/notes_field.dart';
 import 'package:masjid/shared/ui/rating_choice.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/error/form_failure.dart';
 import 'package:masjid_core/ui/rating_badge.dart';
 import 'package:masjid_core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 import 'package:masjid_core/widgets/failure_toast.dart';
 import 'package:masjid_core/widgets/form_errors.dart';
 import 'package:masjid_core/widgets/labeled_field.dart';
@@ -60,11 +63,27 @@ class ExamFormPage extends StatelessWidget {
   }
 }
 
-class _Form extends StatelessWidget {
+class _Form extends StatefulWidget {
   const _Form({required this.args, required this.state});
 
   final ExamFormArgs args;
   final ExamFormState state;
+
+  @override
+  State<_Form> createState() => _FormState();
+}
+
+class _FormState extends State<_Form> {
+  late final _notes = TextEditingController(text: widget.state.draft.notes);
+
+  ExamFormArgs get args => widget.args;
+  ExamFormState get state => widget.state;
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,14 +95,9 @@ class _Form extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(args.studentName, style: AppTextStyle.headlineMd(context)),
+          Text(args.studentName, style: AppTextStyle.title(context)),
           if (args.circleName case final circle?)
-            Text(
-              circle,
-              style: AppTextStyle.bodyMd(
-                context,
-              ).copyWith(color: context.colors.mutedForeground),
-            ),
+            Text(circle, style: AppTextStyle.caption(context)),
           const SizedBox(height: AppSpacing.lg),
           FormFailureBanner(
             failure: state.failure,
@@ -99,33 +113,35 @@ class _Form extends StatelessWidget {
                   ExamType.juz => _juzFields(cubit),
                   ExamType.awqaf => _awqafFields(cubit),
                 },
-                LabeledField(
-                  label: 'تاريخ الاختبار',
-                  error: errors['passed_at'],
-                  child: ExamDateField(
-                    value: draft.passedAt,
-                    today: cubit.today,
-                    onChanged: (day) => cubit.edit(
-                      'passed_at',
-                      (draft) => draft.copyWith(passedAt: day),
+                AppGroup(
+                  children: [
+                    GroupErrorSlot(
+                      error: errors['passed_at'],
+                      child: DayField(
+                        label: 'تاريخ الاختبار',
+                        date: draft.passedAt,
+                        onChanged: (day) => cubit.edit(
+                          'passed_at',
+                          (draft) => draft.copyWith(passedAt: day),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                LabeledField(
-                  label: draft.needsNotes
-                      ? 'الملاحظات (مطلوبة)'
-                      : 'الملاحظات (اختياري)',
-                  error: errors['notes'],
-                  child: PlainTextField(
-                    initial: draft.notes,
-                    maxLength: 1000,
-                    maxLines: 3,
-                    onChanged: (text) => cubit.edit(
-                      'notes',
-                      (draft) => draft.copyWith(notes: text),
+                    GroupErrorSlot(
+                      error: errors['notes'],
+                      child: NotesField(
+                        controller: _notes,
+                        label: draft.needsNotes ? 'ملاحظة (مطلوبة)' : 'ملاحظة',
+                        mustShow: draft.needsNotes || errors['notes'] != null,
+                        maxLength: 1000,
+                        onChanged: (text) => cubit.edit(
+                          'notes',
+                          (draft) => draft.copyWith(notes: text),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           ),

@@ -195,7 +195,7 @@ void main() {
 
     testWidgets('one tap leaves those who did not recite', (tester) async {
       await show(tester, const CircleReportsTab(circleId: 1));
-      await tap(tester, 'طلاب دون تسميع');
+      await tap(tester, 'دون تسميع: 1');
       expect(find.text('زيد المصري'), findsOneWidget);
       expect(find.text('أنس الخطيب'), findsNothing);
       // Left the circle, so nobody waits for them.
@@ -231,8 +231,9 @@ void main() {
     testWidgets('a student\'s report is about the same days', (tester) async {
       await show(tester, student);
       expect(asked().single, {'from': '2026-12-01', 'to': '2026-12-24'});
-      expect(find.text('النقاط: 180'), findsOneWidget);
-      expect(find.text('حاضر 1، غائب 1'), findsOneWidget);
+      expect(find.text('180'), findsOneWidget);
+      expect(find.text('حاضر: 1'), findsOneWidget);
+      expect(find.text('غائب: 1'), findsOneWidget);
       expect(find.text('من الإدارة'), findsOneWidget);
       // Sources that gave nothing are left out.
       expect(find.text('مكافآت الأستاذ'), findsNothing);
@@ -257,7 +258,7 @@ void main() {
           .map((box) => box.size)
           .toList();
       expect(parts, hasLength(2));
-      expect(parts.first.height, 14);
+      expect(parts.first.height, 8);
       expect(parts.first.width, closeTo(parts.last.width * 3, 0.1));
       await stop(tester);
     });

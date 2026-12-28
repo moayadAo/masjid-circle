@@ -51,9 +51,7 @@ class CircleReportSheet extends StatelessWidget {
         children: [
           Text(
             'تقرير ${report.circleName}',
-            style: AppTextStyle.headlineMd(
-              context,
-            ).copyWith(color: context.colors.primary, fontSize: 26),
+            style: AppTextStyle.headlineMd(context).copyWith(fontSize: 26),
           ),
           Text(periodText(report.days), style: AppTextStyle.bodyMd(context)),
           const SizedBox(height: AppSpacing.lg),
@@ -101,9 +99,7 @@ class _Totals extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: AppTextStyle.headlineMd(
-                  context,
-                ).copyWith(color: context.colors.primary, fontSize: 28),
+                style: AppTextStyle.headlineMd(context).copyWith(fontSize: 28),
               ),
               Text(label, style: AppTextStyle.bodyMd(context)),
             ],

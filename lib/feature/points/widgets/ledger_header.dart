@@ -1,7 +1,7 @@
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/feature/points/data/model/point_entry.dart';
-import 'package:masjid/feature/points/widgets/points_chip.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/format/arabic_format.dart';
 import 'package:masjid_core/widgets/date_range_sheet.dart';
 import 'package:masjid_core/widgets/filter_button.dart';
 
@@ -93,22 +93,16 @@ class _Totals extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyle.bodyMd(context);
+    final style = AppTextStyle.caption(context);
     final narrowed = filter.hasDates || filter.types.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                narrowed ? 'مجموع المعروض' : summary.scope.label,
-                style: AppTextStyle.labelLg(context, null, 15),
-              ),
-            ),
-            PointsChip(points: summary.total),
-          ],
+        Text(
+          narrowed ? 'مجموع المعروض' : summary.scope.label,
+          style: AppTextStyle.caption(context),
         ),
+        Text(ltr('${summary.total}'), style: AppTextStyle.figure(context)),
         if (summary.carriedIn != 0)
           Text(
             'منها ${summary.carriedIn} مرحّلة من السنة السابقة',
@@ -127,7 +121,7 @@ class _Totals extends StatelessWidget {
                       TextSpan(text: '\u2066$points\u2069'),
                     ],
                   ),
-                  style: style.copyWith(color: context.colors.mutedForeground),
+                  style: style,
                 ),
           ],
         ),

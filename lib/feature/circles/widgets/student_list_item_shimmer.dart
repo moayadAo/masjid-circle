@@ -12,7 +12,7 @@ class StudentListItemShimmer extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors
             .transparent, // Keeps layout bounds transparent to avoid huge gray blocks
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: context.colors.card.withValues(alpha: 0.5),
           width: 1,

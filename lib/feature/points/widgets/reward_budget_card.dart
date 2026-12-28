@@ -1,4 +1,5 @@
 import 'package:masjid/feature/points/data/model/rewards.dart';
+import 'package:masjid/shared/format/shown_day.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 
 /// What the teacher may still give away in this circle.
@@ -16,10 +17,10 @@ class RewardBudgetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: context.colors.card,
-      borderRadius: BorderRadius.circular(AppRadius.xl),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         onTap: onOpenGrants,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -35,7 +36,7 @@ class RewardBudgetCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      'رصيد المكافآت حتى ${budget.periodEnd}',
+                      'رصيد المكافآت حتى ${shownDay(budget.periodEnd)}',
                       style: AppTextStyle.labelLg(context, null, 15),
                     ),
                   ),
@@ -105,12 +106,7 @@ class _Figure extends StatelessWidget {
             context,
           ).copyWith(color: color, fontWeight: FontWeight.w700),
         ),
-        Text(
-          label,
-          style: AppTextStyle.bodyMd(
-            context,
-          ).copyWith(color: context.colors.mutedForeground, fontSize: 13),
-        ),
+        Text(label, style: AppTextStyle.caption(context)),
       ],
     ),
   );

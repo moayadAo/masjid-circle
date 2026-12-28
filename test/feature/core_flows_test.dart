@@ -227,7 +227,7 @@ void main() {
 
       await tester.tap(find.text('الكل حاضر'));
       await settle(tester);
-      expect(find.text('3'), findsOneWidget);
+      expect(find.text('حاضر: 3'), findsOneWidget);
       expect(await kept(), {1: 'present', 2: 'present', 3: 'present'});
 
       await tester.tap(find.text('تراجع'));
@@ -297,7 +297,14 @@ void main() {
       await during(tester, phone.engine.refresh);
       await show(tester, const RecitationFormPage(args: args));
       expect(find.textContaining('من صفحة 4 إلى 5'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '6'), findsNWidgets(2));
+      expect(find.text('متابعة من صفحة 6'), findsNothing);
+
+      // Gone somewhere else, one press leads back.
+      await tester.enterText(find.widgetWithText(TextField, '6').last, '9');
+      await tester.pump();
       await tester.tap(find.text('متابعة من صفحة 6'));
+      FocusManager.instance.primaryFocus?.unfocus();
       await settle(tester);
       expect(find.widgetWithText(TextField, '6'), findsNWidgets(2));
       await stop(tester);
@@ -306,7 +313,7 @@ void main() {
     testWidgets('is complete without them', (tester) async {
       phone.offline = true;
       await show(tester, const RecitationFormPage(args: args));
-      expect(find.text('آخر ما سمّعه'), findsNothing);
+      expect(find.textContaining('آخر تسميع'), findsNothing);
       expect(find.text('حفظ التسميع'), findsOneWidget);
       await stop(tester);
     });

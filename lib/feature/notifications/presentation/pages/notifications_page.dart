@@ -55,6 +55,7 @@ class NotificationsPage extends StatelessWidget {
                   : 'لا إشعارات بعد. هنا رسائل إدارة المسجد، وتذكير الحضور، '
                         'وما سجّله غيرك لطلابك.',
               spacing: AppSpacing.sm,
+              grouped: true,
               header: _Toolbar(cubit: cubit),
               itemBuilder: (context, n) => NotificationCard(
                 notification: n,

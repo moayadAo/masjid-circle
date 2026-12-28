@@ -18,6 +18,7 @@ import 'package:masjid/feature/attendance/widgets/attendance_share/attendance_sh
 import 'package:masjid/feature/attendance/widgets/parents_notice_card.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 import 'package:masjid_core/widgets/confirm_dialog.dart';
 import 'package:masjid_core/widgets/notice_strip.dart';
 import 'package:masjid_core/widgets/page_app_bar.dart';
@@ -252,12 +253,16 @@ class _Marks extends StatelessWidget {
               AppSpacing.md,
             ),
             itemCount: records.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, i) => AttendanceRecordRowWidget(
-              record: records[i],
-              onStatusChanged: canEdit
-                  ? (status) => cubit.mark(records[i].studentId, status)
-                  : null,
+            separatorBuilder: (_, _) => const GroupLine(),
+            itemBuilder: (context, i) => GroupPart(
+              first: i == 0,
+              last: i == records.length - 1,
+              child: AttendanceRecordRowWidget(
+                record: records[i],
+                onStatusChanged: canEdit
+                    ? (status) => cubit.mark(records[i].studentId, status)
+                    : null,
+              ),
             ),
           ),
         ),

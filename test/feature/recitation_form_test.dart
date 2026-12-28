@@ -228,6 +228,15 @@ void main() {
       await cubit.close();
     });
 
+    test('starts after the last recitation, unless pages were chosen', () {
+      final next = PageRange(6, 6);
+      expect((form()..suggestPages(next)).state.pages, next);
+      final chosen = form()..updatePages(PageRange(20, 21));
+      expect((chosen..suggestPages(next)).state.pages, PageRange(20, 21));
+      final verses = form()..changeTab(RecitationFormTab.ayahs);
+      expect((verses..suggestPages(next)).state.pages, PageRange(1, 1));
+    });
+
     test('every kind of recitation comes back as it was', () async {
       final parts = <RecitedPart>[
         RecitedPages(PageRange(570, 572, fromHalf: PageHalf.second)),
@@ -273,6 +282,9 @@ void main() {
     Future<void> save(WidgetTester tester) async {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('إضافة ملاحظة'));
+      await tester.tap(find.text('إضافة ملاحظة'));
+      await tester.pump();
       await tester.enterText(find.byType(TextField).last, 'أحسنت');
       await tester.ensureVisible(find.text('ممتاز'));
       await tester.tap(find.text('ممتاز'));

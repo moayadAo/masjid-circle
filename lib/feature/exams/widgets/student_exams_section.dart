@@ -6,6 +6,7 @@ import 'package:masjid/feature/exams/widgets/exam_card.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/lists/list_state.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 import 'package:masjid_core/widgets/notice_strip.dart';
 import 'package:masjid_core/widgets/states/loading_indicator.dart';
 
@@ -31,27 +32,18 @@ class StudentExamsSection extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'الاختبارات',
-                      style: AppTextStyle.headlineMd(
-                        context,
-                      ).copyWith(fontSize: 18),
-                    ),
-                  ),
-                  if (exams != null && exams.isNotEmpty)
-                    TextButton(
-                      onPressed: () => context.push(
-                        Routes.studentExamsPath(studentId),
-                        extra: studentName,
+              SectionTitle(
+                'الاختبارات',
+                trailing: exams == null || exams.isEmpty
+                    ? null
+                    : TextButton(
+                        onPressed: () => context.push(
+                          Routes.studentExamsPath(studentId),
+                          extra: studentName,
+                        ),
+                        child: const Text('عرض الكل'),
                       ),
-                      child: const Text('عرض الكل'),
-                    ),
-                ],
               ),
-              const SizedBox(height: AppSpacing.sm),
               if (failure != null) ...[
                 if (failure.isUnreachable)
                   const OfflineNotice()
@@ -69,15 +61,15 @@ class StudentExamsSection extends StatelessWidget {
               else if (exams.isEmpty)
                 Text(
                   'لا توجد اختبارات بعد',
-                  style: AppTextStyle.bodyMd(
-                    context,
-                  ).copyWith(color: context.colors.mutedForeground),
+                  style: AppTextStyle.caption(context),
                 )
               else
-                for (final exam in exams.take(shown)) ...[
-                  ExamCard(exam: exam, showStudent: false),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
+                AppGroup(
+                  children: [
+                    for (final exam in exams.take(shown))
+                      ExamCard(exam: exam, showStudent: false),
+                  ],
+                ),
             ],
           );
         },

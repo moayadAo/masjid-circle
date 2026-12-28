@@ -11,19 +11,19 @@ class SignedPoints extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     points > 0 ? '+$points' : '$points',
     textDirection: TextDirection.ltr,
-    style: AppTextStyle.headlineMd(context).copyWith(
+    style: AppTextStyle.title(context).copyWith(
       fontWeight: FontWeight.w700,
       color: cancelled
           ? context.colors.mutedForeground
           : points < 0
-          ? context.colors.danger
-          : context.colors.primary,
+          ? context.colors.dangerStrong
+          : context.colors.successStrong,
       decoration: cancelled ? TextDecoration.lineThrough : null,
     ),
   );
 }
 
-/// The card of one row in a list of points.
+/// One row in a grouped list of points.
 class PointsRowCard extends StatelessWidget {
   const PointsRowCard({
     super.key,
@@ -35,12 +35,8 @@ class PointsRowCard extends StatelessWidget {
   final Widget trailing;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(AppSpacing.md),
-    decoration: BoxDecoration(
-      color: context.colors.card,
-      borderRadius: BorderRadius.circular(AppRadius.xl),
-    ),
     child: Row(
       children: [
         Expanded(

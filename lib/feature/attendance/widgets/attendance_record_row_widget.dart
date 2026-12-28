@@ -2,7 +2,6 @@ import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/ui/attendance_style.dart';
 import 'package:masjid_core/ui/labels.dart';
-import 'package:masjid_core/widgets/app_card.dart';
 
 /// One student, with a button for each status.
 class AttendanceRecordRowWidget extends StatelessWidget {
@@ -18,44 +17,40 @@ class AttendanceRecordRowWidget extends StatelessWidget {
   final ValueChanged<String>? onStatusChanged;
 
   @override
-  Widget build(BuildContext context) => AppCard(
+  Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(
-      AppSpacing.sm,
-      AppSpacing.sm,
-      AppSpacing.sm,
-      AppSpacing.sm,
+      AppSpacing.md,
+      12,
+      AppSpacing.md,
+      AppSpacing.md,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: Text(
-            record.studentName,
-            style: AppTextStyle.bodyMd(
-              context,
-            ).copyWith(fontWeight: FontWeight.w600),
-          ),
-        ),
+        Text(record.studentName, style: AppTextStyle.row(context)),
         const SizedBox(height: AppSpacing.sm),
-        Row(
-          children: [
-            for (final (i, style) in AttendanceStyle.values.indexed) ...[
-              if (i > 0) const SizedBox(width: 6),
-              Expanded(
-                child: _StatusButton(
-                  // Read aloud. Beside the name, the short word is enough.
-                  semanticLabel:
-                      '${record.studentName}، ${attendanceLabel(style.name)}',
-                  style: style,
-                  selected: record.status == style.name,
-                  onTap: onStatusChanged == null
-                      ? null
-                      : () => onStatusChanged!(style.name),
+        // One track, because it is one question with four answers.
+        Material(
+          color: context.colors.muted,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          clipBehavior: Clip.antiAlias,
+          child: Row(
+            children: [
+              for (final style in AttendanceStyle.values)
+                Expanded(
+                  child: _StatusButton(
+                    // Read aloud. Beside the name, the short word is enough.
+                    semanticLabel:
+                        '${record.studentName}، ${attendanceLabel(style.name)}',
+                    style: style,
+                    selected: record.status == style.name,
+                    onTap: onStatusChanged == null
+                        ? null
+                        : () => onStatusChanged!(style.name),
+                  ),
                 ),
-              ),
             ],
-          ],
+          ),
         ),
       ],
     ),
@@ -78,7 +73,7 @@ class _StatusButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected
-        ? style.foreground(context.colors)
+        ? context.colors.card
         : context.colors.mutedForeground;
     return Semantics(
       container: true,
@@ -86,15 +81,11 @@ class _StatusButton extends StatelessWidget {
       selected: selected,
       label: semanticLabel,
       child: Material(
+        // The strong colour: a whole class is checked from arm's length.
         color: selected
-            ? style.background(context.colors)
+            ? style.foreground(context.colors)
             : context.colors.muted,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          side: selected
-              ? BorderSide(color: style.foreground(context.colors), width: 1.5)
-              : BorderSide.none,
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

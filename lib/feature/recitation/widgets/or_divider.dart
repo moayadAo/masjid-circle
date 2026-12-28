@@ -15,12 +15,7 @@ class OrDivider extends StatelessWidget {
         Expanded(child: Divider(color: context.colors.border, thickness: 1)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w),
-          child: Text(
-            'أو',
-            style: AppTextStyle.bodyMd(
-              context,
-            ).copyWith(color: context.colors.mutedForeground, fontSize: 13.sp),
-          ),
+          child: Text('أو', style: AppTextStyle.caption(context)),
         ),
         Expanded(child: Divider(color: context.colors.border, thickness: 1)),
       ],

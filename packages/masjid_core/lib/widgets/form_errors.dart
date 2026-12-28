@@ -99,3 +99,17 @@ class FormFailureBanner extends StatelessWidget {
     );
   }
 }
+
+/// A row of a group with its message, which needs the room the rows have.
+class GroupErrorSlot extends StatelessWidget {
+  const GroupErrorSlot({super.key, required this.error, required this.child});
+
+  final String? error;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: error == null ? 0 : AppSpacing.sm),
+    child: FieldErrorSlot(error: error, child: child),
+  );
+}

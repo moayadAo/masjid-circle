@@ -22,40 +22,18 @@ class RecitationFormHeader extends StatelessWidget {
       bottom: false,
       child: Row(
         children: [
-          IconButton.outlined(
+          IconButton(
             onPressed: onClose,
             tooltip: 'رجوع',
-            style: IconButton.styleFrom(
-              backgroundColor: context.colors.muted,
-              side: BorderSide(color: context.colors.border),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.lg.r),
-              ),
-            ),
-            icon: Icon(
-              Icons.arrow_back_rounded,
-              color: context.colors.foreground,
-              size: AppIconSize.md.sp,
-            ),
+            icon: const Icon(Icons.arrow_back_rounded),
           ),
-          AppSpacing.md.sbW,
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  studentName,
-                  style: AppTextStyle.headlineMd(
-                    context,
-                  ).copyWith(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-                Text(
-                  title,
-                  style: AppTextStyle.bodyMd(context).copyWith(
-                    color: context.colors.mutedForeground,
-                    fontSize: 14,
-                  ),
-                ),
+                Text(studentName, style: AppTextStyle.title(context)),
+                Text(title, style: AppTextStyle.caption(context)),
               ],
             ),
           ),

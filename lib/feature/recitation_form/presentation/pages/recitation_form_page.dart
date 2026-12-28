@@ -8,18 +8,20 @@ import 'package:masjid/feature/recitation_form/data/remote/surah_local_service.d
 import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_form_cubit.dart';
 import 'package:masjid/feature/recitation_form/presentation/cubit/recitation_form_state.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/ayahs_recitation_tab.dart';
-import 'package:masjid/feature/recitation_form/presentation/widgets/notes_field.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/pages_recitation_tab.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/recent_recitations.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/recitation_form_header.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/recitation_type_tab_bar.dart';
-import 'package:masjid/feature/recitation_form/presentation/widgets/recited_date_field.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/surah_picker_bottom_sheet.dart';
 import 'package:masjid/feature/recitation_form/presentation/widgets/surah_recitation_tab.dart';
+import 'package:masjid/shared/ui/day_field.dart';
+import 'package:masjid/shared/ui/notes_field.dart';
 import 'package:masjid/shared/ui/rating_choice.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/format/arabic_format.dart';
 import 'package:masjid_core/widgets/app_button.dart';
+import 'package:masjid_core/widgets/app_card.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 import 'package:masjid_core/widgets/form_errors.dart';
 
 /// Records a recitation, or changes one.
@@ -107,6 +109,20 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
             listener: _onOutcome,
             builder: (context, state) => Column(
               children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.xs,
+                    AppSpacing.xs,
+                    AppSpacing.md,
+                    0,
+                  ),
+                  child: RecitationFormHeader(
+                    studentName: widget.args.studentName,
+                    points: widget.args.points,
+                    title: _isEdit ? 'تعديل التسميع' : 'تسجيل تسميع جديد',
+                    onClose: () => Navigator.pop(context),
+                  ),
+                ),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(AppSpacing.md),
@@ -140,13 +156,6 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        RecitationFormHeader(
-          studentName: widget.args.studentName,
-          points: widget.args.points,
-          title: _isEdit ? 'تعديل التسميع' : 'تسجيل تسميع جديد',
-          onClose: () => Navigator.pop(context),
-        ),
-        const SizedBox(height: AppSpacing.md),
         FormFailureBanner(
           failure: state.failure,
           visibleFields: state.visibleFields,
@@ -155,43 +164,51 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
         if (!_isEdit && UserSession.can('can_view_recitations'))
           RecentRecitations(
             studentId: widget.args.studentId,
+            chosen: state.selectedTab == RecitationFormTab.pages
+                ? state.pages
+                : null,
+            onFound: _cubit.suggestPages,
             onContinue: (pages) => _cubit
               ..changeTab(RecitationFormTab.pages)
               ..updatePages(pages),
           ),
-        RecitationTypeTabBar(
-          selectedTab: state.selectedTab,
-          onChanged: _cubit.changeTab,
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              RecitationTypeTabBar(
+                selectedTab: state.selectedTab,
+                onChanged: _cubit.changeTab,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              switch (state.selectedTab) {
+                RecitationFormTab.pages => PagesRecitationTab(
+                  range: state.pages,
+                  onChanged: _cubit.updatePages,
+                  errors: errors,
+                ),
+                RecitationFormTab.ayahs => AyahsRecitationTab(
+                  surah: state.surah,
+                  from: state.fromAyah,
+                  to: state.toAyah,
+                  onSurahTap: _pickSurah,
+                  onChanged: _cubit.updateAyahs,
+                  errors: errors,
+                ),
+                RecitationFormTab.surah => FieldErrorSlot(
+                  error: errors['surah_id'],
+                  child: SurahRecitationTab(
+                    selectedSurah: state.surah,
+                    onTap: _pickSurah,
+                  ),
+                ),
+              },
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
-        switch (state.selectedTab) {
-          RecitationFormTab.pages => PagesRecitationTab(
-            range: state.pages,
-            onChanged: _cubit.updatePages,
-            errors: errors,
-          ),
-          RecitationFormTab.ayahs => AyahsRecitationTab(
-            surah: state.surah,
-            from: state.fromAyah,
-            to: state.toAyah,
-            onSurahTap: _pickSurah,
-            onChanged: _cubit.updateAyahs,
-            errors: errors,
-          ),
-          RecitationFormTab.surah => FieldErrorSlot(
-            error: errors['surah_id'],
-            child: SurahRecitationTab(
-              selectedSurah: state.surah,
-              onTap: _pickSurah,
-            ),
-          ),
-        },
-        const SizedBox(height: AppSpacing.md),
-        FieldErrorSlot(
-          error: errors['recited_at'],
-          child: RecitedDateField(date: _date, onChanged: _onDate),
-        ),
-        const SizedBox(height: AppSpacing.md),
+        Text('التقييم', style: AppTextStyle.row(context)),
+        const SizedBox(height: AppSpacing.sm),
         FieldErrorSlot(
           error: errors['rating'],
           child: RatingChoice(
@@ -201,12 +218,25 @@ class _RecitationFormViewState extends State<_RecitationFormView> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        FieldErrorSlot(
-          error: errors['notes'],
-          child: NotesField(
-            controller: _notes,
-            onChanged: (_) => _cubit.fieldEdited('notes'),
-          ),
+        AppGroup(
+          children: [
+            GroupErrorSlot(
+              error: errors['recited_at'],
+              child: DayField(
+                label: 'تاريخ التسميع',
+                date: _date,
+                onChanged: _onDate,
+              ),
+            ),
+            GroupErrorSlot(
+              error: errors['notes'],
+              child: NotesField(
+                controller: _notes,
+                mustShow: errors['notes'] != null,
+                onChanged: (_) => _cubit.fieldEdited('notes'),
+              ),
+            ),
+          ],
         ),
       ],
     );
