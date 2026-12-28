@@ -13,6 +13,11 @@ class Routes {
   static const helperCircle = '/helper-circles/:circleId';
   static const attendanceSession = '/attendance-session/:sessionId';
 
+  /// Opens the attendance of a day, or begins it: what a reminder leads to.
+  static const takeAttendance = '/take-attendance/:circleId';
+  static String takeAttendancePath(int circleId, {String? date}) =>
+      '/take-attendance/$circleId${date == null ? '' : '?date=$date'}';
+
   // Helpers
   static String circleDetailsPath(int circleId, {String? tab}) =>
       '/my-circles/$circleId${tab == null ? '' : '?tab=$tab'}';

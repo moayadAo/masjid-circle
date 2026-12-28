@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:masjid/feature/notifications/data/model/app_notification.dart';
 
 /// A notification that reached the phone itself.
 ///
@@ -7,29 +6,18 @@ import 'package:masjid/feature/notifications/data/model/app_notification.dart';
 /// push can get lost.
 @immutable
 class PushMessage {
-  const PushMessage({this.title, this.target});
-
-  /// [data] holds text only. A summary of several has no student.
-  factory PushMessage.of({
-    String? title,
-    Map<String, dynamic> data = const {},
-  }) {
-    final studentId = int.tryParse('${data['student_id']}');
-    return PushMessage(
-      title: title,
-      target: studentId == null
-          ? null
-          : NotificationTarget(
-              kind: NotificationKind.parse(data['kind']),
-              studentId: studentId,
-            ),
-    );
-  }
+  const PushMessage({this.title, this.data = const {}});
 
   final String? title;
 
-  /// Null leads to the inbox.
-  final NotificationTarget? target;
+  /// Text only, as the server sent it. Each app reads its own target from it.
+  final Map<String, dynamic> data;
+
+  Object? get kind => data['kind'];
+
+  /// The number under [key], or null when there is none. A summary of several
+  /// has no student.
+  int? id(String key) => int.tryParse('${data[key]}');
 }
 
 /// The service that brings notifications to the phone.
@@ -37,6 +25,10 @@ abstract interface class PushSource {
   /// The address of this phone. Null without the user's permission, which is
   /// asked for once.
   Future<String?> token();
+
+  /// Whether the phone shows our notifications. Null when nobody was asked
+  /// yet, or when this build has none.
+  Future<bool?> allowed();
 
   /// The service gave this phone another address.
   Stream<String> get tokenChanges;
@@ -57,6 +49,8 @@ class NoPush implements PushSource {
 
   @override
   Future<String?> token() async => null;
+  @override
+  Future<bool?> allowed() async => null;
   @override
   Stream<String> get tokenChanges => const Stream.empty();
   @override

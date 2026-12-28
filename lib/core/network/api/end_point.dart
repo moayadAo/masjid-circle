@@ -37,6 +37,8 @@ class EndPoint {
       '$_v1/circles/$circleId/attendance-sessions';
   static const sessions = '$_v1/attendance-sessions';
   static String session(int id) => '$sessions/$id';
+  static String parentsNotice(int sessionId) =>
+      '$sessions/$sessionId/parents-notice';
   static String sessionRecords(int id) => '$sessions/$id/records';
   static String attendanceRecord(int id) => '$_v1/attendance-records/$id';
 

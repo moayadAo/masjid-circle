@@ -3,13 +3,15 @@ import 'package:flutter/foundation.dart';
 import 'package:masjid/core/network/api/end_point.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/notifications/data/model/app_notification.dart';
+import 'package:masjid/routing/route_access.dart';
 import 'package:masjid_core/app_info/app_info.dart';
 import 'package:masjid_core/error/failure.dart';
 import 'package:masjid_core/lists/pagination_model.dart';
 import 'package:masjid_core/network/api/api_consumer.dart';
+import 'package:masjid_core/push/push_registration.dart';
 
 /// The user's inbox on the server, and how many lines of it are unread.
-class NotificationsRepository {
+class NotificationsRepository implements PushAccount {
   NotificationsRepository({required this.api});
 
   final ApiConsumer api;
@@ -62,7 +64,14 @@ class NotificationsRepository {
   /// Another person's number must not stay on the bell.
   void clear() => _unread.value = 0;
 
+  @override
+  String? get session => UserSession.token;
+
+  @override
+  bool get wantsPush => RouteAccess.hasInbox(UserSession.access);
+
   /// This phone gets the user's notifications from now on.
+  @override
   Future<Either<Failure, Unit>> addDevice(String token) => _ask(() async {
     await api.post(
       EndPoint.devices,
@@ -71,6 +80,7 @@ class NotificationsRepository {
     return (unit, null);
   });
 
+  @override
   Future<Either<Failure, Unit>> removeDevice(String token) => _ask(() async {
     await api.delete(EndPoint.device(token));
     return (unit, null);

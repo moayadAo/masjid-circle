@@ -10,32 +10,13 @@ import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/local_db/local_store.dart';
 import 'package:masjid/core/sync/sync_engine.dart';
-import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid_core/network/api/api_consumer.dart';
 import 'package:masjid_core/network/api/dio_consumer.dart';
 import 'package:masjid_core/network/session_events.dart';
+import 'package:masjid_core/push/push_source.dart';
+import 'package:masjid_test/fake_push.dart';
 
 import 'harness.dart';
-
-/// Firebase, as far as the app sees it. No permission unless a test gives it.
-class FakePush implements PushSource {
-  String? address;
-  int forgotten = 0;
-  final tokens = StreamController<String>.broadcast();
-  final arriving = StreamController<PushMessage>.broadcast();
-  final pressed = StreamController<PushMessage>.broadcast();
-
-  @override
-  Future<String?> token() async => address;
-  @override
-  Stream<String> get tokenChanges => tokens.stream;
-  @override
-  Future<void> forgetToken() async => forgotten++;
-  @override
-  Stream<PushMessage> get received => arriving.stream;
-  @override
-  Stream<PushMessage> get opened => pressed.stream;
-}
 
 /// A phone with its own storage, a server, and a connection to switch off.
 class FakePhone {

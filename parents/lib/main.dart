@@ -5,6 +5,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:masjid_core/app_info/app_info.dart';
 import 'package:masjid_core/bloc_state/bloc_observer_app.dart';
 import 'package:masjid_core/env/app_env.dart';
+import 'package:masjid_core/push/firebase_push.dart';
+import 'package:masjid_core/push/push_env.dart';
 import 'package:masjid_core/storage/hive_helper.dart';
 import 'package:masjid_core/storage/token_store.dart';
 import 'package:masjid_parents/app.dart';
@@ -27,6 +29,7 @@ Future<void> main() async {
     settings: settings,
     vault: const SecureTokenStore(),
     deviceId: await deviceId(settings),
+    push: await FirebasePush.connect(PushEnv.current),
   );
   await getIt<GuardianSession>().init();
 

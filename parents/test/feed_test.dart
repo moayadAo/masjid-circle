@@ -6,6 +6,8 @@ import 'package:masjid_parents/feature/feed/data/feed_event.dart';
 import 'package:masjid_parents/feature/feed/data/feed_repository.dart';
 import 'package:masjid_parents/feature/feed/presentation/feed_cubit.dart';
 
+import 'package:masjid_parents/routing/routes.dart';
+
 import 'support/app.dart';
 
 void main() {
@@ -18,8 +20,11 @@ void main() {
     expect(
       [for (final e in events()) (e.text, e.day)],
       [
+        ('نشكر أنس الخطيب على اجتهاده في «حلقة النور».', '2026-12-24'),
         ('إضافة 10 نقاط، تعديل يدوي', '2026-12-24'),
+        ('سمّع صفحات 4 – 5، جيد جداً', '2026-12-24'),
         ('اختبار الجزء 30، جيد جداً', '2026-12-23'),
+        ('سمّع صفحات 1 – 3، ممتاز', '2026-12-23'),
         ('غائب في حلقة النور', '2026-12-22'),
       ],
     );
@@ -38,6 +43,32 @@ void main() {
     expect(
       (event.kind, event.text, event.day),
       (FeedKind.other, 'خبر جديد', null),
+    );
+  });
+
+  test('a message to all parents, and a corrected attendance', () {
+    final message = FeedEvent.fromJson(const {
+      'id': 1,
+      'type': 'announcement',
+      'type_label': 'رسالة من المسجد',
+      'student': null,
+      'payload': {'title': 'عطلة', 'body': 'لا دوام غدًا.'},
+    });
+    expect(
+      (message.title, message.text, message.childId),
+      ('عطلة', 'لا دوام غدًا.', null),
+    );
+    expect(Routes.event(message.kind, message.childId), isNull);
+    final corrected = FeedEvent.fromJson(const {
+      'id': 2,
+      'type': 'attendance_corrected',
+      'student': {'id': 1, 'name': 'أنس'},
+      'payload': {'status_label': 'حاضر', 'circle': 'حلقة النور'},
+    });
+    expect(corrected.text, 'صُحّح الحضور: حاضر في حلقة النور');
+    expect(
+      Routes.event(corrected.kind, corrected.childId),
+      '/child/1?tab=attendance',
     );
   });
 
@@ -74,14 +105,14 @@ void main() {
     int unread() => getIt<FeedRepository>().unread.value;
 
     test('one event tells the server once', () async {
-      expect(unread(), 3);
+      expect(unread(), 6);
       final event = cubit.state.items!.first;
       await cubit.read(event);
       await cubit.read(event);
-      expect(read(), [true, false, false]);
-      expect(unread(), 2);
+      expect(read(), [true, ...List.filled(5, false)]);
+      expect(unread(), 5);
       expect(
-        phone.paths.where((p) => p == EndPoint.readEvent(3)),
+        phone.paths.where((p) => p == EndPoint.readEvent(6)),
         hasLength(1),
       );
     });
@@ -90,26 +121,26 @@ void main() {
       phone.server.answer = except('/read', offline);
       await cubit.read(cubit.state.items!.first);
       await cubit.refresh();
-      expect(read(), [false, false, false]);
-      expect(unread(), 3);
+      expect(read(), List.filled(6, false));
+      expect(unread(), 6);
     });
 
     test('all of them', () async {
       expect(await cubit.readAll(), isNull);
-      expect(read(), [true, true, true]);
+      expect(read(), List.filled(6, true));
       expect(unread(), 0);
     });
 
     test('all of them, refused', () async {
       phone.server.answer = except('/read-all', offline);
       expect(await cubit.readAll(), isNotNull);
-      expect(read(), [false, false, false]);
+      expect(read(), List.filled(6, false));
     });
 
     test('an event that was corrected later is news again', () async {
       await cubit.read(cubit.state.items!.first);
       await cubit.refresh();
-      expect(read(), [false, false, false]);
+      expect(read(), List.filled(6, false));
     });
   });
 
@@ -119,7 +150,7 @@ void main() {
     final phone = ParentPhone();
     await phone.signIn();
     await openApp(tester);
-    expect(find.text('3'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
     await press(tester, 'المستجدات');
     await press(tester, 'غائب في حلقة النور');
     expect(phone.paths, contains(EndPoint.readEvent(1)));

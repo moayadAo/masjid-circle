@@ -8,6 +8,7 @@ import 'package:masjid_parents/feature/children/widgets/children_tab.dart';
 import 'package:masjid_parents/feature/feed/data/feed_repository.dart';
 import 'package:masjid_parents/feature/feed/presentation/feed_cubit.dart';
 import 'package:masjid_parents/feature/feed/widgets/feed_tab.dart';
+import 'package:masjid_parents/feature/home/home_tab.dart';
 import 'package:masjid_parents/feature/settings/presentation/settings_tab.dart';
 
 class HomePage extends StatefulWidget {
@@ -18,21 +19,26 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  static const _titles = ['أبنائي', 'المستجدات', 'الإعدادات'];
-  static const _feedTab = 1;
-
+  final HomeTabs _tabs = getIt();
   final _feed = FeedCubit(getIt());
-  int _tab = 0;
 
-  void _choose(int tab) {
-    if (tab == _feedTab) {
+  @override
+  void initState() {
+    super.initState();
+    _tabs.addListener(_onTab);
+    if (_tabs.value == HomeTab.news) _onTab();
+  }
+
+  void _onTab() {
+    if (_tabs.value == HomeTab.news) {
       unawaited(_feed.state.items == null ? _feed.load() : _feed.refresh());
     }
-    setState(() => _tab = tab);
+    setState(() {});
   }
 
   @override
   void dispose() {
+    _tabs.removeListener(_onTab);
     unawaited(_feed.close());
     super.dispose();
   }
@@ -41,34 +47,34 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) => BlocProvider.value(
     value: _feed,
     child: PopScope(
-      canPop: _tab == 0,
+      canPop: _tabs.value == HomeTab.children,
       onPopInvokedWithResult: (left, _) {
-        if (!left) _choose(0);
+        if (!left) _tabs.value = HomeTab.children;
       },
       child: Scaffold(
-        appBar: PageAppBar(title: _titles[_tab]),
+        appBar: PageAppBar(title: _tabs.value.label),
         body: IndexedStack(
-          index: _tab,
+          index: _tabs.value.index,
           children: const [ChildrenTab(), FeedTab(), SettingsTab()],
         ),
         bottomNavigationBar: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: _choose,
+          selectedIndex: _tabs.value.index,
+          onDestinationSelected: (i) => _tabs.value = HomeTab.values[i],
           destinations: [
             NavigationDestination(
               icon: const Icon(Icons.people_outline_rounded),
               selectedIcon: const Icon(Icons.people_rounded),
-              label: _titles[0],
+              label: HomeTab.children.label,
             ),
             NavigationDestination(
               icon: const _UnreadBadge(Icons.notifications_outlined),
               selectedIcon: const _UnreadBadge(Icons.notifications_rounded),
-              label: _titles[1],
+              label: HomeTab.news.label,
             ),
             NavigationDestination(
               icon: const Icon(Icons.settings_outlined),
               selectedIcon: const Icon(Icons.settings_rounded),
-              label: _titles[2],
+              label: HomeTab.settings.label,
             ),
           ],
         ),

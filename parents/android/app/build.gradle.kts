@@ -1,4 +1,5 @@
 import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -14,6 +15,11 @@ val dartDefines: Map<String, String> =
         .map { String(Base64.getDecoder().decode(it)) }
         .associate { it.substringBefore("=") to it.substringAfter("=", "") }
 val isProduction = (dartDefines["APP_ENV"] ?: "production") == "production"
+
+// The key the stores know this app by. See docs/RELEASE.md. Never in the repository.
+val uploadKey = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.reader()?.use { load(it) }
+}
 
 android {
     namespace = "com.alzahraa.masjid_parents"
@@ -36,13 +42,35 @@ android {
         // A test build is a separate app, installed next to the real one.
         manifestPlaceholders["appLabel"] = if (isProduction) "أثر الأهالي" else "أثر الأهالي تجريبي"
         if (!isProduction) applicationIdSuffix = ".${dartDefines["APP_ENV"]}"
+
+        // What `google-services.json` would add. Android reads it to show a
+        // notification while the app is closed, before any Dart code runs.
+        mapOf(
+            "project_id" to "FIREBASE_PROJECT_ID",
+            "gcm_defaultSenderId" to "FIREBASE_SENDER_ID",
+            "google_api_key" to "FIREBASE_ANDROID_API_KEY",
+            "google_app_id" to "FIREBASE_ANDROID_APP_ID",
+        ).forEach { (resource, setting) ->
+            dartDefines[setting]?.takeIf { it.isNotBlank() }?.let { resValue("string", resource, it) }
+        }
+    }
+
+    signingConfigs {
+        if (uploadKey.isNotEmpty()) {
+            create("upload") {
+                storeFile = file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key a release still builds, for trying it on a phone.
+            // The stores refuse one signed with the debug key.
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 }

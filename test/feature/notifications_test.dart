@@ -5,13 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid/core/access/access_context.dart';
 import 'package:masjid/core/di/service_locator.dart';
-import 'package:masjid/core/env/push_env.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/notifications/data/model/app_notification.dart';
 import 'package:masjid/feature/notifications/data/notifications_repository.dart';
-import 'package:masjid/feature/notifications/data/push/firebase_push.dart';
-import 'package:masjid/feature/notifications/data/push/push_registration.dart';
-import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid/feature/notifications/presentation/cubit/notifications_cubit.dart';
 import 'package:masjid/feature/notifications/presentation/pages/notifications_page.dart';
 import 'package:masjid/feature/notifications/widgets/notification_bell.dart';
@@ -19,6 +15,10 @@ import 'package:masjid/feature/notifications/widgets/notification_card.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid/routing/routes.dart';
 import 'package:masjid_core/error/failure.dart';
+import 'package:masjid_core/push/firebase_push.dart';
+import 'package:masjid_core/push/push_env.dart';
+import 'package:masjid_core/push/push_registration.dart';
+import 'package:masjid_core/push/push_source.dart';
 
 import '../support/harness.dart';
 import '../support/offline.dart';
@@ -74,7 +74,7 @@ void main() {
         ('recitation', _access(profile: false), null),
       ]) {
         final n = AppNotification.fromJson({...row(0), 'kind': kind});
-        expect(n.target?.locationFor(access), location, reason: kind);
+        expect(n.target.locationFor(access), location, reason: kind);
       }
     });
 
@@ -86,22 +86,42 @@ void main() {
         'body': 'نص',
         'data': {'kind': 'news'},
       });
-      expect(
-        (n.kind, n.target, n.title),
-        (NotificationKind.other, null, 'خبر'),
-      );
+      expect(n.kind, NotificationKind.other);
+      expect(n.title, 'خبر');
+      expect(n.target.locationFor(_access()), isNull);
     });
 
     test('a push carries text only', () {
-      final one = PushMessage.of(
-        data: const {'kind': 'awqaf_exam', 'student_id': '7'},
+      for (final (data, location) in const [
+        ({'kind': 'awqaf_exam', 'student_id': '7'}, '/student/7/exams'),
+        ({'kind': 'summary', 'count': '4'}, null),
+        ({'kind': 'announcement', 'notification_id': 'x'}, null),
+        (
+          {'kind': 'attendance_reminder', 'circle_id': '1'},
+          '/take-attendance/1',
+        ),
+        (
+          {
+            'kind': 'attendance_reminder',
+            'circle_id': '1',
+            'date': '2026-12-23',
+          },
+          '/take-attendance/1?date=2026-12-23',
+        ),
+        ({'kind': 'circle_assigned', 'circle_id': '1'}, '/my-circles'),
+        ({'kind': 'helper_granted'}, '/my-circles'),
+      ]) {
+        final target = NotificationTarget.ofPush(PushMessage(data: data));
+        expect(target.locationFor(_access()), location, reason: '$data');
+      }
+    });
+
+    test('a reminder leads nowhere for someone who takes no attendance', () {
+      const target = NotificationTarget(
+        kind: NotificationKind.attendanceReminder,
+        circleId: 1,
       );
-      expect(one.target?.studentId, 7);
-      expect(one.target?.kind, NotificationKind.awqafExam);
-      final many = PushMessage.of(
-        data: const {'kind': 'summary', 'count': '4'},
-      );
-      expect(many.target, isNull);
+      expect(target.locationFor(examinerAccess), isNull);
     });
 
     test('the inbox needs its permission', () {
@@ -115,12 +135,12 @@ void main() {
 
     test('every answer brings the number of unread ones', () async {
       await repository().inbox(page: 1);
-      expect(repository().unread.value, 3);
+      expect(repository().unread.value, 4);
       await repository().read('x');
-      expect(repository().unread.value, 2);
+      expect(repository().unread.value, 3);
       phone.offline = true;
       await repository().refreshUnread();
-      expect(repository().unread.value, 2, reason: 'not known is not zero');
+      expect(repository().unread.value, 3, reason: 'not known is not zero');
       phone.offline = false;
       await repository().readAll();
       expect(repository().unread.value, 0);
@@ -317,7 +337,7 @@ void main() {
       final cards = tester.widgetList<NotificationCard>(
         find.byType(NotificationCard),
       );
-      expect(cards.map((c) => c.onTap != null), [false, true, true]);
+      expect(cards.map((c) => c.onTap != null), [false, true, true, true]);
       expect(find.textContaining('حُذف السجل'), findsOneWidget);
       await stop(tester);
     });

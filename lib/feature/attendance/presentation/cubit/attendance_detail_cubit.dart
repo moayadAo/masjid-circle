@@ -72,6 +72,11 @@ class AttendanceDetailCubit extends Cubit<AttendanceDetailState> {
 
     emit(AttendanceDetailState(step: AttendanceStep.saving, session: session));
     final outcome = await repository.save(session, original);
+    final notice =
+        outcome is SaveApplied &&
+            session.countOf('absent') + session.countOf('late') > 0
+        ? await repository.noticeAfterSave(localId)
+        : null;
     if (isClosed) return;
     emit(
       AttendanceDetailState(
@@ -81,6 +86,7 @@ class AttendanceDetailCubit extends Cubit<AttendanceDetailState> {
             : AttendanceStep.saved,
         session: session,
         outcome: outcome,
+        parentsNotice: notice,
       ),
     );
   }

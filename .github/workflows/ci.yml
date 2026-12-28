@@ -75,6 +75,8 @@ jobs:
           --dart-define=FIREBASE_ANDROID_APP_ID=1:1:android:1
           --dart-define=FIREBASE_ANDROID_API_KEY=check
           --dart-define=FIREBASE_SENDER_ID=1
+      # What Google Play would refuse: SDK, 16 KB pages, permissions.
+      - run: python3 ${{ github.workspace }}/tool/check_apk.py build/app/outputs/flutter-apk/app-debug.apk
 
   test:
     runs-on: ubuntu-latest

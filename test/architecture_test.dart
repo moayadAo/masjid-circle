@@ -10,14 +10,8 @@ void main() {
 
   final find = Source().find;
 
-  test('only one file knows Firebase', () {
-    expect(
-      find(
-        RegExp('package:firebase_'),
-        allowed: ['lib/feature/notifications/data/push/firebase_push.dart'],
-      ),
-      isEmpty,
-    );
+  test('only masjid_core knows Firebase', () {
+    expect(find(RegExp('package:firebase_')), isEmpty);
   });
 
   test('saves leave the phone through the sync engine only', () {

@@ -1,0 +1,12 @@
+{
+  "data": {
+    "action": [
+      "لا يوجد إشعار ينتظر الإرسال لهذه الجلسة."
+    ]
+  },
+  "status": false,
+  "message": "لا يوجد إشعار ينتظر الإرسال لهذه الجلسة.",
+  "code": 409,
+  "meta": [],
+  "error_code": "parents_notice_unavailable"
+}

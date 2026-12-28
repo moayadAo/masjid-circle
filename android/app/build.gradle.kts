@@ -1,4 +1,5 @@
 import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -15,6 +16,11 @@ val dartDefines: Map<String, String> =
         .map { String(Base64.getDecoder().decode(it)) }
         .associate { it.substringBefore("=") to it.substringAfter("=", "") }
 val isProduction = (dartDefines["APP_ENV"] ?: "production") == "production"
+
+// The key the stores know this app by. See docs/RELEASE.md. Never in the repository.
+val uploadKey = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.reader()?.use { load(it) }
+}
 
 android {
     namespace = "com.alzahraa.masjidteachers"
@@ -54,11 +60,22 @@ android {
         }
     }
 
+    signingConfigs {
+        if (uploadKey.isNotEmpty()) {
+            create("upload") {
+                storeFile = file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key a release still builds, for trying it on a phone.
+            // The stores refuse one signed with the debug key.
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 }

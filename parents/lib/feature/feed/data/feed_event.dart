@@ -2,16 +2,32 @@ import 'package:flutter/foundation.dart';
 import 'package:masjid_core/format/arabic_format.dart';
 import 'package:masjid_core/format/json_num.dart';
 
-enum FeedKind { absence, late, exam, points, other }
+/// What happened. One added later still shows its text.
+enum FeedKind {
+  absence('absence'),
+  late('late'),
+  attendanceCorrected('attendance_corrected'),
+  recitation('recitation'),
+  exam('exam_result'),
+  points('points_manual'),
+  announcement('announcement'),
+  other('');
 
-/// Something that happened to a child.
+  const FeedKind(this.code);
+  final String code;
+
+  static FeedKind parse(Object? code) =>
+      values.firstWhere((k) => k.code == code, orElse: () => other);
+}
+
+/// Something that happened to a child, or a message from the mosque.
 @immutable
 class FeedEvent {
   const FeedEvent({
     required this.id,
     required this.kind,
     required this.childId,
-    required this.childName,
+    required this.title,
     required this.text,
     required this.day,
     required this.isRead,
@@ -20,21 +36,18 @@ class FeedEvent {
   factory FeedEvent.fromJson(Map<String, dynamic> json) {
     final payload = json['payload'];
     final details = payload is Map ? payload : const <Object?, Object?>{};
-    final kind = switch (json['type']) {
-      'absence' => FeedKind.absence,
-      'late' => FeedKind.late,
-      'exam_result' => FeedKind.exam,
-      'points_manual' => FeedKind.points,
-      _ => FeedKind.other,
-    };
+    final kind = FeedKind.parse(json['type']);
+    final label = json['type_label'] as String? ?? '';
     final child = json['student'] as Map? ?? const {};
     final time = DateTime.tryParse(json['occurred_at'] as String? ?? '');
     return FeedEvent(
       id: asInt(json['id']),
       kind: kind,
-      childId: asInt(child['id']),
-      childName: child['name'] as String? ?? '',
-      text: _text(kind, json['type_label'] as String? ?? '', details),
+      childId: child['id'] as int?,
+      title: kind == FeedKind.announcement
+          ? details['title'] as String? ?? label
+          : child['name'] as String? ?? label,
+      text: _text(kind, label, details),
       // The day of the lesson or exam. Points have only a moment.
       day:
           details['date'] as String? ??
@@ -45,8 +58,12 @@ class FeedEvent {
 
   final int id;
   final FeedKind kind;
-  final int childId;
-  final String childName;
+
+  /// Null for a message to all parents.
+  final int? childId;
+
+  /// The child, or what a message is about.
+  final String title;
   final String text;
 
   /// `yyyy-MM-dd`
@@ -57,7 +74,7 @@ class FeedEvent {
     id: id,
     kind: kind,
     childId: childId,
-    childName: childName,
+    title: title,
     text: text,
     day: day,
     isRead: true,
@@ -74,6 +91,20 @@ class FeedEvent {
           details['status_label'] ?? label,
           if (details['circle'] case final String circle) 'في $circle',
         ].join(' ');
+      case FeedKind.attendanceCorrected:
+        return [
+          'صُحّح الحضور:',
+          details['status_label'] ?? label,
+          if (details['circle'] case final String circle) 'في $circle',
+        ].join(' ');
+      case FeedKind.recitation:
+        final pages = details['recitation_type'] == 'pages';
+        return [
+          'سمّع ${pages ? 'صفحات ' : ''}${details['range_label'] ?? ''}'.trim(),
+          ?details['rating_label'],
+        ].join('، ');
+      case FeedKind.announcement:
+        return details['body'] as String? ?? '';
       case FeedKind.exam:
         final score = details['score'];
         final outOf = details['max_score'];

@@ -8,15 +8,16 @@ import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/data_source/remote/auth_service.dart';
 import 'package:masjid/feature/auth/session/session_coordinator.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
+import 'package:masjid/feature/notifications/data/model/app_notification.dart';
 import 'package:masjid/feature/notifications/data/notifications_repository.dart';
-import 'package:masjid/feature/notifications/data/push/push_opener.dart';
-import 'package:masjid/feature/notifications/data/push/push_registration.dart';
-import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid_core/design_app/app_toast/app_toast.dart';
 import 'package:masjid_core/format/arabic_format.dart';
 import 'package:masjid_core/network/session_events.dart';
+import 'package:masjid_core/push/push_opener.dart';
+import 'package:masjid_core/push/push_registration.dart';
+import 'package:masjid_core/push/push_source.dart';
 
 /// Connects the session to the app: the [SessionCoordinator] to its router and
 /// toasts, what waits to be sent to sign-in, to the app coming back and to the
@@ -51,8 +52,15 @@ class _SessionGuardState extends State<SessionGuard> {
   final _notifications = getIt<NotificationsRepository>();
   final _push = getIt<PushRegistration>();
   late final _opener = PushOpener(
-    currentRoute: () => AppRouter.currentRoute,
-    open: AppRouter.router.push,
+    mayOpen: () => switch (AppRouter.currentRoute) {
+      null || Routes.splash => null,
+      Routes.login || Routes.noAccess => false,
+      _ => true,
+    },
+    open: (message) => AppRouter.openNotified(
+      NotificationTarget.ofPush(message).locationFor(UserSession.access) ??
+          Routes.notifications,
+    ),
   );
   late final List<StreamSubscription<PushMessage>> _pushes = [
     _push.source.opened.listen(_opener.onOpened),

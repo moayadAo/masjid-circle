@@ -5,10 +5,12 @@ import 'package:masjid_parents/app.dart';
 import 'package:masjid_parents/core/di.dart';
 import 'package:masjid_parents/core/guardian_session.dart';
 import 'package:masjid_parents/feature/account/data/guardian.dart';
+import 'package:masjid_test/fake_push.dart';
 import 'package:masjid_test/fake_server.dart';
 import 'package:masjid_test/fake_storage.dart';
 import 'package:masjid_test/settle.dart';
 
+export 'package:masjid_test/fake_push.dart';
 export 'package:masjid_test/fake_server.dart';
 export 'package:masjid_test/fake_storage.dart';
 export 'package:masjid_test/settle.dart';
@@ -26,12 +28,21 @@ class ParentPhone {
       vault: vault,
       deviceId: 'phone-1',
       now: () => today,
+      push: push,
+      openPage: (page) async {
+        opened.add(page);
+        return true;
+      },
       dio: Dio()..httpClientAdapter = server,
     );
     addTearDown(getIt.reset);
   }
 
   final FakeServer server;
+  final push = FakePush();
+
+  /// Pages opened in the browser.
+  final opened = <Uri>[];
   final settings = FakeHive();
   final vault = FakeTokens();
 
@@ -66,7 +77,12 @@ Future<ResponseBody> recorded(RequestOptions request) async {
     '/feed': 'feed',
     '/read': 'event_read',
     '/read-all': 'events_read',
+    '/devices': 'device_added',
+    '/notification-preferences': 'preferences',
+    '/delete-account': 'account_deleted',
   };
+  if (request.path.contains('/devices/')) return ok('device_removed');
+  if (request.method == 'PUT') return ok('preferences_saved');
   for (final MapEntry(key: end, value: name) in byEnd.entries) {
     if (request.path.endsWith(end)) return ok(name);
   }

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:masjid_core/error/failure.dart';
 import 'package:masjid_core/network/api/api_consumer.dart';
+import 'package:masjid_core/push/push_registration.dart';
 import 'package:masjid_parents/core/end_point.dart';
 import 'package:masjid_parents/core/guardian_session.dart';
 import 'package:masjid_parents/feature/account/data/guardian.dart';
@@ -8,10 +9,15 @@ import 'package:masjid_parents/feature/children/data/child.dart';
 
 /// Signing up, in and out, and linking children to the account.
 class AccountRepository {
-  AccountRepository({required this.api, required this.session});
+  AccountRepository({
+    required this.api,
+    required this.session,
+    required this.push,
+  });
 
   final ApiConsumer api;
   final GuardianSession session;
+  final PushRegistration push;
 
   Future<Either<Failure, Unit>> register({
     required String code,
@@ -53,9 +59,18 @@ class AccountRepository {
 
   /// Without a connection too: what counts is that this phone forgets.
   Future<void> logout() async {
+    await push.remove();
     await _try(() => api.post(EndPoint.logout));
     await session.end();
   }
+
+  /// For good. The server forgets this phone together with the account.
+  Future<Either<Failure, Unit>> delete({required String password}) =>
+      _try(() async {
+        await api.post(EndPoint.deleteAccount, data: {'password': password});
+        await session.end();
+        return unit;
+      });
 
   Future<Either<Failure, Unit>> _start(
     String path,

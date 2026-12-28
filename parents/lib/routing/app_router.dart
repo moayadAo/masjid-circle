@@ -1,12 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:masjid_parents/core/guardian_session.dart';
 import 'package:masjid_parents/feature/account/presentation/blocked_page.dart';
+import 'package:masjid_parents/feature/account/presentation/delete_account_page.dart';
 import 'package:masjid_parents/feature/account/presentation/link_page.dart';
 import 'package:masjid_parents/feature/account/presentation/login_page.dart';
 import 'package:masjid_parents/feature/account/presentation/register_page.dart';
 import 'package:masjid_parents/feature/children/presentation/child_page.dart';
 import 'package:masjid_parents/feature/children/presentation/child_tab.dart';
 import 'package:masjid_parents/feature/home/home_page.dart';
+import 'package:masjid_parents/feature/settings/presentation/notification_settings_page.dart';
 import 'package:masjid_parents/routing/routes.dart';
 
 GoRouter buildRouter(GuardianSession session) => GoRouter(
@@ -26,6 +28,14 @@ GoRouter buildRouter(GuardianSession session) => GoRouter(
     GoRoute(
       path: Routes.link,
       builder: (_, state) => LinkPage(code: _codeIn(state.uri)),
+    ),
+    GoRoute(
+      path: Routes.deleteAccount,
+      builder: (_, _) => const DeleteAccountPage(),
+    ),
+    GoRoute(
+      path: Routes.notificationSettings,
+      builder: (_, _) => const NotificationSettingsPage(),
     ),
     GoRoute(path: Routes.blocked, builder: (_, _) => const BlockedPage()),
     GoRoute(

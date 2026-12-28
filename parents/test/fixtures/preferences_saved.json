@@ -1,0 +1,12 @@
+{
+  "data": {
+    "attendance": true,
+    "recitations": false,
+    "exams": true,
+    "points": false
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

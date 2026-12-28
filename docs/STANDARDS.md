@@ -29,9 +29,13 @@ Some older features use `data_source/` in place of `data/`. New code uses `data/
 
 A call goes one way: **page → cubit → service or repository → server or local database**. A page never calls a service. A cubit never touches a widget or `BuildContext`.
 
+### Notifications on the phone
+
+`masjid_core/push/` is the only place that knows Firebase. An app tells it who is signed in (`PushAccount`) and where a pressed notification leads. The text comes from the server; a kind added later opens the inbox or the news. Nobody is asked for permission before signing in.
+
 ### The parents' app
 
-The same rules, on a smaller app: it only reads, and nothing is kept on the phone but the session. So it has no sync, no drafts and no `RouteAccess`.
+The same rules, on a smaller app: apart from the account and what rings, it only reads, and nothing is kept on the phone but the session. So it has no sync, no drafts and no `RouteAccess`.
 
 - `GuardianSession` says who is signed in. The router listens to it, so no page sends anyone to sign-in or away from it. `redirectFor` decides who sees which page, and what a link card opens.
 - Everything about a child goes through `ChildrenRepository`. A 404 there means that the child was unlinked: the list loads again and `AppGuard` says so.
@@ -67,6 +71,7 @@ The same rules, on a smaller app: it only reads, and nothing is kept on the phon
 | Attendance, recitations | The copy at once, then the server's pages | `SyncEngine.save` |
 | Juz exams | The server | `SyncEngine.save` |
 | Notifications | The server. A push only says that there is something | The server only |
+| What parents are told about an absence | The server | The server only: without a connection it goes on by itself |
 | Problem reports | The server | `BugReportsRepository`, with a draft in `Drafts` |
 | Rewards, deductions, reports, students of other circles | The server only | The server only, with a `SubmissionKey` |
 

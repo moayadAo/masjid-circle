@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:masjid/core/diagnostics/diagnostics.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
+import 'package:masjid/feature/attendance/presentation/pages/take_attendance_page.dart';
 import 'package:masjid/feature/auth/presentation/pages/login_page.dart';
 import 'package:masjid/feature/auth/presentation/pages/no_access_page.dart';
 import 'package:masjid/feature/bug_report/presentation/pages/bug_report_page.dart';
@@ -210,6 +213,18 @@ class AppRouter {
         },
       ),
 
+      GoRoute(
+        path: Routes.takeAttendance,
+        name: Routes.takeAttendance,
+        pageBuilder: (ctx, state) => _fade(
+          state,
+          TakeAttendancePage(
+            circleId: int.parse(state.pathParameters['circleId']!),
+            date: state.uri.queryParameters['date'],
+          ),
+        ),
+      ),
+
       // ── Assistant ────────────────────────────────────────────
       GoRoute(
         path: Routes.generalRecitation,
@@ -236,6 +251,13 @@ class AppRouter {
         const ErrorPage(message: 'حدث خطأ أثناء التنقل'),
     debugLogDiagnostics: kDebugMode,
   );
+
+  /// Opens what a notification leads to. The home screen is gone back to, not
+  /// put on top of itself.
+  static void openNotified(String location, {Object? extra}) {
+    if (location == Routes.myCircles) return router.go(location);
+    unawaited(router.push(location, extra: extra));
+  }
 
   /// Tells [diagnostics] which screen is open, except those for reporting:
   /// a report is about the screen the user came from.

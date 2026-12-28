@@ -1,16 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/access/access_builder.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/core/widgets/save_feedback.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/parents_notice.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_cubit.dart';
 import 'package:masjid/feature/attendance/presentation/cubit/attendance_detail_state.dart';
+import 'package:masjid/feature/attendance/presentation/cubit/parents_notice_cubit.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_bottom_bar.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_header_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_record_row_widget.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_session_page_shimmer.dart';
 import 'package:masjid/feature/attendance/widgets/attendance_share/attendance_share_button.dart';
+import 'package:masjid/feature/attendance/widgets/parents_notice_card.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/widgets/confirm_dialog.dart';
@@ -40,7 +45,12 @@ class _AttendanceView extends StatelessWidget {
   void _onState(BuildContext context, AttendanceDetailState state) {
     final outcome = state.outcome;
     if (outcome != null) {
-      showSaveOutcome(context, outcome, saved: 'تم حفظ سجل الحضور');
+      final notice = state.parentsNotice;
+      if (notice != null && notice.isShown) {
+        _sayNotice(Overlay.of(context), notice);
+      } else {
+        showSaveOutcome(context, outcome, saved: 'تم حفظ سجل الحضور');
+      }
       if (state.step == AttendanceStep.ready) {
         final message = outcome.refusalMessage;
         if (message != null) AppToast.error(context, message);
@@ -50,6 +60,34 @@ class _AttendanceView extends StatelessWidget {
         state.step == AttendanceStep.discarded) {
       context.pop();
     }
+  }
+
+  /// Saved, and what follows from it. Stopping it is one press away for as
+  /// long as the message is there, and on this page after that.
+  void _sayNotice(OverlayState overlay, ParentsNotice notice) {
+    final cubit = ParentsNoticeCubit(repository: getIt(), notice: notice);
+    final text = 'حُفظ الحضور. ${notice.text(cubit.now())}';
+    if (notice.state != ParentsNoticeState.scheduled) {
+      unawaited(cubit.close());
+      return AppToast.successOn(overlay, text);
+    }
+    AppToast.infoOn(
+      overlay,
+      text,
+      action: (
+        label: 'لا ترسل',
+        onPressed: () async {
+          await cubit.change(ParentsNoticeAction.hold);
+          final failure = cubit.state.failure;
+          if (overlay.mounted) {
+            failure == null
+                ? AppToast.infoOn(overlay, cubit.state.notice.text(cubit.now()))
+                : AppToast.warningOn(overlay, failure.message);
+          }
+          await cubit.close();
+        },
+      ),
+    );
   }
 
   Future<void> _leave(BuildContext context) async {
@@ -189,6 +227,17 @@ class _Marks extends StatelessWidget {
           session: session,
           onAllPresent: canEdit && !saving ? () => _allPresent(context) : null,
         ),
+        if (session.parentsNotice case final told?
+            when notice == null && told.isShown)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.md,
+            ),
+            child: ParentsNoticeCard(notice: told, canChange: canEdit),
+          ),
         if (notice != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),

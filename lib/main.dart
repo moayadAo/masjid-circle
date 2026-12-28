@@ -7,14 +7,14 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:masjid/app.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/diagnostics/diagnostics.dart';
-import 'package:masjid/core/env/push_env.dart';
 import 'package:masjid/core/user_session/user_session.dart';
-import 'package:masjid/feature/notifications/data/push/firebase_push.dart';
-import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid_core/app_info/app_info.dart';
 import 'package:masjid_core/bloc_state/bloc_observer_app.dart';
 import 'package:masjid_core/env/app_env.dart';
+import 'package:masjid_core/push/firebase_push.dart';
+import 'package:masjid_core/push/push_env.dart';
+import 'package:masjid_core/push/push_source.dart';
 
 Future<void> main() async {
   final problem = AppEnv.problem;

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/core/sync/snapshot.dart';
 import 'package:masjid/core/sync/sync_status.dart';
+import 'package:masjid/feature/attendance/data/parents_notice.dart';
 import 'package:masjid_core/format/arabic_sort.dart';
 
 /// One student in a session.
@@ -62,6 +63,7 @@ class AttendanceSessionModel {
     this.records = const [],
     this.isDraft = false,
     this.sync = SyncMark.synced,
+    this.parentsNotice,
   });
 
   factory AttendanceSessionModel.fromJson(Map<String, dynamic> json) {
@@ -78,6 +80,7 @@ class AttendanceSessionModel {
         for (final record in json['records'] as List? ?? const [])
           AttendanceRecordModel.fromJson(record as Map<String, dynamic>),
       ],
+      parentsNotice: ParentsNotice.from(json['parents_notice'], sessionId: id),
     );
   }
 
@@ -98,6 +101,9 @@ class AttendanceSessionModel {
   /// Being marked on this phone and not saved yet.
   final bool isDraft;
   final SyncMark sync;
+
+  /// Null when it did not come from the server just now.
+  final ParentsNotice? parentsNotice;
 
   bool get isLocked => status == 'locked';
 
@@ -125,6 +131,7 @@ class AttendanceSessionModel {
     records: records ?? this.records,
     isDraft: isDraft,
     sync: sync ?? this.sync,
+    parentsNotice: parentsNotice,
   );
 
   /// The records whose mark or note is not the same as in [original].

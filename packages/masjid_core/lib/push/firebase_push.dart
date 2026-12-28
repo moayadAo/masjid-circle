@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:masjid/core/env/push_env.dart';
-import 'package:masjid/feature/notifications/data/push/push_source.dart';
+import 'package:masjid_core/push/push_env.dart';
+import 'package:masjid_core/push/push_source.dart';
 
 // The server sends to an FCM token. What replaces the token here is another
 // kind of address: `register()` gives an installation id, and turning it on
@@ -49,6 +49,20 @@ class FirebasePush implements PushSource {
   }
 
   @override
+  Future<bool?> allowed() async {
+    try {
+      final settings = await _messaging.getNotificationSettings();
+      return switch (settings.authorizationStatus) {
+        AuthorizationStatus.denied => false,
+        AuthorizationStatus.notDetermined => null,
+        _ => true,
+      };
+    } on FirebaseException {
+      return null;
+    }
+  }
+
+  @override
   Stream<String> get tokenChanges => _messaging.onTokenRefresh;
 
   @override
@@ -71,5 +85,5 @@ class FirebasePush implements PushSource {
   }
 
   static PushMessage _read(RemoteMessage message) =>
-      PushMessage.of(title: message.notification?.title, data: message.data);
+      PushMessage(title: message.notification?.title, data: message.data);
 }
