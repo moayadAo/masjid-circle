@@ -24,7 +24,8 @@ void main() {
 
     await tester.enterText(field, 'أنس');
     await tester.testTextInput.receiveAction(TextInputAction.search);
-    expect((names, codes), (['أنس'], isEmpty));
+    expect(names, ['أنس']);
+    expect(codes, isEmpty);
 
     await tester.enterText(field, 'stu-anas0001 ');
     expect(names, ['أنس'], reason: 'half a code is not a name');
