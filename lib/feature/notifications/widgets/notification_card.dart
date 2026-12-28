@@ -44,6 +44,13 @@ class NotificationCard extends StatelessWidget {
                     NotificationKind.recitation => Icons.menu_book_outlined,
                     NotificationKind.juzExam ||
                     NotificationKind.awqafExam => Icons.quiz_outlined,
+                    NotificationKind.attendanceReminder =>
+                      Icons.fact_check_outlined,
+                    NotificationKind.circleAssigned => Icons.groups_outlined,
+                    NotificationKind.helperGranted =>
+                      Icons.volunteer_activism_outlined,
+                    NotificationKind.bugReport => Icons.bug_report_outlined,
+                    NotificationKind.announcement => Icons.campaign_outlined,
                     NotificationKind.other => Icons.notifications_outlined,
                   }, color: context.colors.primary),
                   const SizedBox(width: AppSpacing.md),

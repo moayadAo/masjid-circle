@@ -11,9 +11,9 @@ import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/bug_report/data/bug_reports_repository.dart';
 import 'package:masjid/feature/bug_report/data/model/bug_report_draft.dart';
 import 'package:masjid/feature/notifications/data/notifications_repository.dart';
-import 'package:masjid/feature/notifications/data/push/push_source.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid_core/network/session_events.dart';
+import 'package:masjid_core/push/push_source.dart';
 
 import 'support/harness.dart';
 import 'support/offline.dart';
@@ -355,7 +355,7 @@ void main() {
       await tester.runAsync(signIn);
       await start(tester);
       expect(calls, containsAllInOrder(['POST devices']));
-      expect(find.text('3'), findsOneWidget, reason: 'the bell');
+      expect(find.text('4'), findsOneWidget, reason: 'the bell');
 
       calls.clear();
       await openSignOut(tester);
@@ -380,7 +380,7 @@ void main() {
       await start(tester);
       expect(route(), Routes.splash);
       phone.push.pressed.add(
-        PushMessage.of(data: const {'kind': 'recitation', 'student_id': '1'}),
+        const PushMessage(data: {'kind': 'recitation', 'student_id': '1'}),
       );
       await settle(tester);
       expect(route(), Routes.splash);
@@ -394,6 +394,45 @@ void main() {
       await stop(tester);
     });
 
+    testWidgets('a reminder opens the marks of its day at once', (
+      tester,
+    ) async {
+      await tester.runAsync(signIn);
+      await start(tester);
+      phone.push.pressed.add(
+        const PushMessage(
+          data: {
+            'kind': 'attendance_reminder',
+            'circle_id': '1',
+            'date': '2026-12-24',
+          },
+        ),
+      );
+      await settle(tester);
+      expect(route(), Routes.attendanceSession);
+      expect(find.text('حفظ الحضور'), findsOneWidget);
+      AppRouter.router.pop();
+      await settle(tester);
+      expect(route(), Routes.myCircles);
+      await stop(tester);
+    });
+
+    testWidgets('a reminder about a circle that is gone says so', (
+      tester,
+    ) async {
+      await tester.runAsync(signIn);
+      await start(tester);
+      phone.push.pressed.add(
+        const PushMessage(
+          data: {'kind': 'attendance_reminder', 'circle_id': '77'},
+        ),
+      );
+      await settle(tester);
+      expect(route(), Routes.takeAttendance);
+      expect(find.text('لا يوجد طلاب في هذه الحلقة'), findsOneWidget);
+      await stop(tester);
+    });
+
     testWidgets('one that comes while the app is open can be opened', (
       tester,
     ) async {
@@ -401,9 +440,9 @@ void main() {
       await start(tester);
       calls.clear();
       phone.push.arriving.add(
-        PushMessage.of(
+        const PushMessage(
           title: '3 تسميعات جديدة',
-          data: const {'kind': 'summary', 'count': '3'},
+          data: {'kind': 'summary', 'count': '3'},
         ),
       );
       await settleBriefly(tester);
@@ -417,7 +456,7 @@ void main() {
 
     testWidgets('nothing opens at the login screen', (tester) async {
       await start(tester);
-      phone.push.pressed.add(PushMessage.of());
+      phone.push.pressed.add(const PushMessage());
       await settle(tester);
       expect(route(), Routes.login);
       expect(calls, isEmpty);

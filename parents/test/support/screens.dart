@@ -49,6 +49,14 @@ final screens = <String, Future<void> Function(WidgetTester tester)>{
   },
   'news': (tester) => press(tester, 'المستجدات'),
   'settings': (tester) => press(tester, 'الإعدادات'),
+  'choosing what rings': (tester) async {
+    await press(tester, 'الإعدادات');
+    await press(tester, 'الإشعارات');
+  },
+  'deleting the account': (tester) async {
+    await press(tester, 'الإعدادات');
+    await press(tester, 'حذف الحساب');
+  },
   'account stopped': (tester) async {
     getIt<GuardianSession>().block('هذا الحساب موقوف. تواصل مع إدارة المسجد.');
     await settle(tester);

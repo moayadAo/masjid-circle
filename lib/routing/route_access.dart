@@ -43,6 +43,7 @@ class RouteAccess {
     Routes.circleDetails: hasCirclesArea,
     Routes.attendanceSession: (a) =>
         a.hasFeature('mobile_attendance') || a.can('can_view_attendance'),
+    Routes.takeAttendance: (a) => a.can('can_take_attendance'),
     Routes.generalRecitation: hasRecitationArea,
     Routes.generalRecitationMain: hasRecitationArea,
     Routes.recitationForm: (a) =>

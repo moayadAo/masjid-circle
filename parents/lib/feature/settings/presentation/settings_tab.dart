@@ -2,12 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:masjid_core/app_info/app_info.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/format/arabic_format.dart';
-import 'package:masjid_core/widgets/app_button.dart';
 import 'package:masjid_core/widgets/app_card.dart';
 import 'package:masjid_core/widgets/confirm_dialog.dart';
 import 'package:masjid_parents/core/di.dart';
 import 'package:masjid_parents/core/guardian_session.dart';
+import 'package:masjid_parents/core/web_pages.dart';
 import 'package:masjid_parents/feature/account/data/account_repository.dart';
+import 'package:masjid_parents/feature/settings/widgets/settings_group.dart';
 import 'package:masjid_parents/routing/routes.dart';
 
 class SettingsTab extends StatefulWidget {
@@ -31,6 +32,13 @@ class _SettingsTabState extends State<SettingsTab> {
     if (!sure || !mounted) return;
     setState(() => _leaving = true);
     await getIt<AccountRepository>().logout();
+  }
+
+  Future<void> _openPrivacy() async {
+    final opened = await getIt<OpenPage>()(WebPages.privacy);
+    if (!opened && mounted) {
+      AppToast.warning(context, 'تعذّر فتح المتصفح على هذا الهاتف.');
+    }
   }
 
   @override
@@ -68,17 +76,42 @@ class _SettingsTabState extends State<SettingsTab> {
                 ),
               ),
             const SizedBox(height: AppSpacing.lg),
-            AppButton.secondary(
-              label: 'إضافة ابن',
-              icon: Icons.person_add_alt_rounded,
-              onPressed: () => context.push(Routes.link),
+            SettingsGroup(
+              children: [
+                SettingsRow(
+                  icon: Icons.person_add_alt_rounded,
+                  label: 'إضافة ابن',
+                  onTap: () => context.push(Routes.link),
+                ),
+                SettingsRow(
+                  icon: Icons.notifications_outlined,
+                  label: 'الإشعارات',
+                  hint: 'اختر ما ينبّهك إليه الهاتف',
+                  onTap: () => context.push(Routes.notificationSettings),
+                ),
+                SettingsRow(
+                  icon: Icons.privacy_tip_outlined,
+                  label: 'سياسة الخصوصية',
+                  leaves: true,
+                  onTap: _openPrivacy,
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.md),
-            AppButton.secondary(
-              label: 'تسجيل الخروج',
-              icon: Icons.logout_rounded,
-              loading: _leaving,
-              onPressed: _logout,
+            SettingsGroup(
+              children: [
+                SettingsRow(
+                  icon: Icons.logout_rounded,
+                  label: _leaving ? 'جارٍ تسجيل الخروج' : 'تسجيل الخروج',
+                  onTap: _leaving ? null : _logout,
+                ),
+                SettingsRow(
+                  icon: Icons.delete_outline_rounded,
+                  label: 'حذف الحساب',
+                  isDanger: true,
+                  onTap: () => context.push(Routes.deleteAccount),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(

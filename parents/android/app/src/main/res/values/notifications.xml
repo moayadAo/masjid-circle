@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Both names are seen in the phone's settings. The id never changes: Android keeps the user's choice by it. -->
+    <string name="notification_channel_id" translatable="false">news</string>
+    <string name="notification_channel_name">أخبار أبنائك</string>
+    <string name="notification_channel_description">الحضور والتسميع والاختبارات ورسائل المسجد</string>
+    <color name="notification_color">#007549</color>
+</resources>

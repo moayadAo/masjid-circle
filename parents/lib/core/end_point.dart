@@ -7,6 +7,12 @@ abstract final class EndPoint {
   static const link = '$_base/auth/link';
   static const logout = '$_base/auth/logout';
   static const me = '$_base/auth/me';
+  static const deleteAccount = '$_base/auth/delete-account';
+
+  static const devices = '$_base/devices';
+  static String device(String token) =>
+      '$devices/${Uri.encodeComponent(token)}';
+  static const preferences = '$_base/notification-preferences';
 
   static const children = '$_base/children';
   static String summary(int childId) => '$children/$childId/summary';

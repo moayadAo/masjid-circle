@@ -1,0 +1,11 @@
+{
+  "data": {
+    "id": 1,
+    "provider": "fcm",
+    "platform": "android"
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 201,
+  "meta": []
+}

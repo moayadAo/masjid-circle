@@ -21,6 +21,7 @@ class AccountForm extends StatefulWidget {
     required this.timeoutText,
     required this.inputs,
     this.footer = const [],
+    this.isDestructive = false,
   });
 
   final String intro;
@@ -28,6 +29,9 @@ class AccountForm extends StatefulWidget {
   /// The names of the inputs on screen, as the server calls them.
   final Set<String> fields;
   final String button;
+
+  /// The button takes something away for good.
+  final bool isDestructive;
   final Future<void> Function() onSubmit;
   final String timeoutText;
 
@@ -107,7 +111,7 @@ class _AccountFormState extends State<AccountForm> {
                 const SizedBox(height: AppSpacing.md),
               ],
               ...widget.inputs(() => unawaited(_submit())),
-              AppButton(
+              (widget.isDestructive ? AppButton.destructive : AppButton.new)(
                 label: widget.button,
                 loading: state.sending,
                 onPressed: state.waiting ? null : _submit,

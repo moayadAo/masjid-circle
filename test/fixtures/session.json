@@ -1,0 +1,98 @@
+{
+  "data": {
+    "id": 2,
+    "client_uuid": null,
+    "circle_id": 1,
+    "schedule_id": 1,
+    "date": "2026-12-23",
+    "opened_by": {
+      "id": 2,
+      "name": "الأستاذ أحمد"
+    },
+    "status": "submitted",
+    "notes": "بعد العصر",
+    "source": "app",
+    "source_label": "تطبيق",
+    "exception_reason": null,
+    "exception_reason_label": null,
+    "exception_note": null,
+    "created_at": "2026-12-24T14:00:00+00:00",
+    "records": [
+      {
+        "id": 5,
+        "attendance_session_id": 2,
+        "student_id": 1,
+        "student": {
+          "id": 1,
+          "full_name": "أنس الخطيب",
+          "public_code": "STU-ANAS0001"
+        },
+        "status": "present",
+        "check_in_time": null,
+        "check_out_time": null,
+        "note": null,
+        "points_awarded": 5,
+        "updated_at": "2026-12-24T14:00:00+00:00"
+      },
+      {
+        "id": 7,
+        "attendance_session_id": 2,
+        "student_id": 3,
+        "student": {
+          "id": 3,
+          "full_name": "زيد المصري",
+          "public_code": "STU-ZAID0003"
+        },
+        "status": "absent",
+        "check_in_time": null,
+        "check_out_time": null,
+        "note": null,
+        "points_awarded": 0,
+        "updated_at": "2026-12-24T14:00:00+00:00"
+      },
+      {
+        "id": 8,
+        "attendance_session_id": 2,
+        "student_id": 7,
+        "student": {
+          "id": 7,
+          "full_name": "طارق العلي",
+          "public_code": "STU-TARI0007"
+        },
+        "status": "absent",
+        "check_in_time": null,
+        "check_out_time": null,
+        "note": null,
+        "points_awarded": 0,
+        "updated_at": "2026-12-24T14:00:00+00:00"
+      },
+      {
+        "id": 6,
+        "attendance_session_id": 2,
+        "student_id": 2,
+        "student": {
+          "id": 2,
+          "full_name": "عمر الحلبي",
+          "public_code": "STU-OMAR0002"
+        },
+        "status": "late",
+        "check_in_time": null,
+        "check_out_time": null,
+        "note": "تأخر 15 دقيقة",
+        "points_awarded": 3,
+        "updated_at": "2026-12-24T14:00:00+00:00"
+      }
+    ],
+    "parents_notice": {
+      "state": "unlinked",
+      "absent": 2,
+      "late": 1,
+      "reachable": 0,
+      "send_at": null
+    }
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

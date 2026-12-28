@@ -1,0 +1,13 @@
+{
+  "data": {
+    "state": "held",
+    "absent": 2,
+    "late": 1,
+    "reachable": 1,
+    "send_at": null
+  },
+  "status": true,
+  "message": "تم بنجاح",
+  "code": 200,
+  "meta": []
+}

@@ -21,13 +21,14 @@ class NotificationsPage extends StatelessWidget {
 
   /// Null when pressing [n] would do nothing.
   VoidCallback? _onTap(BuildContext context, AppNotification n) {
-    final target = n.isRevoked ? null : n.target;
-    final location = target?.locationFor(UserSession.access);
+    final location = n.isRevoked
+        ? null
+        : n.target.locationFor(UserSession.access);
     if (location == null && n.isRead) return null;
     return () {
       unawaited(context.read<NotificationsCubit>().read(n));
       if (location != null) {
-        context.push(location, extra: target!.studentName);
+        AppRouter.openNotified(location, extra: n.target.studentName);
       }
     };
   }
@@ -51,8 +52,8 @@ class NotificationsPage extends StatelessWidget {
               loading: const Center(child: LoadingIndicator()),
               emptyText: cubit.unreadOnly
                   ? 'لا إشعارات غير مقروءة'
-                  : 'لا إشعارات بعد. يصلك إشعار عندما يسمّع أحد طلابك '
-                        'أو يُختبر عند غيرك.',
+                  : 'لا إشعارات بعد. هنا رسائل إدارة المسجد، وتذكير الحضور، '
+                        'وما سجّله غيرك لطلابك.',
               spacing: AppSpacing.sm,
               header: _Toolbar(cubit: cubit),
               itemBuilder: (context, n) => NotificationCard(

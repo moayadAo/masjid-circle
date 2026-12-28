@@ -8,7 +8,6 @@ import 'package:masjid_core/widgets/failure_toast.dart';
 import 'package:masjid_core/widgets/list_state_view.dart';
 import 'package:masjid_core/widgets/states/loading_indicator.dart';
 import 'package:masjid_parents/core/di.dart';
-import 'package:masjid_parents/feature/children/presentation/child_tab.dart';
 import 'package:masjid_parents/feature/feed/data/feed_event.dart';
 import 'package:masjid_parents/feature/feed/data/feed_repository.dart';
 import 'package:masjid_parents/feature/feed/presentation/feed_cubit.dart';
@@ -22,14 +21,8 @@ class FeedTab extends StatelessWidget {
 
   void _open(BuildContext context, FeedEvent event) {
     unawaited(context.read<FeedCubit>().read(event));
-    context.push(
-      Routes.child(event.childId, switch (event.kind) {
-        FeedKind.absence || FeedKind.late => ChildTab.attendance,
-        FeedKind.exam => ChildTab.exams,
-        FeedKind.points => ChildTab.points,
-        FeedKind.other => ChildTab.summary,
-      }),
-    );
+    final location = Routes.event(event.kind, event.childId);
+    if (location != null) context.push(location);
   }
 
   @override
@@ -42,8 +35,8 @@ class FeedTab extends StatelessWidget {
       loading: const LoadingIndicator(),
       emptyIcon: Icons.notifications_none_rounded,
       emptyText:
-          'لا جديد بعد. هنا يظهر الغياب والتأخر ونتائج الاختبارات '
-          'وتعديلات النقاط.',
+          'لا جديد بعد. هنا رسائل المسجد، وحضور أبنائك وتسميعهم '
+          'واختباراتهم.',
       spacing: AppSpacing.sm,
       header: _ReadAll(cubit: cubit),
       itemBuilder: (context, event) =>
@@ -98,6 +91,21 @@ class _EventCard extends StatelessWidget {
         colors.warningSurface,
         colors.warningStrong,
       ),
+      FeedKind.attendanceCorrected => (
+        Icons.event_available_outlined,
+        colors.infoSurface,
+        colors.infoStrong,
+      ),
+      FeedKind.recitation => (
+        Icons.menu_book_outlined,
+        colors.primarySurface,
+        colors.primaryStrong,
+      ),
+      FeedKind.announcement => (
+        Icons.campaign_outlined,
+        colors.infoSurface,
+        colors.infoStrong,
+      ),
       FeedKind.exam => (
         Icons.quiz_outlined,
         colors.primarySurface,
@@ -129,7 +137,7 @@ class _EventCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  event.childName,
+                  event.title,
                   style: AppTextStyle.labelLg(context, null, 15),
                 ),
                 Text(event.text, style: AppTextStyle.bodyMd(context)),

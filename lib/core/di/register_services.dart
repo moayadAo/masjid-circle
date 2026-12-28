@@ -10,7 +10,6 @@ import 'package:masjid/feature/daily_report/data/remote/daily_report_service.dar
 import 'package:masjid/feature/examiner/data_source/remote/examiner_service.dart';
 import 'package:masjid/feature/exams/data/exams_repository.dart';
 import 'package:masjid/feature/notifications/data/notifications_repository.dart';
-import 'package:masjid/feature/notifications/data/push/push_registration.dart';
 import 'package:masjid/feature/points/data/remote/deductions_service.dart';
 import 'package:masjid/feature/points/data/remote/points_service.dart';
 import 'package:masjid/feature/points/data/remote/rewards_service.dart';
@@ -19,6 +18,7 @@ import 'package:masjid/feature/recitation/data/student_lookup_repository.dart';
 import 'package:masjid/feature/recitation_form/data/remote/surah_local_service.dart';
 import 'package:masjid/feature/student_profile/data_source/remote/student_profile_service.dart';
 import 'package:masjid/feature/sync_center/data/sync_center_repository.dart';
+import 'package:masjid_core/push/push_registration.dart';
 
 void registerServices(GetIt getIt) {
   getIt
@@ -56,7 +56,10 @@ void registerServices(GetIt getIt) {
     ..registerLazySingleton(() => CircleReportsService(api: getIt()))
     ..registerLazySingleton(() => NotificationsRepository(api: getIt()))
     ..registerLazySingleton(
-      () => PushRegistration(source: getIt(), repository: getIt()),
+      () => PushRegistration(
+        source: getIt(),
+        account: getIt<NotificationsRepository>(),
+      ),
     )
     ..registerLazySingleton<ScreenshotPicker>(PhoneScreenshotPicker.new)
     ..registerLazySingleton(

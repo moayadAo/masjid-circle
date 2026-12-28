@@ -1,5 +1,6 @@
 import 'package:masjid/core/sync/save_outcome.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/parents_notice.dart';
 import 'package:masjid_core/error/failure.dart';
 
 enum AttendanceStep { loading, ready, saving, saved, discarded }
@@ -10,6 +11,7 @@ class AttendanceDetailState {
     this.session,
     this.loadFailure,
     this.outcome,
+    this.parentsNotice,
   });
 
   final AttendanceStep step;
@@ -20,4 +22,7 @@ class AttendanceDetailState {
 
   /// What became of the last save.
   final SaveOutcome? outcome;
+
+  /// What the parents will hear about it. Only right after a save.
+  final ParentsNotice? parentsNotice;
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
 import 'package:masjid/core/local_db/app_database.dart';
@@ -10,6 +12,7 @@ import 'package:masjid/core/sync/sync_op.dart';
 import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/feature/attendance/data/parents_notice.dart';
 import 'package:masjid_core/error/failure.dart';
 import 'package:masjid_core/lists/pagination_model.dart';
 import 'package:masjid_core/network/api/api_consumer.dart';
@@ -50,6 +53,7 @@ class AttendanceRepository {
 
   static const _freshEnough = Duration(minutes: 1);
   static const _refreshPatience = Duration(seconds: 4);
+  static const _noticePatience = Duration(seconds: 2);
 
   final ApiConsumer api;
   final SyncEngine engine;
@@ -191,6 +195,38 @@ class AttendanceRepository {
       final failure = Failure.from(e, stackTrace);
       final unreachable = failure.isUnreachable;
       return local != null && unreachable ? Right(local) : Left(failure);
+    }
+  }
+
+  // ── Telling the parents ─────────────────────────────────────────────────
+
+  /// What the parents will hear about a session that was just saved. Null when
+  /// it is not known soon: the marks are saved, and that is what counts.
+  Future<ParentsNotice?> noticeAfterSave(String localId) async {
+    try {
+      final result = await session(localId).timeout(_noticePatience);
+      return result.fold((_) => null, (session) => session.parentsNotice);
+    } on TimeoutException {
+      return null;
+    }
+  }
+
+  /// Not a mark, so not a change to keep for later: without a connection the
+  /// server goes on by itself.
+  Future<Either<Failure, ParentsNotice>> changeNotice(
+    int sessionId,
+    ParentsNoticeAction action,
+  ) async {
+    try {
+      final response = await api.put(
+        EndPoint.parentsNotice(sessionId),
+        data: {'action': action.name},
+      );
+      return Right(
+        ParentsNotice.from((response as Map)['data'], sessionId: sessionId)!,
+      );
+    } catch (e, stackTrace) {
+      return Left(Failure.from(e, stackTrace));
     }
   }
 

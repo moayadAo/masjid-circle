@@ -24,6 +24,16 @@ The parents' app is in [parents/](parents/README.md).
 
 # Release Notes
 
+## Version 1.16.0
+
+Needs the V1.2 server with story 32.
+
+* بعد حفظ الحضور يقول التطبيق متى يصل إشعار الغياب إلى الأهل، ويمكن إرساله الآن أو إيقافه. ولا يلزم المعلم شيء
+* تذكير الحضور يفتح تسجيل حضور ذلك اليوم مباشرة
+* رسائل إدارة المسجد، والحلقة الجديدة، ونتيجة البلاغ تصل إلى صندوق الإشعارات
+* للإشعارات اسم عربي في إعدادات الهاتف وأيقونة، وتظهر فوق الشاشة
+* Release builds are signed with the upload key, see [docs/RELEASE.md](docs/RELEASE.md)
+
 ## Version 1.15.0
 
 Needs the V1.2 server.
@@ -529,5 +539,5 @@ On Android a staging build is a separate app named «أثر تجريبي», inst
 | Reaction to 401 and 403 | `lib/feature/auth/session/session_coordinator.dart` |
 | What the user may do | `UserSession.access`, `AccessBuilder` |
 | Which screen needs which permission | `lib/routing/route_access.dart` |
-| Notifications from Firebase | `lib/feature/notifications/data/push/` |
+| Notifications from Firebase | `packages/masjid_core/lib/push/` |
 | No duplicate saves | `packages/masjid_core/lib/network/submission_key.dart` |
