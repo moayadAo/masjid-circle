@@ -1,166 +1,69 @@
+import 'package:masjid/core/sync/sync_status.dart';
 import 'package:masjid/core/widgets/sync_mark_chip.dart';
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
+import 'package:masjid/shared/format/shown_day.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/app_group.dart';
+import 'package:masjid_core/widgets/status_chip.dart';
 
+/// One earlier lesson in the list of a circle.
 class AttendanceSessionCardWidget extends StatelessWidget {
-  final AttendanceSessionModel session;
-  final VoidCallback onTap;
-
   const AttendanceSessionCardWidget({
     super.key,
     required this.session,
     required this.onTap,
   });
 
-  Color _accentColor(BuildContext context) {
-    return switch (session.status) {
-      'submitted' => context.colors.primary,
-      'draft' => context.colors.accentStrong,
-      'locked' => context.colors.mutedForeground,
-      _ => context.colors.mutedForeground,
-    };
-  }
+  final AttendanceSessionModel session;
+  final VoidCallback onTap;
 
-  (String, Color, Color) _badgeConfig(BuildContext context) {
-    return switch (session.status) {
-      'submitted' => (
-        'تم التسليم',
-        context.colors.primarySurface,
-        context.colors.primary,
-      ),
-      'draft' => (
-        session.isDraft ? 'لم تُحفظ بعد' : 'مسودة',
-        context.colors.accentSurface,
-        context.colors.accentStrong,
-      ),
-      'locked' => (
-        'مقفلة',
-        context.colors.muted,
-        context.colors.mutedForeground,
-      ),
-      _ => (
-        session.status,
-        context.colors.muted,
-        context.colors.mutedForeground,
-      ),
-    };
-  }
+  Widget _status(AppColors colors) => switch (session.status) {
+    'submitted' => StatusChip(
+      label: 'تم التسليم',
+      background: colors.successSurface,
+      foreground: colors.successStrong,
+    ),
+    'draft' => StatusChip(
+      label: session.isDraft ? 'لم تُحفظ بعد' : 'مسودة',
+      background: colors.warningSurface,
+      foreground: colors.warningStrong,
+    ),
+    'locked' => const StatusChip(
+      label: 'مقفلة',
+      icon: Icons.lock_outline_rounded,
+    ),
+    final other => StatusChip(label: other),
+  };
 
   @override
-  Widget build(BuildContext context) {
-    final (badgeLabel, badgeBg, badgeText) = _badgeConfig(context);
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.colors.card,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: Border(
-            right: BorderSide(color: _accentColor(context), width: 4),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: context.colors.primary.withValues(alpha: 0.05),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Header ───────────────────────────────────────
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  session.date,
-                  style: AppTextStyle.headlineMd(
-                    context,
-                  ).copyWith(color: context.colors.primary, fontSize: 16),
-                ),
-
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(
-                      AppRadius.md,
-                    ), //! here was full
-                  ),
-                  child: Text(
-                    badgeLabel,
-                    style: AppTextStyle.labelLg(context, badgeText, null),
-                  ),
-                ),
-              ],
-            ),
-
-            if (session.openedBy != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              _MetaItem(icon: Icons.person_outline, text: session.openedBy!),
-            ],
-            SyncMarkChip(mark: session.sync),
-
-            // ── Notes ─────────────────────────────────────────
-            if (session.notes != null && session.notes!.isNotEmpty) ...[
-              const Divider(height: AppSpacing.md),
-              Row(
-                children: [
-                  Icon(
-                    Icons.notes_outlined,
-                    size: AppIconSize.sm,
-                    color: context.colors.mutedForeground,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      session.notes!,
-                      style: AppTextStyle.labelLg(
-                        context,
-                        context.colors.mutedForeground,
-                        null,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MetaItem extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  const _MetaItem({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: AppIconSize.sm, color: context.colors.mutedForeground),
-        const SizedBox(width: AppSpacing.xs),
-        Flexible(
-          child: Text(
-            text,
-            style: AppTextStyle.bodyMd(
-              context,
-            ).copyWith(color: context.colors.mutedForeground),
-            overflow: TextOverflow.ellipsis,
+        AppRow(
+          title: shownDay(session.date),
+          lines: [
+            ?session.openedBy,
+            if (session.notes?.trim() case final notes? when notes.isNotEmpty)
+              notes,
+          ],
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [_status(context.colors), const OpensMark()],
           ),
         ),
+        if (session.sync != SyncMark.synced)
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              12,
+            ),
+            child: SyncMarkChip(mark: session.sync),
+          ),
       ],
-    );
-  }
+    ),
+  );
 }

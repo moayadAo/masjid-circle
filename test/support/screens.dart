@@ -7,6 +7,8 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/core/widgets/app_scope.dart';
 import 'package:masjid/feature/attendance/presentation/pages/attendance_session_page.dart';
 import 'package:masjid/feature/bug_report/presentation/pages/bug_report_page.dart';
+import 'package:masjid/feature/circle_reports/presentation/pages/student_report_page.dart';
+import 'package:masjid/feature/circle_reports/widgets/circle_reports_tab.dart';
 import 'package:masjid/feature/circles/presentation/pages/circle_details_page.dart';
 import 'package:masjid/feature/circles/presentation/pages/my_circles_page.dart';
 import 'package:masjid/feature/examiner/presentation/pages/examiner_home_page.dart';
@@ -22,6 +24,7 @@ import 'package:masjid/feature/student_profile/presentation/pages/student_profil
 import 'package:masjid/feature/sync_center/presentation/pages/sync_center_page.dart';
 import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
 import 'package:masjid_core/design_app/theme/app_theme.dart';
+import 'package:masjid_core/period/report_period.dart';
 
 import 'harness.dart';
 import 'offline.dart';
@@ -75,6 +78,16 @@ final mainScreens = <String, Widget Function()>{
   'a student': () => const StudentProfilePage(studentId: 1),
   'points of a student': () =>
       const PointsLedgerPage(studentId: 1, studentName: 'أنس الخطيب'),
+  'the report of a circle': () =>
+      const Scaffold(body: CircleReportsTab(circleId: 1)),
+  'the report of a student': () => const StudentReportPage(
+    circleId: 1,
+    studentId: 1,
+    args: StudentReportArgs(
+      name: 'أنس الخطيب',
+      period: ReportPeriod.custom('2026-12-01', '2026-12-24'),
+    ),
+  ),
   'the examiner\'s home': () => const ExaminerHomePage(),
   'notifications': () => const NotificationsPage(),
   'the sync centre': () => const SyncCenterPage(),
@@ -89,6 +102,8 @@ Future<ResponseBody> recordedAnswers(RequestOptions request) async {
     '/point-transactions': 'points_ledger',
     '/juz-exams': 'exams',
     '/notifications': 'notifications',
+    '/circles/1/summary': 'circle_report',
+    '/circles/1/students/1/summary': 'student_report',
     '/students/1': 'student_profile',
   };
   final path = request.path;

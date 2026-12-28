@@ -5,8 +5,11 @@ import 'tokens.g.dart';
 /// The app's colours by what they are for, light and dark. In a widget:
 /// `context.colors.primary`.
 ///
-/// The values are the tokens shared with the dashboard. A new identity replaces
-/// `tokens.g.dart` and nothing else.
+/// The values are the tokens shared with the dashboard, but for the surfaces: a
+/// phone is read in the sun and at arm's length, so its page is a step darker
+/// than the white lying on it, and at night a step lighter than black. That is
+/// what separates things here, not outlines and shadows. A new identity
+/// replaces `tokens.g.dart` and [_Surfaces].
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors._({
@@ -20,6 +23,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onPrimary,
     required this.primarySurface,
     required this.primaryStrong,
+    required this.accent,
     required this.accentSurface,
     required this.accentStrong,
     required this.success,
@@ -38,16 +42,17 @@ class AppColors extends ThemeExtension<AppColors> {
   });
 
   static const light = AppColors._(
-    background: AppTokensLight.background,
+    background: _Surfaces.page,
     foreground: AppTokensLight.foreground,
     card: AppTokensLight.card,
-    muted: AppTokensLight.muted,
+    muted: _Surfaces.quiet,
     mutedForeground: AppTokensLight.mutedForeground,
     border: AppTokensLight.border,
     primary: AppTokensLight.primary,
     onPrimary: AppTokensLight.primaryForeground,
     primarySurface: AppTokensLight.sidebarAccent,
     primaryStrong: AppTokensLight.sidebarAccentForeground,
+    accent: AppTokensLight.accent,
     accentSurface: AppTokensLight.accentSurface,
     accentStrong: AppTokensLight.accentStrong,
     success: AppTokensLight.success,
@@ -66,17 +71,17 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   static const dark = AppColors._(
-    background: AppTokensDark.background,
+    background: _Surfaces.pageDark,
     foreground: AppTokensDark.foreground,
-    card: AppTokensDark.card,
-    muted: AppTokensDark.muted,
-    mutedForeground: AppTokensDark.mutedForeground,
-    border: AppTokensDark.border,
-    primary: AppTokensDark.primary,
-    // White on this green is too pale to read, so the dashboard's is not used.
+    card: _Surfaces.cardDark,
+    muted: _Surfaces.quietDark,
+    mutedForeground: _Surfaces.quietTextDark,
+    border: _Surfaces.lineDark,
+    primary: _Surfaces.greenDark,
     onPrimary: AppTokensDark.background,
-    primarySurface: AppTokensDark.sidebarAccent,
+    primarySurface: _Surfaces.greenSurfaceDark,
     primaryStrong: AppTokensDark.sidebarAccentForeground,
+    accent: AppTokensDark.accent,
     accentSurface: AppTokensDark.accentSurface,
     accentStrong: AppTokensDark.accentStrong,
     success: AppTokensDark.success,
@@ -108,7 +113,8 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color mutedForeground;
   final Color border;
 
-  /// The main action, titles and what is selected.
+  /// What can be pressed and what is selected. Never a title or a decoration:
+  /// green means "press here".
   final Color primary;
   final Color onPrimary;
 
@@ -116,7 +122,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color primarySurface;
   final Color primaryStrong;
 
-  /// Gold, for what stands out: points, an excellent rating.
+  /// Gold, for the mushaf, points and an excellent rating. [accent] is only for
+  /// lines and shapes: it is too pale to read.
+  final Color accent;
   final Color accentSurface;
   final Color accentStrong;
 
@@ -141,6 +149,22 @@ class AppColors extends ThemeExtension<AppColors> {
 
   @override
   AppColors lerp(AppColors? other, double t) => t < 0.5 ? this : other ?? this;
+}
+
+/// See [AppColors].
+abstract final class _Surfaces {
+  static const page = Color(0xFFEDF3EF);
+  static const quiet = Color(0xFFE4ECE7);
+
+  static const pageDark = Color(0xFF0D1511);
+  static const cardDark = Color(0xFF18221C);
+  static const quietDark = Color(0xFF24302A);
+  static const quietTextDark = Color(0xFFA9BAB0);
+  static const lineDark = Color(0xFF33413A);
+
+  /// Light enough to be read as text, with dark letters on it as a button.
+  static const greenDark = Color(0xFF4FBB8A);
+  static const greenSurfaceDark = Color(0xFF1B3A2B);
 }
 
 extension AppColorsOf on BuildContext {

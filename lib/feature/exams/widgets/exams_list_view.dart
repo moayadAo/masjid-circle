@@ -54,6 +54,7 @@ class ExamsListView extends StatelessWidget {
               : 'لا توجد اختبارات',
           padding: padding,
           spacing: AppSpacing.sm,
+          grouped: true,
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

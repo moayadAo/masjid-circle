@@ -15,6 +15,7 @@ class AccountForm extends StatefulWidget {
   const AccountForm({
     super.key,
     required this.intro,
+    this.heading,
     required this.fields,
     required this.button,
     required this.onSubmit,
@@ -25,6 +26,9 @@ class AccountForm extends StatefulWidget {
   });
 
   final String intro;
+
+  /// The name of the app, on the first screen.
+  final String? heading;
 
   /// The names of the inputs on screen, as the server calls them.
   final Set<String> fields;
@@ -96,6 +100,10 @@ class _AccountFormState extends State<AccountForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (widget.heading case final heading?) ...[
+                Text(heading, style: AppTextStyle.figure(context)),
+                const SizedBox(height: AppSpacing.xs),
+              ],
               Text(widget.intro, style: AppTextStyle.bodyMd(context)),
               const SizedBox(height: AppSpacing.lg),
               FormFailureBanner(

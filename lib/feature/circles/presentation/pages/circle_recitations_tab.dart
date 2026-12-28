@@ -30,6 +30,7 @@ class CircleRecitationsTab extends StatelessWidget {
         builder: (context) {
           final cubit = context.watch<RecitationsCubit>();
           return ListStateView(
+            grouped: true,
             state: cubit.state,
             onRefresh: cubit.refresh,
             onLoadMore: cubit.loadMore,

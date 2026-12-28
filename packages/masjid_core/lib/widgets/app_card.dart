@@ -1,6 +1,7 @@
 import 'package:masjid_core/constant/export_theme_files.dart';
 
-/// The white surface that things in a list sit on.
+/// The white surface that one thing sits on. Several of a kind share one: see
+/// `AppGroup` and `ListStateView.grouped`.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -19,7 +20,6 @@ class AppCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.lg),
-      side: BorderSide(color: context.colors.muted),
     ),
     child: InkWell(
       onTap: onTap,

@@ -1,77 +1,28 @@
-import 'package:flutter/material.dart';
-import 'package:masjid/core/constant/assets_manager.dart';
-import 'package:masjid_core/design_app/spacing_system/radius.dart';
-import 'package:masjid_core/design_app/spacing_system/spacing.dart';
-import 'package:masjid_core/design_app/theme/app_colors.dart';
-import 'package:masjid_core/design_app/typography/style_app.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
+/// Whose app this is, above the way into it.
 class LoginHeaderWidget extends StatelessWidget {
   const LoginHeaderWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.bottomCenter,
-      children: [
-        // Mosque image
-        ClipRRect(
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(AppRadius.xl),
-            topRight: Radius.circular(AppRadius.xl),
-          ),
-          child: Image.asset(
-            AssetsManager.headerImageLogin,
-            height: 200,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) =>
-                Container(height: 200, color: context.colors.primary),
-          ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: SvgPicture.asset(
+          'assets/logo/logo_with_background.svg',
+          width: 88,
+          height: 88,
         ),
-        // Dark gradient overlay
-        Container(
-          height: 200,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(AppRadius.xl),
-              topRight: Radius.circular(AppRadius.xl),
-            ),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                context.colors.primary.withValues(alpha: 0.3),
-                context.colors.primary.withValues(alpha: 0.85),
-              ],
-            ),
-          ),
-        ),
-        // Text
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'أثرٌ ... يبقى',
-                style: AppTextStyle.headlineLg(
-                  context,
-                ).copyWith(color: context.colors.onPrimary),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                'إلهي أنت مقصودي ورضاك مطلوبي',
-                style: AppTextStyle.headlineMd(
-                  context,
-                ).copyWith(color: context.colors.onPrimary),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+      ),
+      const SizedBox(height: AppSpacing.md),
+      Text('أثرٌ يبقى', style: AppTextStyle.figure(context)),
+      Text(
+        'إلهي أنت مقصودي ورضاك مطلوبي',
+        textAlign: TextAlign.center,
+        style: AppTextStyle.caption(context).copyWith(fontSize: 16),
+      ),
+    ],
+  );
 }

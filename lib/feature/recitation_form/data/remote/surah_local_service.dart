@@ -1,7 +1,6 @@
 // surah_local_service.dart
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:masjid/core/constant/assets_manager.dart';
 
 import 'package:masjid/feature/recitation_form/data/models/surah_model.dart';
 
@@ -18,7 +17,7 @@ abstract class SurahLocalService {
 }
 
 class SurahLocalServiceImpl implements SurahLocalService {
-  static const String _assetPath = AssetsManager.surahJsonData;
+  static const String _assetPath = 'assets/data/surahs.json';
 
   List<SurahModel>? _cache;
 

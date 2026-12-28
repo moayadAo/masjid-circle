@@ -57,12 +57,7 @@ class _CounterFieldState extends State<CounterField> {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            widget.label,
-            style: AppTextStyle.labelLg(context, null, 15.sp),
-          ),
-        ),
+        Expanded(child: Text(widget.label, style: AppTextStyle.row(context))),
         // Minus on the left and plus on the right, as on a number line.
         Directionality(
           textDirection: TextDirection.ltr,
@@ -78,11 +73,6 @@ class _CounterFieldState extends State<CounterField> {
                 width: 72,
                 height: 50,
                 margin: EdgeInsets.symmetric(horizontal: AppSpacing.xs.w),
-                decoration: BoxDecoration(
-                  color: context.colors.card,
-                  borderRadius: BorderRadius.circular(AppRadius.sm.r),
-                  border: Border.all(color: context.colors.border),
-                ),
                 child: Semantics(
                   label: widget.label,
                   child: TextField(
@@ -91,11 +81,16 @@ class _CounterFieldState extends State<CounterField> {
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    style: AppTextStyle.labelLg(context, null, 16.sp),
-                    decoration: const InputDecoration(
+                    style: AppTextStyle.title(context),
+                    decoration: InputDecoration(
                       isDense: true,
-                      contentPadding: EdgeInsets.symmetric(vertical: 14),
-                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                      filled: false,
+                      enabledBorder: UnderlineInputBorder(
+                        borderSide: BorderSide(
+                          color: context.colors.mutedForeground,
+                        ),
+                      ),
                     ),
                     onChanged: (text) {
                       final value = int.tryParse(text);
@@ -135,18 +130,18 @@ class _StepButton extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm.r),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
           width: 48,
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: context.colors.primary,
-            borderRadius: BorderRadius.circular(AppRadius.sm.r),
+            color: context.colors.primarySurface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Icon(
             icon,
-            color: context.colors.onPrimary,
+            color: context.colors.primary,
             size: AppIconSize.sm.sp,
           ),
         ),

@@ -35,7 +35,7 @@ class BottomSheetFrame extends StatelessWidget {
       child: Material(
         color: context.colors.card,
         borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadius.xxl),
+          top: Radius.circular(AppRadius.xl),
         ),
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
@@ -50,8 +50,8 @@ class BottomSheetFrame extends StatelessWidget {
             children: [
               Center(
                 child: Container(
-                  width: 48,
-                  height: 6,
+                  width: 36,
+                  height: 4,
                   decoration: BoxDecoration(
                     color: context.colors.border,
                     borderRadius: BorderRadius.circular(AppRadius.xxl),
@@ -65,7 +65,7 @@ class BottomSheetFrame extends StatelessWidget {
                   title,
                   style: AppTextStyle.headlineMd(
                     context,
-                  ).copyWith(color: titleColor ?? context.colors.primary),
+                  ).copyWith(color: titleColor ?? context.colors.foreground),
                 ),
               ),
               if (subtitle != null)

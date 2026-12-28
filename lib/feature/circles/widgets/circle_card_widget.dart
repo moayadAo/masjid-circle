@@ -4,6 +4,7 @@ import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/format/arabic_format.dart';
 import 'package:masjid_core/widgets/app_button.dart';
 import 'package:masjid_core/widgets/app_card.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 import 'package:masjid_core/widgets/status_chip.dart';
 
 /// A circle, what is left to do in it today, and the short way to do it.
@@ -51,17 +52,9 @@ class CircleCardWidget extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  circle.name,
-                  style: AppTextStyle.headlineMd(
-                    context,
-                  ).copyWith(fontSize: 20, fontWeight: FontWeight.w600),
-                ),
+                child: Text(circle.name, style: AppTextStyle.title(context)),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: context.colors.mutedForeground,
-              ),
+              const OpensMark(),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -78,9 +71,7 @@ class CircleCardWidget extends StatelessWidget {
                     ),
               for (final lesson in circle.lessons) lesson.label,
             ].join('، '),
-            style: AppTextStyle.bodyMd(
-              context,
-            ).copyWith(color: context.colors.mutedForeground, fontSize: 14),
+            style: AppTextStyle.caption(context),
           ),
           if (_offersAttendance) ...[
             const SizedBox(height: AppSpacing.sm),

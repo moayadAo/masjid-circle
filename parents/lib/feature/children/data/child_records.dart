@@ -37,26 +37,30 @@ class Recitation {
     required this.pages,
     required this.rating,
     required this.points,
+    this.isPages = false,
     this.circle,
   });
 
   factory Recitation.fromJson(Map<String, dynamic> json) {
     final range = json['range_label'] as String? ?? '';
     final pages = json['pages_count'] as num? ?? 0;
+    final isPages = json['recitation_type'] == 'pages';
     return Recitation(
       date: json['recited_at'] as String? ?? '',
-      range: json['recitation_type'] == 'pages'
-          ? '${pages == 1 ? 'صفحة' : 'صفحات'} $range'
-          : range,
+      range: isPages ? '${pages == 1 ? 'صفحة' : 'صفحات'} $range' : range,
       pages: pages,
       rating: json['rating'] as String? ?? '',
       points: asInt(json['points_awarded']),
+      isPages: isPages,
       circle: _circle(json),
     );
   }
 
   final String date;
   final String range;
+
+  /// Otherwise a surah or verses were recited.
+  final bool isPages;
   final num pages;
   final String rating;
   final int points;

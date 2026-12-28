@@ -44,9 +44,7 @@ class _SettingsTabState extends State<SettingsTab> {
   @override
   Widget build(BuildContext context) {
     final session = getIt<GuardianSession>();
-    final muted = AppTextStyle.bodyMd(
-      context,
-    ).copyWith(color: context.colors.mutedForeground);
+    final muted = AppTextStyle.caption(context);
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
@@ -59,10 +57,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      guardian.name,
-                      style: AppTextStyle.headlineMd(context),
-                    ),
+                    Text(guardian.name, style: AppTextStyle.title(context)),
                     Text('الهاتف: ${ltr(guardian.phone)}', style: muted),
                     if (guardian.mosque case final mosque?)
                       Text(mosque, style: muted),
@@ -70,7 +65,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     Text(
                       'لتغيير الاسم أو الهاتف أو كلمة المرور راجع إدارة '
                       'المسجد.',
-                      style: muted.copyWith(fontSize: 13),
+                      style: muted,
                     ),
                   ],
                 ),
@@ -117,7 +112,7 @@ class _SettingsTabState extends State<SettingsTab> {
             Text(
               'الإصدار ${ltr(AppInfo.release)}',
               textAlign: TextAlign.center,
-              style: muted.copyWith(fontSize: 13),
+              style: muted,
             ),
           ],
         );

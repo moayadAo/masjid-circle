@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:masjid/core/user_session/user_session.dart';
 import 'package:masjid/feature/auth/presentation/cubit/auth_cubit.dart';
@@ -8,8 +6,7 @@ import 'package:masjid/feature/auth/presentation/cubit/auth_state.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid_core/app_info/app_info.dart';
-import 'package:masjid_core/design_app/theme/app_colors.dart';
-import 'package:masjid_core/design_app/typography/font_app.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/error/failure.dart';
 
 /// The same in the light and the dark look, like the logo on it.
@@ -23,34 +20,12 @@ class SplashPage extends StatefulWidget {
   State<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
+class _SplashPageState extends State<SplashPage> {
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 1200),
-      vsync: this,
-    );
-
-    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
-
-    _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _animationController,
-            curve: Curves.easeInOut,
-          ),
-        );
-
-    _animationController.forward();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _checkSession();
@@ -98,279 +73,78 @@ class _SplashPageState extends State<SplashPage>
   }
 
   @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<AuthCubit, AuthState>(
-      listener: _handleAuthState,
-      builder: (context, state) {
-        final hasError = _errorMessage != null && _errorMessage!.isNotEmpty;
-
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(
-            backgroundColor: _ground,
-            body: Stack(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [_ground, _ground.withValues(alpha: 0.95)],
-                    ),
-                  ),
-                ),
-                if (hasError) _buildErrorState() else _buildLoadingState(),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const SizedBox(height: 40),
-          FadeTransition(
-            opacity: _fadeAnimation,
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: Column(
-                children: [
-                  Container(
-                    width: 120.w,
-                    height: 120.w,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _mint.withValues(alpha: 0.15),
-                          blurRadius: 30,
-                          spreadRadius: 10,
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(28.r),
-                      child: SvgPicture.asset(
-                        'assets/logo/logo_Transparent.svg',
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 32.h),
-                  Text(
-                    'أثر',
-                    style: TextStyle(
-                      fontSize: 48.sp,
-                      fontWeight: FontWeight.bold,
-                      color: _mint,
-                      fontFamily: FontApp.family,
-                      letterSpacing: 1.5.w,
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    'جارٍ التحقق من الجلسة...',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w400,
-                      color: _mint.withValues(alpha: 0.8),
-                      fontFamily: FontApp.family,
-                      height: 1.5,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 24.h),
-                  _buildLoadingBar(),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(bottom: 32.h),
+  Widget build(BuildContext context) => BlocListener<AuthCubit, AuthState>(
+    listener: _handleAuthState,
+    child: Scaffold(
+      backgroundColor: _ground,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               children: [
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 8.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _mint.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20.r),
-                    border: Border.all(
-                      color: _mint.withValues(alpha: 0.3),
-                      width: 0.5,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.shield_outlined, color: _mint, size: 18.sp),
-                      SizedBox(width: 8.w),
-                      Text(
-                        'نظام إدارة الحلقات',
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: _mint,
-                          fontFamily: FontApp.family,
-                        ),
-                      ),
-                    ],
-                  ),
+                SvgPicture.asset(
+                  'assets/logo/logo_Transparent.svg',
+                  width: 112,
+                  height: 112,
                 ),
-                SizedBox(height: 16.h),
+                const SizedBox(height: AppSpacing.md),
                 Text(
-                  'الإصدار ${AppInfo.version}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w400,
-                    color: _mint.withValues(alpha: 0.6),
-                    fontFamily: FontApp.family,
-                    letterSpacing: 1.5,
-                  ),
+                  'أثر',
+                  style: AppTextStyle.figure(
+                    context,
+                  ).copyWith(color: _mint, fontSize: 44),
                 ),
+                const SizedBox(height: AppSpacing.lg),
+                if (_errorMessage case final message? when message.isNotEmpty)
+                  ..._failed(message)
+                else
+                  ..._waiting(),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildErrorState() {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Container(
-          padding: EdgeInsets.all(24.w),
-          decoration: BoxDecoration(
-            color: AppColors.light.card.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(28.r),
-            border: Border.all(color: _mint.withValues(alpha: 0.25)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72.w,
-                height: 72.w,
-                decoration: BoxDecoration(
-                  color: _mint.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.wifi_off_rounded, color: _mint, size: 36.sp),
-              ),
-              SizedBox(height: 20.h),
-              Text(
-                'تعذر الاتصال بالخادم',
-                style: TextStyle(
-                  fontSize: 22.sp,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.light.card,
-                  fontFamily: FontApp.family,
-                ),
-              ),
-              SizedBox(height: 12.h),
-              Text(
-                _errorMessage ??
-                    'يرجى التحقق من الاتصال بالإنترنت ثم المحاولة مرة أخرى.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  color: _mint.withValues(alpha: 0.9),
-                  fontFamily: FontApp.family,
-                  height: 1.7,
-                ),
-              ),
-              SizedBox(height: 24.h),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _retryCheck,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _mint,
-                    foregroundColor: _ground,
-                    padding: EdgeInsets.symmetric(vertical: 14.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.r),
-                    ),
-                  ),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text(
-                    'إعادة المحاولة',
-                    style: TextStyle(
-                      fontFamily: FontApp.family,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 12.h),
-            ],
           ),
         ),
       ),
-    );
-  }
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Text(
+            'الإصدار ${AppInfo.version}',
+            textAlign: TextAlign.center,
+            style: AppTextStyle.caption(context).copyWith(color: _mint),
+          ),
+        ),
+      ),
+    ),
+  );
 
-  Widget _buildLoadingBar() {
-    return AnimatedBuilder(
-      animation: _animationController,
-      builder: (context, child) {
-        return Column(
-          children: [
-            SizedBox(
-              width: 140.w,
-              height: 2.h,
-              child: Stack(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: _mint.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(1.r),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Transform.translate(
-                      offset: Offset(
-                        (_animationController.value * 280.w) - 140.w,
-                        0,
-                      ),
-                      child: Container(
-                        width: 70.w,
-                        height: 2.h,
-                        decoration: BoxDecoration(
-                          color: _mint,
-                          borderRadius: BorderRadius.circular(1.r),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _mint.withValues(alpha: 0.5),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  List<Widget> _waiting() => [
+    SizedBox(
+      width: 140,
+      child: LinearProgressIndicator(
+        minHeight: 3,
+        color: _mint,
+        backgroundColor: _mint.withValues(alpha: 0.2),
+        semanticsLabel: 'جارٍ التحقق من الجلسة',
+      ),
+    ),
+  ];
+
+  List<Widget> _failed(String message) => [
+    Text(
+      message,
+      textAlign: TextAlign.center,
+      style: AppTextStyle.bodyMd(context).copyWith(color: _mint),
+    ),
+    const SizedBox(height: AppSpacing.lg),
+    FilledButton.icon(
+      onPressed: _retryCheck,
+      style: FilledButton.styleFrom(
+        backgroundColor: _mint,
+        foregroundColor: _ground,
+      ),
+      icon: const Icon(Icons.refresh_rounded),
+      label: const Text('إعادة المحاولة'),
+    ),
+  ];
 }

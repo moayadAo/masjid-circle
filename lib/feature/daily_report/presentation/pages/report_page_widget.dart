@@ -169,7 +169,7 @@ class _InfoSummaryBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: context.colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: context.colors.border.withValues(alpha: 0.4)),
       ),
       child: Row(
@@ -205,9 +205,7 @@ class _SummaryItem extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             value,
-            style: AppTextStyle.headlineMd(
-              context,
-            ).copyWith(color: context.colors.primary, fontSize: 15),
+            style: AppTextStyle.headlineMd(context).copyWith(fontSize: 15),
           ),
         ],
       ),
@@ -237,7 +235,7 @@ class _ReportTable extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: context.colors.border.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,

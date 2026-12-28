@@ -13,7 +13,7 @@ class AttendanceSessionCardShimmer extends StatelessWidget {
         // FIXED: Changed background to transparent so it doesn't block out the inner widgets
         decoration: BoxDecoration(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border(
             right: BorderSide(color: context.colors.card, width: 4),
           ),

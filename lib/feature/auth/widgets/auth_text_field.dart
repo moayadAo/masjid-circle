@@ -1,97 +1,53 @@
-import 'package:flutter/material.dart';
-import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
-import 'package:masjid_core/design_app/spacing_system/radius.dart';
-import 'package:masjid_core/design_app/spacing_system/spacing.dart';
-import 'package:masjid_core/design_app/theme/app_colors.dart';
-import 'package:masjid_core/design_app/typography/style_app.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
 
+/// A field of the login, with its name always in sight.
 class AuthTextField extends StatelessWidget {
-  final TextEditingController controller;
-  final String hintText;
-  final IconData? prefixIcon;
-  final Widget? prefixWidget;
-  final IconData? suffixIcon;
-  final Widget? suffixWidget;
-  final bool obscureText;
-  final TextInputType keyboardType;
-  final String? Function(String?)? validator;
-
   const AuthTextField({
     super.key,
     required this.controller,
-    required this.hintText,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.prefixWidget,
-    this.suffixWidget,
+    required this.label,
+    required this.validator,
+    this.autofill,
+    this.suffix,
     this.obscureText = false,
-    this.keyboardType = TextInputType.text,
-    this.validator,
+    this.onDone,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      textAlign: TextAlign.right,
+  final TextEditingController controller;
+  final String label;
+  final String? Function(String?) validator;
+  final String? autofill;
+  final Widget? suffix;
+  final bool obscureText;
 
-      textDirection: TextDirection.rtl,
-      validator: validator,
-      style: AppTextStyle.bodyMd(
-        context,
-      ).copyWith(color: context.colors.foreground),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: AppTextStyle.bodyMd(
-          context,
-        ).copyWith(color: context.colors.mutedForeground),
-        filled: true,
-        fillColor: context.colors.muted,
-        prefixIcon:
-            prefixWidget ??
-            (prefixIcon != null
-                ? Icon(
-                    prefixIcon,
-                    color: context.colors.mutedForeground,
-                    size: AppIconSize.md,
-                  )
-                : null),
-        suffixIcon:
-            suffixWidget ??
-            (suffixIcon != null
-                ? Icon(
-                    suffixIcon,
-                    color: context.colors.mutedForeground,
-                    size: AppIconSize.md,
-                  )
-                : null),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: BorderSide(color: context.colors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: BorderSide(color: context.colors.border),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: BorderSide(color: context.colors.primary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: BorderSide(color: context.colors.danger),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: BorderSide(color: context.colors.danger, width: 1.5),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.md,
+  /// Given to the last field: the keyboard then sends the form.
+  final VoidCallback? onDone;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(label, style: AppTextStyle.labelLg(context, null, 15)),
+      const SizedBox(height: AppSpacing.sm),
+      Semantics(
+        label: label,
+        child: TextFormField(
+          controller: controller,
+          obscureText: obscureText,
+          autocorrect: false,
+          enableSuggestions: false,
+          textAlign: TextAlign.right,
+          textDirection: TextDirection.ltr,
+          autofillHints: [?autofill],
+          textInputAction: onDone == null
+              ? TextInputAction.next
+              : TextInputAction.done,
+          onFieldSubmitted: onDone == null ? null : (_) => onDone!(),
+          validator: validator,
+          style: AppTextStyle.bodyMd(context),
+          decoration: InputDecoration(suffixIcon: suffix),
         ),
       ),
-    );
-  }
+    ],
+  );
 }

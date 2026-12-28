@@ -25,6 +25,7 @@ class AttendanceSessionsTab extends StatelessWidget {
         loading: const AttendanceSessionListShimmer(),
         emptyIcon: Icons.fact_check_outlined,
         emptyText: 'لا توجد جلسات سابقة',
+        grouped: true,
         itemBuilder: (context, session) => AttendanceSessionCardWidget(
           session: session,
           onTap: () async {

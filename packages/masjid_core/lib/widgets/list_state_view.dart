@@ -1,6 +1,7 @@
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/error/failure.dart';
 import 'package:masjid_core/lists/list_state.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 import 'package:masjid_core/widgets/core_scope.dart';
 import 'package:masjid_core/widgets/notice_strip.dart';
 import 'package:masjid_core/widgets/states/empty_view.dart';
@@ -23,6 +24,7 @@ class ListStateView<T> extends StatelessWidget {
     this.header,
     this.padding = const EdgeInsets.all(AppSpacing.md),
     this.spacing = AppSpacing.md,
+    this.grouped = false,
   });
 
   final ListState<T> state;
@@ -40,6 +42,10 @@ class ListStateView<T> extends StatelessWidget {
   final Widget? header;
   final EdgeInsets padding;
   final double spacing;
+
+  /// The items are rows of one surface, with a line between them, instead of a
+  /// card each.
+  final bool grouped;
 
   @override
   Widget build(BuildContext context) {
@@ -79,13 +85,20 @@ class ListStateView<T> extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: padding,
           itemCount: top.length + count + (state.loadingMore ? 1 : 0),
-          separatorBuilder: (_, _) => SizedBox(height: spacing),
+          separatorBuilder: (_, index) {
+            final above = index - top.length;
+            return grouped && above >= 0 && above < count - 1
+                ? const GroupLine()
+                : SizedBox(height: spacing);
+          },
           itemBuilder: (context, index) {
             if (index < top.length) return top[index];
             final i = index - top.length;
-            return i < count
-                ? itemBuilder(context, items![i])
-                : const LoadingIndicator();
+            if (i >= count) return const LoadingIndicator();
+            final item = itemBuilder(context, items![i]);
+            return grouped
+                ? GroupPart(first: i == 0, last: i == count - 1, child: item)
+                : item;
           },
         ),
       ),

@@ -1,59 +1,25 @@
-// student_id_input_field.dart
-import 'package:flutter/material.dart';
-import 'package:masjid_core/design_app/screen_util_ext/screen_util_ext.dart';
-import 'package:masjid_core/design_app/spacing_system/radius.dart';
-import 'package:masjid_core/design_app/spacing_system/spacing.dart';
-import 'package:masjid_core/design_app/theme/app_colors.dart';
-import 'package:masjid_core/design_app/typography/style_app.dart';
+import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/labeled_field.dart';
 
 class StudentIdInputField extends StatelessWidget {
-  final TextEditingController controller;
-
   const StudentIdInputField({super.key, required this.controller});
 
+  final TextEditingController controller;
+
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'رقم الطالب',
-          style: AppTextStyle.labelLg(
-            context,
-            null,
-            14.sp,
-          ).copyWith(fontWeight: FontWeight.w700),
-        ),
-        AppSpacing.sm.sbH,
-        TextField(
-          controller: controller,
-          keyboardType: TextInputType.text,
-          textAlign: TextAlign.right,
-          textDirection: TextDirection.rtl,
-          style: AppTextStyle.bodyMd(context),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: context.colors.card,
-            hintText: 'أدخل رقم الطالب هنا...',
-            hintStyle: AppTextStyle.bodyMd(
-              context,
-            ).copyWith(color: context.colors.mutedForeground, fontSize: 14.sp),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: context.colors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: context.colors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md.r),
-              borderSide: BorderSide(color: context.colors.primary, width: 1.2),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => LabeledField(
+    label: 'رقم الطالب',
+    error: null,
+    child: TextField(
+      controller: controller,
+      textAlign: TextAlign.right,
+      textCapitalization: TextCapitalization.characters,
+      style: AppTextStyle.bodyMd(context),
+      decoration: InputDecoration(
+        // The form of the code, as it is printed on the card.
+        hintText: 'STU-XXXXX',
+        hintStyle: AppTextStyle.caption(context),
+      ),
+    ),
+  );
 }

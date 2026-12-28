@@ -8,11 +8,8 @@ import 'package:masjid/feature/auth/widgets/login_header_widget.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid/routing/route_access.dart';
 import 'package:masjid_core/design_app/app_toast/app_toast.dart';
-import 'package:masjid_core/design_app/spacing_system/icon_sizes.dart';
-import 'package:masjid_core/design_app/spacing_system/radius.dart';
 import 'package:masjid_core/design_app/spacing_system/spacing.dart';
 import 'package:masjid_core/design_app/theme/app_colors.dart';
-import 'package:masjid_core/design_app/typography/style_app.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -52,76 +49,21 @@ class _LoginPageState extends State<LoginPage> {
           listener: _handleStateChanges,
           child: SafeArea(
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: context.colors.card,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.colors.primary.withValues(alpha: 0.05),
-                        blurRadius: 20,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xxl,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const LoginHeaderWidget(),
+                  const SizedBox(height: AppSpacing.xl),
+                  LoginFormWidget(
+                    formKey: _formKey,
+                    usernameController: _usernameController,
+                    passwordController: _passwordController,
                   ),
-                  child: Column(
-                    children: [
-                      // ── Mosque Header ──
-                      const LoginHeaderWidget(),
-
-                      // ── Form Section ──
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Column(
-                          children: [
-                            // Logo + title
-                            Container(
-                              width: 64,
-                              height: 64,
-                              decoration: BoxDecoration(
-                                color: context.colors.muted,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.menu_book,
-                                color: context.colors.primary,
-                                size: AppIconSize.lg,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              'تسجيل الدخول',
-                              style: AppTextStyle.headlineMd(
-                                context,
-                              ).copyWith(color: context.colors.primary),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              'مرحباً بك مجدداً في تطبيق الأستاذ',
-                              style: AppTextStyle.bodyMd(
-                                context,
-                              ).copyWith(color: context.colors.mutedForeground),
-                            ),
-                            const SizedBox(height: AppSpacing.xl),
-
-                            // Form
-                            LoginFormWidget(
-                              formKey: _formKey,
-                              usernameController: _usernameController,
-                              passwordController: _passwordController,
-                            ),
-
-                            const SizedBox(height: AppSpacing.xl),
-
-                            const SizedBox(height: AppSpacing.md),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                ],
               ),
             ),
           ),

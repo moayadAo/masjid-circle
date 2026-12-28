@@ -1,5 +1,6 @@
 import 'package:masjid/feature/attendance/data/attendance_models.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/ui/attendance_bar.dart';
 import 'package:masjid_core/ui/attendance_style.dart';
 import 'package:masjid_core/widgets/app_button.dart';
 
@@ -21,7 +22,6 @@ class AttendanceBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: context.colors.card,
-    elevation: 8,
     child: SafeArea(
       top: false,
       child: Padding(
@@ -29,37 +29,15 @@ class AttendanceBottomBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
+            AttendanceBar(
+              showZeros: true,
+              counts: {
                 for (final style in AttendanceStyle.values)
-                  Expanded(
-                    child: MergeSemantics(
-                      child: Column(
-                        children: [
-                          Text(
-                            '${session.countOf(style.name)}',
-                            style: AppTextStyle.labelLg(
-                              context,
-                              style.foreground(context.colors),
-                              18,
-                            ),
-                          ),
-                          Text(
-                            style.label,
-                            style: AppTextStyle.labelLg(
-                              context,
-                              context.colors.mutedForeground,
-                              12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+                  style: session.countOf(style.name),
+              },
             ),
             if (onSave != null) ...[
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
               AppButton(
                 label: 'حفظ الحضور',
                 loading: saving,

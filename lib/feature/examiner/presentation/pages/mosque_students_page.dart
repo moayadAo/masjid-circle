@@ -4,13 +4,13 @@ import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/feature/examiner/data/models/examiner_student_model.dart';
 import 'package:masjid/feature/examiner/data_source/remote/examiner_service.dart';
 import 'package:masjid/feature/examiner/presentation/cubit/examiner_students_cubit.dart';
-import 'package:masjid/feature/examiner/presentation/widgets/students/qr_scan_button.dart';
 import 'package:masjid/feature/examiner/presentation/widgets/students/student_card.dart';
-import 'package:masjid/feature/examiner/presentation/widgets/students/student_search_fields.dart';
+import 'package:masjid/feature/examiner/presentation/widgets/students/student_search_field.dart';
 import 'package:masjid/feature/recitation/presentation/cubit/student_lookup_cubit.dart';
 import 'package:masjid/feature/recitation/widgets/lookup_dialogs.dart';
 import 'package:masjid/routing/app_router.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/app_button.dart';
 import 'package:masjid_core/widgets/list_state_view.dart';
 import 'package:masjid_core/widgets/qr_scanner_page.dart';
 import 'package:masjid_core/widgets/states/loading_indicator.dart';
@@ -52,15 +52,13 @@ class _MosqueStudentsView extends StatefulWidget {
 }
 
 class _MosqueStudentsViewState extends State<_MosqueStudentsView> {
-  final _code = TextEditingController();
-  final _name = TextEditingController();
+  final _search = TextEditingController();
 
   _Lookup get _lookup => context.read();
 
   @override
   void dispose() {
-    _code.dispose();
-    _name.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -78,7 +76,6 @@ class _MosqueStudentsViewState extends State<_MosqueStudentsView> {
   Future<void> _onLookup(BuildContext context, _LookupState state) async {
     switch (state) {
       case LookupFound(:final student):
-        _code.clear();
         await _openStudent(student);
       case LookupFailed(:final failure, :final code):
         final choice = await showLookupFailure(context, failure);
@@ -104,13 +101,20 @@ class _MosqueStudentsViewState extends State<_MosqueStudentsView> {
             ? 'لا يوجد طالب بهذا الاسم'
             : 'لا يوجد طلاب في الدورة الحالية',
         spacing: AppSpacing.sm,
+        grouped: true,
         header: Column(
           children: [
-            QrScanButton(onTap: _scan),
-            16.sbH,
-            ManualCodeField(controller: _code, onSubmitted: _lookup.lookup),
-            12.sbH,
-            StudentNameSearchField(controller: _name, onChanged: cubit.search),
+            AppButton(
+              label: 'مسح بطاقة الطالب',
+              icon: Icons.qr_code_scanner_rounded,
+              onPressed: _scan,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            StudentSearchField(
+              controller: _search,
+              onName: cubit.search,
+              onCode: _lookup.lookup,
+            ),
             _InactiveSwitch(cubit: cubit),
           ],
         ),

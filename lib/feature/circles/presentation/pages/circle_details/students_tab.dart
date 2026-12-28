@@ -149,6 +149,7 @@ class _StudentsTabState extends State<StudentsTab> {
             emptyIcon: Icons.groups_outlined,
             emptyText: 'لا يوجد طلاب في هذه الحلقة',
             spacing: AppSpacing.sm,
+            grouped: true,
             header: widget.recitationsOnly
                 ? null
                 : Column(

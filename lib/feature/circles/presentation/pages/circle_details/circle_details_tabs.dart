@@ -46,20 +46,12 @@ class CircleDetailsTabs extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Container(
-            color: context.colors.card,
-            child: TabBar(
-              controller: tabController,
-              // More than three names do not fit beside each other on a small phone.
-              isScrollable: tabs.length > 3,
-              tabAlignment: tabs.length > 3 ? TabAlignment.start : null,
-              labelColor: context.colors.primary,
-              unselectedLabelColor: context.colors.mutedForeground,
-              indicatorColor: context.colors.primary,
-              indicatorWeight: 3,
-              labelStyle: AppTextStyle.labelLg(context, null, null),
-              tabs: [for (final tab in tabs) Tab(text: tab.label)],
-            ),
+          TabBar(
+            controller: tabController,
+            // More than three names do not fit beside each other on a small phone.
+            isScrollable: tabs.length > 3,
+            tabAlignment: tabs.length > 3 ? TabAlignment.start : null,
+            tabs: [for (final tab in tabs) Tab(text: tab.label)],
           ),
           Expanded(
             child: TabBarView(

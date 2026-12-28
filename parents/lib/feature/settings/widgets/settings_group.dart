@@ -1,5 +1,5 @@
 import 'package:masjid_core/constant/export_theme_files.dart';
-import 'package:masjid_core/widgets/app_card.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 
 /// Lines that belong together, on one card.
 class SettingsGroup extends StatelessWidget {
@@ -8,23 +8,7 @@ class SettingsGroup extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    padding: EdgeInsets.zero,
-    child: Column(
-      children: [
-        for (final (i, child) in children.indexed) ...[
-          if (i > 0)
-            Divider(
-              height: 1,
-              indent: AppSpacing.md,
-              endIndent: AppSpacing.md,
-              color: context.colors.border,
-            ),
-          child,
-        ],
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => AppGroup(children: children);
 }
 
 /// One line that opens something.
@@ -62,16 +46,11 @@ class SettingsRow extends StatelessWidget {
       leading: Icon(icon, color: isDanger ? color : colors.mutedForeground),
       title: Text(
         label,
-        style: AppTextStyle.bodyLg(context).copyWith(color: color),
+        style: AppTextStyle.bodyMd(context).copyWith(color: color),
       ),
       subtitle: hint == null
           ? null
-          : Text(
-              hint,
-              style: AppTextStyle.bodyMd(
-                context,
-              ).copyWith(color: colors.mutedForeground, fontSize: 13),
-            ),
+          : Text(hint, style: AppTextStyle.caption(context)),
       trailing: Icon(
         leaves ? Icons.open_in_new_rounded : Icons.chevron_right_rounded,
         color: colors.mutedForeground,

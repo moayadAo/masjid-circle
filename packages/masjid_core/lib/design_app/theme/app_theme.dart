@@ -80,7 +80,18 @@ abstract final class AppTheme {
           minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           foregroundColor: colors.primary,
-          side: BorderSide(color: colors.border),
+          // A tint, not an outline: it reads as a button on white and on the
+          // page alike.
+          backgroundColor: colors.primarySurface,
+          side: BorderSide.none,
+          textStyle: buttonText,
+          shape: buttonShape,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          foregroundColor: colors.primary,
           textStyle: buttonText,
           shape: buttonShape,
         ),
@@ -97,8 +108,28 @@ abstract final class AppTheme {
           foregroundColor: colors.mutedForeground,
           selectedBackgroundColor: colors.primary,
           selectedForegroundColor: colors.onPrimary,
+          backgroundColor: colors.card,
           side: BorderSide(color: colors.border),
           textStyle: buttonText,
+          shape: buttonShape,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        showCheckmark: false,
+        backgroundColor: colors.card,
+        selectedColor: colors.primary,
+        side: BorderSide.none,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        shape: const StadiumBorder(),
+        labelStyle: TextStyle(
+          fontFamily: FontApp.family,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.onPrimary
+                : colors.foreground,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -119,6 +150,9 @@ abstract final class AppTheme {
         labelColor: colors.primary,
         unselectedLabelColor: colors.mutedForeground,
         indicatorColor: colors.primary,
+        dividerColor: colors.border,
+        labelStyle: buttonText,
+        unselectedLabelStyle: buttonText.copyWith(fontWeight: FontWeight.w500),
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: colors.primary,
@@ -128,14 +162,16 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        scrolledUnderElevation: 1,
-        backgroundColor: colors.card,
-        foregroundColor: colors.primary,
+        scrolledUnderElevation: 0,
+        // One with the page. What scrolls below it goes under the same colour.
+        backgroundColor: colors.background,
+        surfaceTintColor: colors.background,
+        foregroundColor: colors.foreground,
         titleTextStyle: TextStyle(
           fontFamily: FontApp.family,
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: colors.primary,
+          color: colors.foreground,
         ),
       ),
     );

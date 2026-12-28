@@ -20,19 +20,13 @@ class NotificationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = notification;
-    final small = AppTextStyle.bodyMd(
-      context,
-    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
+    final small = AppTextStyle.caption(context);
     return Semantics(
       label: n.isRead ? null : 'غير مقروء',
       child: Opacity(
         opacity: n.isRevoked ? 0.55 : 1,
         child: Material(
-          color: n.isRead
-              ? context.colors.card
-              : context.colors.primarySurface.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          clipBehavior: Clip.antiAlias,
+          color: context.colors.card,
           child: InkWell(
             onTap: onTap,
             child: Padding(
@@ -52,7 +46,7 @@ class NotificationCard extends StatelessWidget {
                     NotificationKind.bugReport => Icons.bug_report_outlined,
                     NotificationKind.announcement => Icons.campaign_outlined,
                     NotificationKind.other => Icons.notifications_outlined,
-                  }, color: context.colors.primary),
+                  }, color: context.colors.mutedForeground),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -60,7 +54,9 @@ class NotificationCard extends StatelessWidget {
                       children: [
                         Text(
                           n.title,
-                          style: AppTextStyle.labelLg(context, null, 15),
+                          style: AppTextStyle.row(context).copyWith(
+                            fontWeight: n.isRead ? FontWeight.w500 : null,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(n.body, style: AppTextStyle.bodyMd(context)),
@@ -76,6 +72,14 @@ class NotificationCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (!n.isRead)
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xs),
+                      child: CircleAvatar(
+                        radius: 5,
+                        backgroundColor: context.colors.primary,
+                      ),
+                    ),
                 ],
               ),
             ),

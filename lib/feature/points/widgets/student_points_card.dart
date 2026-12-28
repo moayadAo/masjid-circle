@@ -1,5 +1,6 @@
 import 'package:masjid/feature/points/data/model/points_scope.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
+import 'package:masjid_core/widgets/app_group.dart';
 
 /// The balance on a student's profile, and what can be done with it.
 class StudentPointsCard extends StatelessWidget {
@@ -21,76 +22,86 @@ class StudentPointsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rank = points.rankInCircle;
-    final small = AppTextStyle.bodyMd(
-      context,
-    ).copyWith(color: context.colors.onPrimary);
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: context.colors.primary,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(points.scope.label, style: small),
-          Text(
-            '${points.total}',
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.right,
-            style: AppTextStyle.headlineLg(context).copyWith(
-              color: context.colors.onPrimary,
-              fontWeight: FontWeight.w700,
+    return AppGroup(
+      children: [
+        InkWell(
+          onTap: onOpenLedger,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        points.scope.label,
+                        style: AppTextStyle.caption(context),
+                      ),
+                    ),
+                    Text(
+                      'سجل النقاط',
+                      style: AppTextStyle.labelLg(
+                        context,
+                        context.colors.primary,
+                        14,
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: context.colors.primary,
+                    ),
+                  ],
+                ),
+                Text(
+                  '${points.total}',
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.right,
+                  style: AppTextStyle.figure(context),
+                ),
+                if (points.scope.isYear && points.cycleTotal != points.total)
+                  Text(
+                    'منها ${points.cycleTotal} في هذه الدورة',
+                    style: AppTextStyle.caption(context),
+                  ),
+                if (rank != null)
+                  Text(
+                    'الترتيب في الحلقة: $rank',
+                    style: AppTextStyle.caption(context),
+                  ),
+              ],
             ),
           ),
-          if (points.scope.isYear && points.cycleTotal != points.total)
-            Text('منها ${points.cycleTotal} في هذه الدورة', style: small),
-          if (rank != null) Text('الترتيب في الحلقة: $rank', style: small),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _Action(
-                icon: Icons.receipt_long_rounded,
-                label: 'سجل النقاط',
-                onTap: onOpenLedger,
-              ),
-              if (onReward case final onTap?)
-                _Action(
-                  icon: Icons.card_giftcard_rounded,
-                  label: 'منح مكافأة',
-                  onTap: onTap,
-                ),
-              if (onDeduct case final onTap?)
-                _Action(
-                  icon: Icons.remove_circle_outline_rounded,
-                  label: 'خصم نقاط',
-                  onTap: onTap,
-                ),
-            ],
+        ),
+        if (onReward != null || onDeduct != null)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              spacing: AppSpacing.sm,
+              children: [
+                if (onReward case final onTap?)
+                  Expanded(
+                    child: TextButton.icon(
+                      onPressed: onTap,
+                      icon: const Icon(Icons.card_giftcard_rounded),
+                      label: const Text('منح مكافأة'),
+                    ),
+                  ),
+                if (onDeduct case final onTap?)
+                  Expanded(
+                    child: TextButton.icon(
+                      onPressed: onTap,
+                      style: TextButton.styleFrom(
+                        foregroundColor: context.colors.dangerStrong,
+                      ),
+                      icon: const Icon(Icons.remove_circle_outline_rounded),
+                      label: const Text('خصم نقاط'),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ],
-      ),
+      ],
     );
   }
-}
-
-class _Action extends StatelessWidget {
-  const _Action({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-    onPressed: onTap,
-    style: OutlinedButton.styleFrom(
-      foregroundColor: context.colors.onPrimary,
-      side: BorderSide(color: context.colors.onPrimary.withValues(alpha: 0.5)),
-    ),
-    icon: Icon(icon, size: AppIconSize.sm),
-    label: Text(label),
-  );
 }

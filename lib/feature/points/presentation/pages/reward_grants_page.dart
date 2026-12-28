@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid/core/di/service_locator.dart';
 import 'package:masjid/feature/points/data/model/rewards.dart';
 import 'package:masjid/feature/points/presentation/cubit/reward_grants_cubit.dart';
+import 'package:masjid/shared/format/shown_day.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/lists/list_state.dart';
 import 'package:masjid_core/ui/points_row.dart';
@@ -35,6 +36,7 @@ class RewardGrantsPage extends StatelessWidget {
                 loading: const Center(child: LoadingIndicator()),
                 emptyText: 'لم تمنح أي مكافأة في هذه الفترة',
                 spacing: AppSpacing.sm,
+                grouped: true,
                 itemBuilder: (_, grant) => _GrantTile(grant: grant),
               );
             },
@@ -52,14 +54,15 @@ class _GrantTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final small = AppTextStyle.bodyMd(
-      context,
-    ).copyWith(color: context.colors.mutedForeground, fontSize: 13);
+    final small = AppTextStyle.caption(context);
     return PointsRowCard(
       trailing: SignedPoints(points: grant.points, cancelled: grant.reversed),
       children: [
         Text(grant.studentName, style: AppTextStyle.labelLg(context, null, 15)),
-        Text([grant.reason, ?grant.note, grant.day].join('، '), style: small),
+        Text(
+          [grant.reason, ?grant.note, shownDay(grant.day)].join('، '),
+          style: small,
+        ),
         if (grant.reversed)
           Text(
             grant.reversalReason == null

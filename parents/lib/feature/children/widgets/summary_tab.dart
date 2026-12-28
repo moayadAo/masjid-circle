@@ -1,17 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/format/arabic_format.dart';
+import 'package:masjid_core/format/day_label.dart';
 import 'package:masjid_core/format/json_num.dart';
 import 'package:masjid_core/period/period_chips.dart';
 import 'package:masjid_core/period/report_period.dart';
 import 'package:masjid_core/remote/remote_cubit.dart';
 import 'package:masjid_core/remote/remote_report.dart';
-import 'package:masjid_core/widgets/app_card.dart';
-import 'package:masjid_core/widgets/status_chip.dart';
+import 'package:masjid_core/ui/attendance_bar.dart';
+import 'package:masjid_core/ui/figure_card.dart';
 import 'package:masjid_parents/core/di.dart';
 import 'package:masjid_parents/feature/children/data/child_summary.dart';
 import 'package:masjid_parents/feature/children/data/children_repository.dart';
-import 'package:masjid_parents/shared/day_label.dart';
 
 /// How the child did this week, this month, or in the whole cycle.
 class SummaryTab extends StatefulWidget {
@@ -73,28 +73,14 @@ class _Attendance extends StatelessWidget {
   final ChildSummary summary;
 
   @override
-  Widget build(BuildContext context) => _Section(
+  Widget build(BuildContext context) => FigureCard(
     title: 'الحضور',
     figure: summary.hasAttendance
         ? '${plainNumber(summary.attendanceRate)}%'
         : null,
     children: [
       if (summary.hasAttendance)
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final MapEntry(key: status, value: count)
-                in summary.attendance.entries)
-              if (count > 0)
-                StatusChip(
-                  icon: status.icon,
-                  label: '${status.label}: $count',
-                  background: status.background(context.colors),
-                  foreground: status.foreground(context.colors),
-                ),
-          ],
-        )
+        AttendanceBar(counts: summary.attendance)
       else
         const _Line('لم يُسجَّل حضور في هذه الفترة'),
     ],
@@ -113,7 +99,7 @@ class _Recitation extends StatelessWidget {
       if (summary.examsPassed > 0) 'ناجح في ${_exams(summary.examsPassed)}',
       if (summary.examsFailed > 0) 'لم ينجح في ${_exams(summary.examsFailed)}',
     ];
-    return _Section(
+    return FigureCard(
       title: 'التسميع',
       figure: summary.recitations == 0 ? null : _pages(summary.pages),
       children: [
@@ -123,8 +109,8 @@ class _Recitation extends StatelessWidget {
               : 'في ${arabicCount(summary.recitations, one: 'تسميع واحد', two: 'تسميعين', few: 'تسميعات', many: 'تسميعًا')}',
         ),
         if (summary.lastRecitation case final day?)
-          _Line('آخر تسميع: ${dayLabel(day, now)}'),
-        _Line('الاختبارات: ${exams.isEmpty ? 'لا يوجد' : exams.join('، ')}'),
+          Fact('آخر تسميع', dayLabel(day, now)),
+        Fact('الاختبارات', exams.isEmpty ? 'لا يوجد' : exams.join('، ')),
       ],
     );
   }
@@ -154,14 +140,14 @@ class _Points extends StatelessWidget {
   final ChildSummary summary;
 
   @override
-  Widget build(BuildContext context) => _Section(
+  Widget build(BuildContext context) => FigureCard(
     title: 'النقاط',
     figure: '${summary.points}',
     children: [
       for (final MapEntry(key: source, value: points)
           in summary.pointsBySource.entries)
-        _Line('${_source(source)}: ${ltr('$points')}'),
-      if (summary.rank case final rank?) _Line('الترتيب في الحلقة: $rank'),
+        Fact(_source(source), ltr('$points')),
+      if (summary.rank case final rank?) Fact('الترتيب في الحلقة', '$rank'),
     ],
   );
 
@@ -177,42 +163,6 @@ class _Points extends StatelessWidget {
   };
 }
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children, this.figure});
-
-  final String title;
-
-  /// What most parents came to read.
-  final String? figure;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          title,
-          style: AppTextStyle.labelLg(
-            context,
-            context.colors.mutedForeground,
-            15,
-          ),
-        ),
-        if (figure case final figure?)
-          Text(
-            figure,
-            style: AppTextStyle.headlineLg(
-              context,
-            ).copyWith(color: context.colors.primary),
-          ),
-        const SizedBox(height: AppSpacing.sm),
-        ...children,
-      ],
-    ),
-  );
-}
-
 class _Line extends StatelessWidget {
   const _Line(this.text);
 
@@ -220,5 +170,5 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: AppTextStyle.bodyMd(context));
+      Text(text, style: AppTextStyle.caption(context));
 }

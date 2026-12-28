@@ -128,9 +128,7 @@ class _AddSessionBottomSheetState extends State<AddSessionBottomSheet> {
                   // Title
                   Text(
                     'إضافة جلسة حضور جديدة',
-                    style: AppTextStyle.headlineMd(
-                      context,
-                    ).copyWith(color: context.colors.primary),
+                    style: AppTextStyle.headlineMd(context),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xs),

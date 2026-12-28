@@ -2,7 +2,6 @@ import 'package:masjid/core/local_db/app_database.dart';
 import 'package:masjid/feature/points/widgets/points_chip.dart';
 import 'package:masjid_core/constant/export_theme_files.dart';
 import 'package:masjid_core/ui/student_status_badge.dart';
-import 'package:masjid_core/widgets/app_card.dart';
 
 enum _PointsAction { reward, deduct }
 
@@ -33,61 +32,49 @@ class StudentListItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final points = student.pointsTotal;
     final selected = this.selected;
-    return AppCard(
+    return InkWell(
       onTap: onTap,
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.xs,
-        AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          if (selected != null)
-            Checkbox(
-              value: selected,
-              onChanged: onTap == null ? null : (_) => onTap!(),
-            )
-          else
-            _StudentAvatar(
-              letter: student.fullName.characters.firstOrNull ?? '؟',
-              status: student.status,
-            ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  student.fullName,
-                  style: AppTextStyle.headlineMd(
-                    context,
-                  ).copyWith(color: context.colors.primary, fontSize: 16),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (points != null) PointsChip(points: points),
-                    Text(
-                      student.publicCode,
-                      style: AppTextStyle.bodyMd(context).copyWith(
-                        color: context.colors.mutedForeground,
-                        fontSize: 13,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            if (selected != null)
+              Checkbox(
+                value: selected,
+                onChanged: onTap == null ? null : (_) => onTap!(),
+              ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(student.fullName, style: AppTextStyle.row(context)),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (points != null) PointsChip(points: points),
+                      Text(
+                        student.publicCode,
+                        style: AppTextStyle.caption(context),
                       ),
-                    ),
-                    // Nearly everyone is active. Only the others stand out.
-                    if (student.status != 'active')
-                      StudentStatusBadge(status: student.status),
-                  ],
-                ),
-              ],
+                      // Nearly everyone is active. Only the others stand out.
+                      if (student.status != 'active')
+                        StudentStatusBadge(status: student.status),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          if (selected == null) ..._actions(context),
-        ],
+            if (selected == null) ..._actions(context),
+          ],
+        ),
       ),
     );
   }
@@ -159,31 +146,4 @@ class _MenuLine extends StatelessWidget {
       ),
     ],
   );
-}
-
-class _StudentAvatar extends StatelessWidget {
-  final String letter;
-  final String status;
-  const _StudentAvatar({required this.letter, required this.status});
-
-  @override
-  Widget build(BuildContext context) {
-    final (background, color) = switch (status) {
-      'active' => (context.colors.primarySurface, context.colors.primary),
-      'archived' => (context.colors.dangerSurface, context.colors.danger),
-      _ => (context.colors.muted, context.colors.mutedForeground),
-    };
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      alignment: Alignment.center,
-      child: Text(
-        letter,
-        style: AppTextStyle.headlineMd(
-          context,
-        ).copyWith(color: color, fontSize: 20),
-      ),
-    );
-  }
 }
